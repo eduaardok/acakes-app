@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { Button } from "../components/Button";
+import { esSystemAdmin } from "../lib/authAdmin";
 
 export default function Login() {
     usePageTitle("Iniciar sesión");
@@ -24,7 +25,10 @@ export default function Login() {
             });
 
             localStorage.setItem("token", data.token);
-            navigate("/panel");
+            // El rol sale del token recién guardado, así que esto va después
+            // del setItem. Un SYSTEM_ADMIN aterriza en su vista; /panel/sistema
+            // ya redirige a la pestaña por defecto, no lo duplicamos acá.
+            navigate(esSystemAdmin() ? "/panel/sistema" : "/panel");
         } catch (err) {
             setError(err instanceof Error ? err.message : "Error al iniciar sesión");
         } finally {
