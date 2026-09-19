@@ -1,4 +1,6 @@
 import { useNavigate, useLocation } from "react-router-dom";
+import { ShieldIcon } from "./icons";
+import { esSystemAdmin } from "../lib/authAdmin";
 
 const iconWrap =
     "flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-200 ease-out";
@@ -113,6 +115,16 @@ const navItems = [
     },
 ] as const;
 
+// Switch a la vista de administración del sistema. Va aparte de navItems
+// porque no es una sección más del negocio: es el cruce a la otra vista, y
+// solo existe para SYSTEM_ADMIN. El gate es UX — quien fuerce la ruta igual
+// se choca con requireRole en el backend.
+const itemSistema = {
+    path: "/panel/sistema",
+    label: "Sistema",
+    icon: <ShieldIcon className="h-[22px] w-[22px]" />,
+} as const;
+
 const itemBtn =
     "flex min-h-[3.25rem] min-w-0 w-full flex-col items-center justify-center gap-0.5 px-1 py-2 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-colors duration-200 ease-out active:scale-95";
 
@@ -120,14 +132,22 @@ export function BottomNav() {
     const navigate = useNavigate();
     const { pathname } = useLocation();
 
+    // Un SYSTEM_ADMIN suma un sexto ítem; para todos los demás la nav queda
+    // exactamente como estaba.
+    const items = esSystemAdmin() ? [...navItems, itemSistema] : navItems;
+
     return (
         <nav className="fixed bottom-0 left-0 right-0 z-20 border-t border-gray-100 bg-white pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-            <div className="mx-auto grid w-full max-w-lg grid-cols-5">
-                {navItems.map((item) => {
+            <div
+                className={`mx-auto grid w-full max-w-lg ${
+                    items.length === 6 ? "grid-cols-6" : "grid-cols-5"
+                }`}
+            >
+                {items.map((item) => {
                     // La mayoría son rutas exactas; "Productos" también cubre sus
                     // subrutas (/nuevo, /:id) para que el ítem quede activo ahí.
                     const active =
-                        item.path === "/panel/productos"
+                        item.path === "/panel/productos" || item.path === "/panel/sistema"
                             ? pathname === item.path || pathname.startsWith(`${item.path}/`)
                             : pathname === item.path;
                     return (
@@ -145,7 +165,7 @@ export function BottomNav() {
                             >
                                 {item.icon}
                             </span>
-                            <span className="w-full min-w-0 px-0.5 text-center text-[11px] font-medium leading-tight sm:text-xs">
+                            <span className="w-full min-w-0 truncate px-0.5 text-center text-[11px] font-medium leading-tight sm:text-xs">
                                 {item.label}
                             </span>
                         </button>

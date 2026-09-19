@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { IconButton } from "./IconButton";
 import { Button } from "./Button";
-import { ShieldIcon } from "./icons";
+import { ShieldIcon, CakeIcon } from "./icons";
 import { esSystemAdmin } from "../lib/authAdmin";
 
 const TABS = [
@@ -64,19 +64,32 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
             <header className="sticky top-0 z-10 border-b border-gray-100 bg-white shadow-sm">
                 <div className="mx-auto max-w-lg px-4 py-4">
                     <div className="flex items-center gap-3">
-                        <IconButton onClick={() => navigate("/panel/cuenta")} className="-ml-2" aria-label="Volver">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
-                                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M15 18l-6-6 6-6" />
-                            </svg>
-                        </IconButton>
-                        <div className="min-w-0">
-                            <h1 className="truncate text-xl font-bold text-gray-900">
+                        <div className="min-w-0 flex-1">
+                            {/* text-lg y no text-xl: con el switch al lado, a 390px
+                                el título entra justo — en text-xl se truncaba. */}
+                            <h1 className="truncate text-lg font-bold text-gray-900">
                                 Administración del sistema
                             </h1>
                             <p className="truncate text-sm text-gray-500">Usuarios, roles y cuentas</p>
                         </div>
+                        {/* Cruce a la vista operativa — estas pantallas no llevan
+                            bottom nav, así que este es el único camino de vuelta.
+                            Esta rama solo se renderiza para SYSTEM_ADMIN (ver el
+                            gate de arriba): un ADMIN nunca ve el switch. */}
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => navigate("/panel")}
+                            className="shrink-0"
+                            aria-label="Ir a la vista operativa"
+                        >
+                            <CakeIcon className="h-4 w-4" />
+                            {/* Bajo 400px el botón queda solo con el ícono: con la
+                                etiqueta, el título del header se truncaba. El
+                                aria-label de arriba lo sigue nombrando igual. */}
+                            <span className="hidden min-[400px]:inline">Panel</span>
+                        </Button>
                     </div>
                 </div>
 
