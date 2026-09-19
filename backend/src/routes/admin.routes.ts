@@ -7,6 +7,7 @@ import {
     listarCuentasCliente,
     eliminarCuentaCliente,
 } from '../controllers/admin.controller'
+import { listarAuditLog } from '../controllers/auditLog.controller'
 
 const router = Router()
 
@@ -21,5 +22,9 @@ router.delete('/usuarios/:id', eliminarUsuario)
 // de Usuario y con su propio ciclo de vida.
 router.get('/clientes-cuenta', listarCuentasCliente)
 router.delete('/clientes-cuenta/:id', eliminarCuentaCliente)
+
+// Auditoría: solo lectura. Quién hizo qué y cuándo; las filas las escribe
+// auditLogMiddleware, acá no se tocan.
+router.get('/audit-log', listarAuditLog)
 
 export default router
