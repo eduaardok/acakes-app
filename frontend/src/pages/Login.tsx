@@ -37,8 +37,8 @@ export default function Login() {
     };
 
     return (
-        <div className="min-h-screen bg-pink-50 flex items-center justify-center p-6">
-            <div className="animate-rise-in bg-white rounded-2xl shadow-sm p-8 w-full max-w-sm">
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+            <div className="animate-rise-in w-full max-w-sm rounded-3xl bg-white p-8 shadow-sm ring-1 ring-black/5">
 
                 <div className="text-center mb-8">
                     <img
@@ -46,7 +46,7 @@ export default function Login() {
                         alt="Ainoa's Cakes"
                         className="mx-auto mb-3 h-24 w-auto max-w-full object-contain"
                     />
-                    <h1 className="text-2xl font-bold text-gray-800">Ainoa's Cakes</h1>
+                    <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">Ainoa's Cakes</h1>
                     <p className="text-gray-500 text-sm mt-1">Ingresa para continuar</p>
                 </div>
 
@@ -59,7 +59,7 @@ export default function Login() {
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base transition-shadow duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300"
+                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base transition-shadow duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-pink-600/25 focus:border-pink-600/50"
                             placeholder="usuario"
                             autoComplete="email"
                         />
@@ -73,7 +73,7 @@ export default function Login() {
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base transition-shadow duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-pink-300 focus:border-pink-300"
+                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base transition-shadow duration-150 ease-out focus:outline-none focus:ring-2 focus:ring-pink-600/25 focus:border-pink-600/50"
                             placeholder="••••••••"
                             autoComplete="current-password"
                         />

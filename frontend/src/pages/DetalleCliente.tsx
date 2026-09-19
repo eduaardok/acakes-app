@@ -115,16 +115,16 @@ export default function DetalleCliente() {
     if (loading) {
         return (
             <div className="min-h-screen bg-gray-50">
-                <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+                <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                     <Skeleton className="h-6 w-32 max-w-lg mx-auto" />
                 </header>
                 <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
-                    <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">
+                    <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
                         <Skeleton className="h-5 w-1/2" />
                         <Skeleton className="h-4 w-1/3" />
                         <Skeleton className="h-4 w-2/3" />
                     </div>
-                    <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">
+                    <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
                         <Skeleton className="h-4 w-2/3" />
                         <Skeleton className="h-4 w-1/2" />
                     </div>
@@ -148,7 +148,7 @@ export default function DetalleCliente() {
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Header */}
-            <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+            <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="flex items-center gap-3 max-w-lg mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
@@ -157,14 +157,14 @@ export default function DetalleCliente() {
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </IconButton>
-                    <h1 className="text-xl font-bold text-gray-900 truncate">{cliente.nombre}</h1>
+                    <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900 truncate">{cliente.nombre}</h1>
                 </div>
             </header>
 
             <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
 
                 {/* Card: Info del cliente */}
-                <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">
+                <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                             {!editandoCliente ? (
@@ -189,7 +189,7 @@ export default function DetalleCliente() {
                                         <input
                                             value={nombreEdit}
                                             onChange={(e) => setNombreEdit(e.target.value)}
-                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         />
                                     </div>
                                     <div>
@@ -200,7 +200,7 @@ export default function DetalleCliente() {
                                             type="tel"
                                             value={telefonoEdit}
                                             onChange={(e) => setTelefonoEdit(e.target.value)}
-                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         />
                                     </div>
                                     <div>
@@ -211,7 +211,7 @@ export default function DetalleCliente() {
                                             type="email"
                                             value={emailEdit}
                                             onChange={(e) => setEmailEdit(e.target.value)}
-                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         />
                                     </div>
                                     {errorCliente && (
@@ -265,7 +265,7 @@ export default function DetalleCliente() {
                     {/* Resumen rápido */}
                     <div className="flex gap-4 pt-2 border-t border-gray-50">
                         <div className="text-center">
-                            <p className="text-lg font-bold text-gray-900">{cliente.pedidos.length}</p>
+                            <p className="text-lg font-semibold tracking-[-0.01em] text-gray-900">{cliente.pedidos.length}</p>
                             <p className="text-xs text-gray-400">pedidos</p>
                         </div>
                         <div className="text-center">
@@ -273,7 +273,7 @@ export default function DetalleCliente() {
                             <p className="text-xs text-gray-400">entregados</p>
                         </div>
                         <div className="text-center">
-                            <p className="text-lg font-bold text-gray-900">{cliente.observaciones.length}</p>
+                            <p className="text-lg font-semibold tracking-[-0.01em] text-gray-900">{cliente.observaciones.length}</p>
                             <p className="text-xs text-gray-400">observaciones</p>
                         </div>
                     </div>
@@ -295,7 +295,7 @@ export default function DetalleCliente() {
                                 <button
                                     key={p.id}
                                     onClick={() => navigate(`/panel/pedidos/${p.id}`)}
-                                    className="w-full text-left bg-white rounded-2xl border border-gray-100 px-4 py-3 active:bg-gray-50 transition-colors"
+                                    className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
                                 >
                                     <div className="flex justify-between items-start gap-2">
                                         <p className="text-sm text-gray-900 flex-1 truncate">{p.descripcion}</p>
@@ -337,7 +337,7 @@ export default function DetalleCliente() {
                             <select
                                 value={tipo}
                                 onChange={(e) => setTipo(e.target.value as TipoObservacion)}
-                                className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                             >
                                 <option value="POSITIVA">Positiva</option>
                                 <option value="PAGO_TARDIO">Pago tardío</option>
@@ -350,7 +350,7 @@ export default function DetalleCliente() {
                                 onChange={(e) => setDescripcion(e.target.value)}
                                 placeholder="Descripción de la observación..."
                                 rows={3}
-                                className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-300 resize-none"
+                                className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
                             />
                             {errorForm && <p className="text-xs text-red-600">{errorForm}</p>}
                             <div className="flex gap-2">
@@ -384,7 +384,7 @@ export default function DetalleCliente() {
                             {cliente.observaciones.map((o) => {
                                 const cfg = obsConfig[o.tipo];
                                 return (
-                                    <div key={o.id} className="bg-white rounded-2xl border border-gray-100 px-4 py-3">
+                                    <div key={o.id} className="bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3">
                                         <div className="flex items-center gap-2 mb-1">
                                             <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
                                                 {cfg.label}

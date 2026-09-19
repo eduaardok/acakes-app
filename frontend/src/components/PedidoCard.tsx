@@ -51,7 +51,7 @@ export function PedidoCard({ pedido, onClick, mostrarFechaDeEntrega, animationDe
         <button
             onClick={onClick}
             style={animationDelayMs ? { animationDelay: `${animationDelayMs}ms` } : undefined}
-            className="animate-rise-in w-full text-left bg-white rounded-2xl shadow-sm border border-gray-100 p-4 min-h-[72px] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:shadow-md active:scale-[0.985] active:bg-gray-50"
+            className="animate-rise-in w-full text-left bg-white rounded-2xl shadow-sm ring-1 ring-black/5 p-4 min-h-[72px] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:shadow-md active:scale-[0.985] active:duration-100 active:bg-gray-50"
         >
             <div className="flex items-start justify-between gap-3">
                 {/* Info principal */}

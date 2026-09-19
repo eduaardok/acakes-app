@@ -15,10 +15,10 @@ export default function Clientes() {
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Header */}
-            <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+            <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="max-w-lg mx-auto">
                     <div className="flex items-center justify-between gap-2 mb-3">
-                        <h1 className="text-xl font-bold text-gray-900">Clientes</h1>
+                        <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Clientes</h1>
                         <IconButton
                             variant="solid"
                             onClick={() => navigate("/panel/clientes/nuevo")}
@@ -44,7 +44,7 @@ export default function Clientes() {
                         value={q}
                         onChange={(e) => setQ(e.target.value)}
                         placeholder="Buscar por nombre o teléfono..."
-                        className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-gray-50"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-gray-50"
                     />
                 </div>
             </header>
@@ -55,7 +55,7 @@ export default function Clientes() {
                 {loading && clientes.length === 0 && (
                     <div className="space-y-3">
                         {[1, 2, 3].map((i) => (
-                            <div key={i} className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">
+                            <div key={i} className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
                                 <Skeleton className="h-4 w-1/2" />
                                 <Skeleton className="h-3 w-1/3" />
                             </div>
@@ -90,7 +90,7 @@ export default function Clientes() {
                             <button
                                 key={c.id}
                                 onClick={() => navigate(`/panel/clientes/${c.id}`)}
-                                className="w-full text-left bg-white rounded-2xl border border-gray-100 px-4 py-3 active:bg-gray-50 transition-colors"
+                                className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
                             >
                                 <p className="font-semibold text-gray-900">{c.nombre}</p>
                                 <p className="text-sm text-gray-400 mt-0.5">{c.telefono}</p>
@@ -103,7 +103,7 @@ export default function Clientes() {
                                     type="button"
                                     onClick={cargarMas}
                                     disabled={loading}
-                                    className="rounded-full border border-pink-200 bg-white px-5 py-2.5 text-sm font-semibold text-pink-700 transition-[background-color,transform] duration-150 ease-out active:scale-95 disabled:opacity-50"
+                                    className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-pink-600 ring-1 ring-black/10 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.97] active:duration-100 disabled:opacity-50"
                                 >
                                     {loading ? "Cargando..." : "Cargar más"}
                                 </button>

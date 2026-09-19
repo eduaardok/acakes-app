@@ -12,7 +12,7 @@ import { ROLES_USUARIO, ROL_LABEL, getRolAdmin, type RolUsuario } from "../lib/a
 const MIN_PASSWORD_LEN = 4;
 
 const inputBase =
-    "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300";
+    "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25";
 
 /** Badge de rol — brand-purple para SYSTEM_ADMIN, gris neutro para ADMIN. */
 function RoleBadge({ role }: { role: RolUsuario }) {
@@ -41,7 +41,7 @@ export default function SistemaUsuarios() {
     usePageTitle("Usuarios del sistema");
     const { usuarios, loading, error, crear, cambiarRole, eliminar } = useUsuariosSistema();
 
-    // Id del admin logueado: para marcar "vos" en la lista. El backend igual
+    // Id del admin logueado: para marcar "tú" en la lista. El backend igual
     // bloquea auto-eliminarse y auto-degradarse; esto solo lo anticipa.
     const rolPropio = getRolAdmin();
 
@@ -157,7 +157,7 @@ export default function SistemaUsuarios() {
                 </div>
 
                 {mostrarForm && (
-                    <div className="space-y-3 rounded-2xl border border-gray-100 bg-white p-4">
+                    <div className="space-y-3 rounded-2xl ring-1 ring-black/5 bg-white p-4">
                         <div>
                             <label
                                 htmlFor="nuevo-email"
@@ -235,7 +235,7 @@ export default function SistemaUsuarios() {
                     <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">{ok}</p>
                 )}
 
-                <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white">
+                <div className="divide-y divide-gray-100 rounded-2xl ring-1 ring-black/5 bg-white">
                     {loading && (
                         <div className="space-y-3 p-4">
                             <Skeleton className="h-4 w-2/3" />
@@ -296,8 +296,8 @@ export default function SistemaUsuarios() {
 
                 {rolPropio === "SYSTEM_ADMIN" && (
                     <p className="px-1 text-xs text-gray-400">
-                        No podés quitarte tu propio rol de administrador del sistema ni eliminar tu
-                        cuenta desde acá, y el sistema siempre conserva al menos uno.
+                        No puedes quitarte tu propio rol de administrador del sistema ni eliminar tu
+                        cuenta desde aquí, y el sistema siempre conserva al menos uno.
                     </p>
                 )}
             </section>

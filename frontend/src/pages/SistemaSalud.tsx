@@ -75,7 +75,7 @@ function Indicador({
     detalle?: React.ReactNode;
 }) {
     return (
-        <div className="animate-rise-in rounded-2xl border border-gray-100 bg-white p-4">
+        <div className="animate-rise-in rounded-2xl ring-1 ring-black/5 bg-white p-4">
             <div className="flex items-center gap-2">
                 <span
                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${PUNTO[estado]}`}
@@ -137,7 +137,7 @@ export default function SistemaSalud() {
                             Salud del sistema
                         </h2>
                         <p className="mt-1 text-xs text-gray-400">
-                            Medido en este instante. No se actualiza solo: tocá refrescar.
+                            Medido en este instante. No se actualiza solo: pulsa refrescar.
                         </p>
                     </div>
                     <Button

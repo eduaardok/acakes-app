@@ -78,7 +78,7 @@ export function CuentaPublicaVinculada({ clienteId }: Props) {
                 Cuenta pública vinculada
             </p>
 
-            <div className="bg-white rounded-2xl border border-gray-100 p-4">
+            <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4">
                 {loading && (
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0 flex-1 space-y-1.5">
@@ -123,7 +123,7 @@ export function CuentaPublicaVinculada({ clienteId }: Props) {
                                 onChange={(e) => setEmail(e.target.value)}
                                 onKeyDown={(e) => e.key === "Enter" && handleBuscar()}
                                 placeholder="Buscar por email..."
-                                className="flex-1 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                className="flex-1 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                             />
                             <Button
                                 type="button"

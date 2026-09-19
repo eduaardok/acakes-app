@@ -43,9 +43,9 @@ export default function Ingresos() {
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Header */}
-            <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+            <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="max-w-lg mx-auto">
-                    <h1 className="text-xl font-bold text-gray-900">Ingresos</h1>
+                    <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Ingresos</h1>
                 </div>
             </header>
 
@@ -57,10 +57,10 @@ export default function Ingresos() {
                         <button
                             key={r.label}
                             onClick={() => setRangoIdx(i)}
-                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-95 ${
+                            className={`shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                                 rangoIdx === i
                                     ? "bg-pink-600 text-white"
-                                    : "bg-white border border-gray-200 text-gray-600"
+                                    : "bg-white text-gray-700 ring-1 ring-black/10"
                             }`}
                         >
                             {r.label}
@@ -78,7 +78,7 @@ export default function Ingresos() {
                                 value={desdeCustom}
                                 max={hastaCustom || hoy()}
                                 onChange={(e) => setDesdeCustom(e.target.value)}
-                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
                         <div className="flex-1">
@@ -89,7 +89,7 @@ export default function Ingresos() {
                                 min={desdeCustom}
                                 max={hoy()}
                                 onChange={(e) => setHastaCustom(e.target.value)}
-                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
                     </div>
@@ -97,7 +97,7 @@ export default function Ingresos() {
 
                 {/* Card resumen */}
                 {loading && (
-                    <div className="bg-white rounded-2xl border border-gray-100 p-6 space-y-2">
+                    <div className="bg-white rounded-2xl ring-1 ring-black/5 p-6 space-y-2">
                         <Skeleton className="h-8 w-1/2" />
                         <Skeleton className="h-4 w-1/3" />
                     </div>
@@ -112,11 +112,11 @@ export default function Ingresos() {
                 {data && !loading && (
                     <>
                         {/* Total destacado */}
-                        <div className="animate-rise-in bg-white rounded-2xl border border-gray-100 p-5">
+                        <div className="animate-rise-in bg-white rounded-2xl ring-1 ring-black/5 p-5">
                             <p className="text-xs text-gray-400 uppercase tracking-wide font-medium mb-1">
                                 Total del período
                             </p>
-                            <p className="text-4xl font-bold text-brand-purple-700 tabular-nums">
+                            <p className="text-4xl font-bold tracking-[-0.02em] text-brand-purple-700 tabular-nums">
                                 ${Number(data.total).toFixed(2)}
                             </p>
                             <p className="text-sm text-gray-400 mt-1">
@@ -126,7 +126,7 @@ export default function Ingresos() {
 
                         {/* Desglose por tipo — solo pedidos con producto del catálogo vinculado */}
                         {TIPOS_PRODUCTO.some((t) => data.desglosePorTipo[t].cantidad > 0) && (
-                            <div className="animate-rise-in bg-white rounded-2xl border border-gray-100 p-4">
+                            <div className="animate-rise-in bg-white rounded-2xl ring-1 ring-black/5 p-4">
                                 <p className="text-xs text-gray-400 uppercase tracking-wide font-medium mb-3">
                                     Por tipo de producto
                                 </p>
@@ -173,7 +173,7 @@ export default function Ingresos() {
                                             key={p.id}
                                             onClick={() => navigate(`/panel/pedidos/${p.id}`)}
                                             style={{ animationDelay: `${Math.min(i, 8) * 35}ms` }}
-                                            className="animate-rise-in w-full text-left bg-white rounded-2xl border border-gray-100 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.985] active:bg-gray-50"
+                                            className="animate-rise-in w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.985] active:duration-100 active:bg-gray-50"
                                         >
                                             <div className="flex justify-between items-start gap-2">
                                                 <div className="flex-1 min-w-0">

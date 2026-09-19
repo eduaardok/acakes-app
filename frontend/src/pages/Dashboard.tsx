@@ -131,10 +131,10 @@ export default function Dashboard() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <header className="bg-white border-b border-gray-100 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4 sticky top-0 z-10 shadow-sm">
+            <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
                 <div className="max-w-lg mx-auto">
                     <div className="flex items-center justify-between">
-                        <h1 className="text-xl font-bold text-gray-900">Pedidos</h1>
+                        <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Pedidos</h1>
                         <div className="flex items-center gap-1">
                             {vista !== "calendario" && (
                                 <IconButton
@@ -156,7 +156,7 @@ export default function Dashboard() {
                             onClick={() => setVista("dia")}
                             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
                                 vista === "dia"
-                                    ? "bg-white text-pink-700 shadow-sm"
+                                    ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
                                     : "text-gray-500"
                             }`}
                         >
@@ -167,7 +167,7 @@ export default function Dashboard() {
                             onClick={() => setVista("listado")}
                             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
                                 vista === "listado"
-                                    ? "bg-white text-pink-700 shadow-sm"
+                                    ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
                                     : "text-gray-500"
                             }`}
                         >
@@ -178,7 +178,7 @@ export default function Dashboard() {
                             onClick={() => setVista("calendario")}
                             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
                                 vista === "calendario"
-                                    ? "bg-white text-pink-700 shadow-sm"
+                                    ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
                                     : "text-gray-500"
                             }`}
                         >
@@ -247,7 +247,7 @@ export default function Dashboard() {
                                         key={id}
                                         type="button"
                                         onClick={() => setListadoPeriodo(id)}
-                                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 ${
+                                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                                             listadoPeriodo === id
                                                 ? "bg-pink-600 text-white"
                                                 : "bg-gray-100 text-gray-600"
@@ -315,7 +315,7 @@ export default function Dashboard() {
                         {[1, 2, 3].map((i) => (
                             <div
                                 key={i}
-                                className="bg-white rounded-2xl border border-gray-100 p-4 min-h-[72px]"
+                                className="bg-white rounded-2xl ring-1 ring-black/5 p-4 min-h-[72px]"
                             >
                                 <div className="flex justify-between gap-3">
                                     <div className="flex-1 space-y-2">
@@ -390,7 +390,7 @@ export default function Dashboard() {
                                     type="button"
                                     onClick={listado.cargarMas}
                                     disabled={loading}
-                                    className="rounded-full border border-pink-200 bg-white px-5 py-2.5 text-sm font-semibold text-pink-700 transition-[background-color,transform] duration-150 ease-out active:scale-95 disabled:opacity-50"
+                                    className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-pink-600 ring-1 ring-black/10 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.97] active:duration-100 disabled:opacity-50"
                                 >
                                     {loading ? "Cargando..." : "Cargar más"}
                                 </button>

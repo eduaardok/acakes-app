@@ -14,7 +14,7 @@ import { Skeleton } from "../components/Skeleton";
 import { RefreshIcon } from "../components/icons";
 
 const inputBase =
-    "w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300";
+    "w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25";
 
 const etiqueta = "mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500";
 
@@ -118,7 +118,7 @@ export default function SistemaAuditLog() {
                 </div>
 
                 {/* ─── Filtros ─── */}
-                <div className="space-y-3 rounded-2xl border border-gray-100 bg-white p-4">
+                <div className="space-y-3 rounded-2xl ring-1 ring-black/5 bg-white p-4">
                     <div>
                         <label htmlFor="f-email" className={etiqueta}>
                             Usuario (email)
@@ -221,7 +221,7 @@ export default function SistemaAuditLog() {
                     </p>
                 )}
 
-                <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white">
+                <div className="divide-y divide-gray-100 rounded-2xl ring-1 ring-black/5 bg-white">
                     {loading && (
                         <div className="space-y-3 p-4">
                             <Skeleton className="h-4 w-3/4" />

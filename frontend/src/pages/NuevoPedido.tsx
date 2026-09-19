@@ -72,7 +72,7 @@ export default function NuevoPedido() {
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Header */}
-            <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+            <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="flex items-center gap-3 max-w-lg mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg
@@ -89,7 +89,7 @@ export default function NuevoPedido() {
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </IconButton>
-                    <h1 className="text-xl font-bold text-gray-900">Nuevo pedido</h1>
+                    <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Nuevo pedido</h1>
                 </div>
             </header>
 
@@ -150,7 +150,7 @@ export default function NuevoPedido() {
                             onChange={(e) => setDescripcion(e.target.value)}
                             placeholder="Descripción (ej: Torta de chocolate 3 pisos para 20 personas)"
                             rows={3}
-                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white resize-none"
+                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
                         />
                     </div>
 
@@ -164,7 +164,7 @@ export default function NuevoPedido() {
                                 placeholder="0.00"
                                 min="0"
                                 step="0.01"
-                                className="w-full border border-gray-200 rounded-xl pl-8 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                                className="w-full border border-gray-200 rounded-xl pl-8 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
                     </div>
@@ -175,7 +175,7 @@ export default function NuevoPedido() {
                             type="datetime-local"
                             value={fechaEntrega}
                             onChange={(e) => setFechaEntrega(e.target.value)}
-                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                         />
                     </div>
 
@@ -185,7 +185,7 @@ export default function NuevoPedido() {
                             onChange={(e) => setNotas(e.target.value)}
                             placeholder="Notas adicionales (opcional)"
                             rows={2}
-                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white resize-none"
+                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
                         />
                     </div>
                 </section>

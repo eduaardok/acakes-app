@@ -63,7 +63,7 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
                         setMostrarFormNuevo(false);
                     }}
                     placeholder="Buscar por nombre o teléfono..."
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                 />
                 {buscando && (
                     <span className="absolute right-3 top-3 text-xs text-gray-400">
@@ -74,7 +74,7 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
 
             {/* Resultados de búsqueda */}
             {resultados.length > 0 && (
-                <ul className="bg-white border border-gray-100 rounded-xl divide-y divide-gray-50 shadow-sm">
+                <ul className="bg-white ring-1 ring-black/5 rounded-xl divide-y divide-gray-50 shadow-sm">
                     {resultados.map((c) => (
                         <li key={c.id}>
                             <button
@@ -108,7 +108,7 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
             {/* Formulario inline de cliente nuevo */}
             {mostrarFormNuevo && (
                 <div className="bg-pink-50 border border-pink-100 rounded-xl p-4 space-y-3">
-                    <p className="text-xs font-semibold text-pink-700 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-pink-600 uppercase tracking-wide">
                         Cliente nuevo
                     </p>
                     <input
@@ -116,21 +116,21 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
                         value={nuevoNombre}
                         onChange={(e) => setNuevoNombre(e.target.value)}
                         placeholder="Nombre completo"
-                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <input
                         type="tel"
                         value={nuevoTelefono}
                         onChange={(e) => setNuevoTelefono(e.target.value)}
                         placeholder="Teléfono"
-                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <input
                         type="email"
                         value={nuevoEmail}
                         onChange={(e) => setNuevoEmail(e.target.value)}
                         placeholder="Email (opcional)"
-                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     {errorCrear && (
                         <p className="text-xs text-red-600">{errorCrear}</p>
