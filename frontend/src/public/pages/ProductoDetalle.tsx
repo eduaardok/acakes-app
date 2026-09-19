@@ -576,13 +576,14 @@ export default function ProductoDetalle() {
                     <p className="mt-3 text-gray-600 leading-relaxed">{producto.descripcion}</p>
                 )}
 
-                {/* Cotizar por WhatsApp — único mecanismo de contacto, nunca precio */}
+                {/* Cotizar por WhatsApp — único mecanismo de contacto, nunca precio. Verde de
+                    WhatsApp a propósito (señal de conversión), igual que en la landing. */}
                 <a
                     href={whatsappCotizarUrl(producto.nombre, producto.tipo, imagenes[imagenActiva]?.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Cotizar por WhatsApp"
-                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-pink-600 py-3.5 text-base font-semibold text-white shadow-md shadow-pink-600/20 transition-[background-color,transform] duration-150 ease-out hover:bg-pink-700 active:scale-[0.97] active:duration-100"
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 py-3.5 text-base font-semibold text-white shadow-md shadow-emerald-600/20 transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-700 active:scale-[0.97] active:duration-100"
                 >
                     <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
                     Cotizar

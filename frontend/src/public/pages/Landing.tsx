@@ -26,9 +26,11 @@ const VALORES = [
 const CTA_BASE =
     "inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-base font-semibold transition-[background-color,transform,box-shadow] duration-200 ease-out active:scale-[0.97] active:duration-100";
 const CTA_PRIMARY = `${CTA_BASE} bg-pink-600 text-white shadow-md shadow-pink-600/20 hover:bg-pink-700`;
-// Secundario neutro: el logo de WhatsApp ya aporta la familiaridad del verde;
-// el botón no necesita un tercer color de acento compitiendo con la marca.
-const CTA_SECONDARY = `${CTA_BASE} bg-white text-gray-900 ring-1 ring-black/10 hover:bg-gray-50`;
+// "Cotizar" siempre en verde de WhatsApp: todo el flujo de venta pasa por ahí
+// (sin pasarela de pago), así que el color es señal de conversión, no
+// decoración. emerald-600 y no 500: blanco encima pasa contraste para texto
+// grande (3.8:1); el 500 quedaba en 2.5:1.
+const CTA_WHATSAPP = `${CTA_BASE} bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700`;
 
 export default function Landing() {
     usePageTitle("Inicio");
@@ -95,7 +97,7 @@ export default function Landing() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="Cotizar por WhatsApp"
-                                className={CTA_SECONDARY}
+                                className={CTA_WHATSAPP}
                             >
                                 <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
                                 Cotizar
@@ -221,7 +223,7 @@ export default function Landing() {
                         href={whatsappContactoUrl()}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`${CTA_BASE} mt-8 bg-white text-brand-purple-700 shadow-lg shadow-black/15 hover:bg-brand-purple-50`}
+                        className={`${CTA_WHATSAPP} mt-8`}
                     >
                         <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
                         Cotizar por WhatsApp
