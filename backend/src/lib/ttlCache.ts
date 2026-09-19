@@ -10,16 +10,35 @@ interface Entrada<T> {
 export class TtlCache<T> {
     private almacen = new Map<string, Entrada<T>>()
 
+    // Contadores de solo lectura para /admin/salud. Viven en memoria como el
+    // cache mismo: se reinician con el proceso, que es lo que se quiere medir.
+    private hits = 0
+    private misses = 0
+
     constructor(private readonly ttlMs: number) {}
 
     get(key: string): T | undefined {
         const entrada = this.almacen.get(key)
-        if (!entrada) return undefined
-        if (Date.now() > entrada.expiraEn) {
-            this.almacen.delete(key)
+        if (!entrada) {
+            this.misses++
             return undefined
         }
+        if (Date.now() > entrada.expiraEn) {
+            this.almacen.delete(key)
+            this.misses++
+            return undefined
+        }
+        this.hits++
         return entrada.valor
+    }
+
+    estado(): { hits: number; misses: number; entradas: number; ttlSegundos: number } {
+        return {
+            hits: this.hits,
+            misses: this.misses,
+            entradas: this.almacen.size,
+            ttlSegundos: Math.round(this.ttlMs / 1000),
+        }
     }
 
     set(key: string, valor: T): void {

@@ -8,6 +8,7 @@ import {
     eliminarCuentaCliente,
 } from '../controllers/admin.controller'
 import { listarAuditLog } from '../controllers/auditLog.controller'
+import { obtenerMetricas, obtenerSalud } from '../controllers/sistema.controller'
 
 const router = Router()
 
@@ -26,5 +27,9 @@ router.delete('/clientes-cuenta/:id', eliminarCuentaCliente)
 // Auditoría: solo lectura. Quién hizo qué y cuándo; las filas las escribe
 // auditLogMiddleware, acá no se tocan.
 router.get('/audit-log', listarAuditLog)
+
+// Snapshots del sistema: se calculan en cada request, no guardan historial.
+router.get('/metricas', obtenerMetricas)
+router.get('/salud', obtenerSalud)
 
 export default router
