@@ -225,17 +225,21 @@ export default function DetalleProducto() {
                 <section className="space-y-2">
                     {producto.imagenes.length > 0 ? (
                         <div className="grid grid-cols-4 gap-2">
-                            {producto.imagenes.map((img) => (
+                            {producto.imagenes.map((img, i) => (
                                 <div
                                     key={img.id}
-                                    className="relative aspect-square rounded-xl overflow-hidden bg-gray-100"
+                                    // Sin overflow-hidden acá: el menú de opciones es más ancho y
+                                    // más alto que la miniatura (w-36 sobre una celda de ~83px en
+                                    // móvil), así que recortarlo en el contenedor lo dejaba casi
+                                    // invisible. El redondeo de la foto lo hace la <img>.
+                                    className="relative aspect-square rounded-xl bg-gray-100"
                                     onBlur={(e) => {
                                         if (!e.currentTarget.contains(e.relatedTarget as Node)) {
                                             setMenuImagenId((actual) => (actual === img.id ? null : actual));
                                         }
                                     }}
                                 >
-                                    <img src={img.url} alt="" className="h-full w-full object-cover" />
+                                    <img src={img.url} alt="" className="h-full w-full rounded-xl object-cover" />
                                     <button
                                         type="button"
                                         onClick={() => setMenuImagenId(menuImagenId === img.id ? null : img.id)}
@@ -260,7 +264,14 @@ export default function DetalleProducto() {
                                     </button>
 
                                     {menuImagenId === img.id && (
-                                        <div className="absolute top-8 left-1 z-10 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg">
+                                        // El menú (w-36) es más ancho que la celda, así que en la
+                                        // última columna se ancla a la derecha y abre hacia adentro;
+                                        // si no, se sale de la pantalla.
+                                        <div
+                                            className={`absolute top-8 z-20 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg ${
+                                                i % 4 === 3 ? "right-1" : "left-1"
+                                            }`}
+                                        >
                                             <button
                                                 type="button"
                                                 onClick={() => abrirSepararModal(img.id)}
