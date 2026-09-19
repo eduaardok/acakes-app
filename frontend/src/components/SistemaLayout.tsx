@@ -1,15 +1,19 @@
+import { useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { IconButton } from "./IconButton";
 import { Button } from "./Button";
 import { ShieldIcon, CakeIcon } from "./icons";
 import { esSystemAdmin } from "../lib/authAdmin";
 
-// Etiquetas cortas a propósito: con tres tabs, "Cuentas de clientes" no
-// entra a 390px y se trunca. El subtítulo del header da el contexto.
+// Cinco tabs no entran a 390px repartiendo el ancho (se truncaban feo), así
+// que la barra scrollea horizontal y cada tab mide lo que mide su texto —
+// el patrón móvil de siempre, en vez de esconder pestañas en un dropdown.
 const TABS = [
     { path: "/panel/sistema/usuarios", label: "Usuarios" },
     { path: "/panel/sistema/cuentas-cliente", label: "Cuentas" },
     { path: "/panel/sistema/audit-log", label: "Audit log" },
+    { path: "/panel/sistema/metricas", label: "Métricas" },
+    { path: "/panel/sistema/salud", label: "Salud" },
 ] as const;
 
 /**
@@ -24,6 +28,14 @@ const TABS = [
 export function SistemaLayout({ children }: { children: React.ReactNode }) {
     const navigate = useNavigate();
     const { pathname } = useLocation();
+
+    // Con la barra scrolleable, la pestaña activa puede quedar fuera de vista
+    // al entrar por URL directa a una de las últimas. Se la trae al viewport;
+    // "nearest" no mueve nada si ya se ve, ni scrollea la página vertical.
+    const tabActiva = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+        tabActiva.current?.scrollIntoView({ inline: "nearest", block: "nearest" });
+    }, [pathname]);
 
     if (!esSystemAdmin()) {
         return (
@@ -96,17 +108,26 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
                     </div>
                 </div>
 
-                <div className="mx-auto max-w-lg px-4">
-                    <div className="flex gap-1 border-t border-gray-100 pt-1">
+                <div className="mx-auto max-w-lg">
+                    {/* px-4 va adentro del scroller para que el primer y el
+                        último tab tengan margen al llegar al borde. La
+                        scrollbar se oculta: el gesto de deslizar alcanza. */}
+                    <div
+                        className="flex gap-1 overflow-x-auto border-t border-gray-100 px-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        role="tablist"
+                    >
                         {TABS.map((tab) => {
                             const activa = pathname === tab.path;
                             return (
                                 <button
                                     key={tab.path}
+                                    ref={activa ? tabActiva : undefined}
                                     type="button"
+                                    role="tab"
                                     onClick={() => navigate(tab.path)}
+                                    aria-selected={activa}
                                     aria-current={activa ? "page" : undefined}
-                                    className={`-mb-px min-w-0 flex-1 truncate border-b-2 px-2 py-2.5 text-sm font-medium transition-colors duration-150 ease-out ${
+                                    className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors duration-150 ease-out ${
                                         activa
                                             ? "border-pink-600 text-pink-600"
                                             : "border-transparent text-gray-400 hover:text-gray-600"

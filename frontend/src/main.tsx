@@ -18,6 +18,8 @@ import Categorias from "./pages/Categorias";
 import SistemaUsuarios from "./pages/SistemaUsuarios";
 import SistemaCuentasCliente from "./pages/SistemaCuentasCliente";
 import SistemaAuditLog from "./pages/SistemaAuditLog";
+import SistemaMetricas from "./pages/SistemaMetricas";
+import SistemaSalud from "./pages/SistemaSalud";
 import { Layout } from "./components/Layout";
 import { ScrollToTop } from "./components/ScrollToTop";
 import Catalogo from "./public/pages/Catalogo";
@@ -72,6 +74,8 @@ createRoot(document.getElementById("root")!).render(
                 <Route path="/panel/sistema/usuarios" element={<PrivateRoute><SistemaUsuarios /></PrivateRoute>} />
                 <Route path="/panel/sistema/cuentas-cliente" element={<PrivateRoute><SistemaCuentasCliente /></PrivateRoute>} />
                 <Route path="/panel/sistema/audit-log" element={<PrivateRoute><SistemaAuditLog /></PrivateRoute>} />
+                <Route path="/panel/sistema/metricas" element={<PrivateRoute><SistemaMetricas /></PrivateRoute>} />
+                <Route path="/panel/sistema/salud" element={<PrivateRoute><SistemaSalud /></PrivateRoute>} />
 
                 {/* UI pública (catálogo/clientes finales) — sin auth de admin */}
                 <Route path="/" element={<Landing />} />
