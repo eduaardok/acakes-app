@@ -4,9 +4,12 @@ import { Button } from "./Button";
 import { ShieldIcon, CakeIcon } from "./icons";
 import { esSystemAdmin } from "../lib/authAdmin";
 
+// Etiquetas cortas a propósito: con tres tabs, "Cuentas de clientes" no
+// entra a 390px y se trunca. El subtítulo del header da el contexto.
 const TABS = [
     { path: "/panel/sistema/usuarios", label: "Usuarios" },
-    { path: "/panel/sistema/cuentas-cliente", label: "Cuentas de clientes" },
+    { path: "/panel/sistema/cuentas-cliente", label: "Cuentas" },
+    { path: "/panel/sistema/audit-log", label: "Audit log" },
 ] as const;
 
 /**
