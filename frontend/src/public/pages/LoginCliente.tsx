@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { PublicLayout } from "../components/PublicLayout";
 import { publicApi, setClienteToken } from "../lib/publicApi";
 import { usePageTitle } from "../../hooks/usePageTitle";
+import { Button } from "../../components/Button";
 
 export default function LoginCliente() {
     usePageTitle("Ingresar");
@@ -30,13 +31,13 @@ export default function LoginCliente() {
 
     return (
         <PublicLayout>
-            <div className="w-full bg-gradient-to-br from-pink-100 to-brand-purple-100">
+            <div className="w-full">
                 <div className="mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-4 py-10">
                     <form
                         onSubmit={handleSubmit}
-                        className="animate-rise-in w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm"
+                        className="animate-rise-in w-full max-w-sm rounded-3xl bg-white p-8 shadow-sm ring-1 ring-black/5"
                     >
-                        <h1 className="text-center text-2xl font-bold text-gray-800">Ingresa a tu cuenta</h1>
+                        <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] text-gray-900">Ingresa a tu cuenta</h1>
                         <p className="mt-1 text-center text-sm text-gray-500">
                             Guarda favoritos y recibe recordatorios de fechas especiales
                         </p>
@@ -48,7 +49,7 @@ export default function LoginCliente() {
                                     type="email"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full rounded-full border border-gray-300 px-4 py-3 text-base transition-shadow duration-150 ease-out focus:border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base transition-shadow duration-150 ease-out focus:border-pink-600/50 focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                     autoComplete="email"
                                     required
                                 />
@@ -57,7 +58,7 @@ export default function LoginCliente() {
                             <div>
                                 <div className="mb-1 flex items-center justify-between">
                                     <label className="block text-sm font-medium text-gray-700">Contraseña</label>
-                                    <Link to="/olvide-password" className="text-xs font-medium text-pink-700 underline">
+                                    <Link to="/olvide-password" className="text-xs font-semibold text-pink-600 transition-colors duration-150 ease-out hover:text-pink-700">
                                         ¿Olvidaste tu contraseña?
                                     </Link>
                                 </div>
@@ -65,7 +66,7 @@ export default function LoginCliente() {
                                     type="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full rounded-full border border-gray-300 px-4 py-3 text-base transition-shadow duration-150 ease-out focus:border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base transition-shadow duration-150 ease-out focus:border-pink-600/50 focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                     autoComplete="current-password"
                                     required
                                 />
@@ -77,18 +78,14 @@ export default function LoginCliente() {
                                 </div>
                             )}
 
-                            <button
-                                type="submit"
-                                disabled={cargando || !email || !password}
-                                className="w-full rounded-full bg-pink-600 py-3 text-base font-semibold text-white shadow-lg shadow-pink-600/25 transition-[background-color,box-shadow,transform] duration-150 ease-out hover:bg-pink-700 hover:shadow-xl hover:shadow-pink-600/30 active:scale-[0.98] disabled:bg-pink-300 disabled:shadow-none"
-                            >
+                            <Button type="submit" shape="pill" fullWidth loading={cargando} disabled={!email || !password}>
                                 {cargando ? "Ingresando..." : "Ingresar"}
-                            </button>
+                            </Button>
                         </div>
 
                         <p className="mt-5 text-center text-sm text-gray-500">
                             ¿No tienes cuenta?{" "}
-                            <Link to="/registro-cliente" className="font-medium text-pink-700 underline">
+                            <Link to="/registro-cliente" className="font-semibold text-pink-600 transition-colors duration-150 ease-out hover:text-pink-700">
                                 Regístrate
                             </Link>
                         </p>

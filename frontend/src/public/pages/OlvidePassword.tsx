@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { PublicLayout } from "../components/PublicLayout";
 import { publicApi } from "../lib/publicApi";
 import { usePageTitle } from "../../hooks/usePageTitle";
+import { Button } from "../../components/Button";
 
 export default function OlvidePassword() {
     usePageTitle("Recuperar contraseña");
@@ -28,13 +29,13 @@ export default function OlvidePassword() {
 
     return (
         <PublicLayout>
-            <div className="w-full bg-gradient-to-br from-pink-100 to-brand-purple-100">
+            <div className="w-full">
                 <div className="mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-4 py-10">
                     <form
                         onSubmit={handleSubmit}
-                        className="animate-rise-in w-full max-w-sm rounded-2xl bg-white p-8 shadow-sm"
+                        className="animate-rise-in w-full max-w-sm rounded-3xl bg-white p-8 shadow-sm ring-1 ring-black/5"
                     >
-                        <h1 className="text-center text-2xl font-bold text-gray-800">Recupera tu contraseña</h1>
+                        <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] text-gray-900">Recupera tu contraseña</h1>
                         <p className="mt-1 text-center text-sm text-gray-500">
                             Te enviamos un enlace por email para crear una nueva contraseña
                         </p>
@@ -52,7 +53,7 @@ export default function OlvidePassword() {
                                             type="email"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            className="w-full rounded-full border border-gray-300 px-4 py-3 text-base transition-shadow duration-150 ease-out focus:border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base transition-shadow duration-150 ease-out focus:border-pink-600/50 focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                             autoComplete="email"
                                             required
                                         />
@@ -64,19 +65,15 @@ export default function OlvidePassword() {
                                         </div>
                                     )}
 
-                                    <button
-                                        type="submit"
-                                        disabled={cargando || !email}
-                                        className="w-full rounded-full bg-pink-600 py-3 text-base font-semibold text-white shadow-lg shadow-pink-600/25 transition-[background-color,box-shadow,transform] duration-150 ease-out hover:bg-pink-700 hover:shadow-xl hover:shadow-pink-600/30 active:scale-[0.98] disabled:bg-pink-300 disabled:shadow-none"
-                                    >
+                                    <Button type="submit" shape="pill" fullWidth loading={cargando} disabled={!email}>
                                         {cargando ? "Enviando..." : "Enviar enlace"}
-                                    </button>
+                                    </Button>
                                 </>
                             )}
                         </div>
 
                         <p className="mt-5 text-center text-sm text-gray-500">
-                            <Link to="/login-cliente" className="font-medium text-pink-700 underline">
+                            <Link to="/login-cliente" className="font-semibold text-pink-600 transition-colors duration-150 ease-out hover:text-pink-700">
                                 Volver a ingresar
                             </Link>
                         </p>
