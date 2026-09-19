@@ -41,7 +41,7 @@ export default function NuevoCliente() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+            <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="flex items-center gap-3 max-w-lg mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg
@@ -58,7 +58,7 @@ export default function NuevoCliente() {
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </IconButton>
-                    <h1 className="text-xl font-bold text-gray-900">Nuevo cliente</h1>
+                    <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Nuevo cliente</h1>
                 </div>
             </header>
 
@@ -73,7 +73,7 @@ export default function NuevoCliente() {
                         onChange={(e) => setNombre(e.target.value)}
                         placeholder="Nombre completo"
                         autoComplete="name"
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <input
                         type="tel"
@@ -81,7 +81,7 @@ export default function NuevoCliente() {
                         onChange={(e) => setTelefono(e.target.value)}
                         placeholder="Teléfono"
                         autoComplete="tel"
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <input
                         type="email"
@@ -89,7 +89,7 @@ export default function NuevoCliente() {
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Email (opcional)"
                         autoComplete="email"
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                 </section>
 

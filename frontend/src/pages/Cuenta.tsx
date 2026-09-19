@@ -115,8 +115,8 @@ export default function Cuenta() {
 
     return (
         <div className="min-h-screen bg-gray-50 pb-8">
-            <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
-                <h1 className="text-xl font-bold text-gray-900 max-w-lg mx-auto">Mi cuenta</h1>
+            <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
+                <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900 max-w-lg mx-auto">Mi cuenta</h1>
                 <p className="text-sm text-gray-500 max-w-lg mx-auto mt-0.5">
                     Datos de acceso a la app
                 </p>
@@ -164,7 +164,7 @@ export default function Cuenta() {
                                 value={nombreUsuario}
                                 onChange={(e) => setNombreUsuario(e.target.value)}
                                 autoComplete="username"
-                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                             <p className="text-xs text-gray-400 mt-1 px-0.5">
                                 Es el mismo dato con el que inicias sesión (correo único en el
@@ -182,7 +182,7 @@ export default function Cuenta() {
                                 onChange={(e) => setPasswordNueva(e.target.value)}
                                 autoComplete="new-password"
                                 placeholder="Dejar vacío para no cambiar"
-                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                             <p className="text-xs text-gray-400 mt-1 px-0.5">
                                 Si la cambias, usa al menos 4 caracteres.
@@ -198,7 +198,7 @@ export default function Cuenta() {
                                 value={passwordNueva2}
                                 onChange={(e) => setPasswordNueva2(e.target.value)}
                                 autoComplete="new-password"
-                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
 
@@ -212,7 +212,7 @@ export default function Cuenta() {
                                 onChange={(e) => setPasswordActual(e.target.value)}
                                 autoComplete="current-password"
                                 placeholder="Obligatoria al guardar cambios"
-                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
 

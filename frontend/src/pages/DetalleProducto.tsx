@@ -180,12 +180,12 @@ export default function DetalleProducto() {
     if (loading) {
         return (
             <div className="min-h-screen bg-gray-50">
-                <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+                <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                     <Skeleton className="h-6 w-40 max-w-lg mx-auto" />
                 </header>
                 <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
                     <Skeleton className="h-40 w-full rounded-2xl" />
-                    <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">
+                    <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
                         <Skeleton className="h-4 w-1/2" />
                         <Skeleton className="h-4 w-1/3" />
                     </div>
@@ -207,7 +207,7 @@ export default function DetalleProducto() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+            <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="flex items-center gap-3 max-w-lg mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
@@ -216,7 +216,7 @@ export default function DetalleProducto() {
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </IconButton>
-                    <h1 className="text-xl font-bold text-gray-900 truncate">{producto.nombre}</h1>
+                    <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900 truncate">{producto.nombre}</h1>
                 </div>
             </header>
 
@@ -268,7 +268,7 @@ export default function DetalleProducto() {
                                         // última columna se ancla a la derecha y abre hacia adentro;
                                         // si no, se sale de la pantalla.
                                         <div
-                                            className={`absolute top-8 z-20 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg ${
+                                            className={`absolute top-8 z-20 w-36 overflow-hidden rounded-xl ring-1 ring-black/5 bg-white shadow-lg ${
                                                 i % 4 === 3 ? "right-1" : "left-1"
                                             }`}
                                         >
@@ -292,7 +292,7 @@ export default function DetalleProducto() {
                             ))}
                         </div>
                     ) : (
-                        <div className="bg-white rounded-2xl border border-gray-100 py-8 flex flex-col items-center gap-2">
+                        <div className="bg-white rounded-2xl ring-1 ring-black/5 py-8 flex flex-col items-center gap-2">
                             <CakeIcon className="h-8 w-8 text-gray-300" />
                             <p className="text-sm text-gray-400">Sin fotos todavía</p>
                         </div>
@@ -315,7 +315,7 @@ export default function DetalleProducto() {
                 </section>
 
                 {/* Card: datos */}
-                <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-3">
+                <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
                     <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">Datos</p>
 
                     {!editando ? (
@@ -363,14 +363,14 @@ export default function DetalleProducto() {
                                 value={nombreEdit}
                                 onChange={(e) => setNombreEdit(e.target.value)}
                                 placeholder="Nombre"
-                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                             />
                             <textarea
                                 value={descripcionEdit}
                                 onChange={(e) => setDescripcionEdit(e.target.value)}
                                 placeholder="Descripción"
                                 rows={3}
-                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 resize-none"
+                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
                             />
                             <TipoProductoSelect value={tipoEdit} onChange={setTipoEdit} />
                             <CategoriaCombobox
@@ -441,7 +441,7 @@ export default function DetalleProducto() {
                             </button>
                         </div>
                         <p className="text-xs text-gray-500">
-                            Se creará un producto nuevo con esta foto. Confirmá o ajustá su tipo.
+                            Se creará un producto nuevo con esta foto. Confirma o ajusta su tipo.
                         </p>
                         <TipoProductoSelect value={tipoSeparar} onChange={setTipoSeparar} />
                         {errorSeparar && <p className="text-xs text-red-600">{errorSeparar}</p>}

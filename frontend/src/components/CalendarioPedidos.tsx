@@ -86,7 +86,7 @@ export function CalendarioPedidos() {
                 <button
                     type="button"
                     onClick={() => setSoloPendientes(true)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 ${
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                         soloPendientes ? "bg-pink-600 text-white" : "bg-gray-100 text-gray-600"
                     }`}
                 >
@@ -95,7 +95,7 @@ export function CalendarioPedidos() {
                 <button
                     type="button"
                     onClick={() => setSoloPendientes(false)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 ${
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                         !soloPendientes ? "bg-pink-600 text-white" : "bg-gray-100 text-gray-600"
                     }`}
                 >
@@ -136,7 +136,7 @@ export function CalendarioPedidos() {
                                             actual === celda.fechaKey ? null : celda.fechaKey
                                         )
                                     }
-                                    className={`aspect-square rounded-xl border p-1 flex flex-col items-center justify-center gap-0.5 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-95 ${
+                                    className={`aspect-square rounded-xl border p-1 flex flex-col items-center justify-center gap-0.5 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                                         seleccionado
                                             ? "border-pink-500 bg-pink-50"
                                             : esHoy

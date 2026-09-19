@@ -54,7 +54,7 @@ export default function SistemaCuentasCliente() {
 
                 {ok && <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">{ok}</p>}
 
-                <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white">
+                <div className="divide-y divide-gray-100 rounded-2xl ring-1 ring-black/5 bg-white">
                     {loading && (
                         <div className="space-y-3 p-4">
                             <Skeleton className="h-4 w-2/3" />

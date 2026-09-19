@@ -79,11 +79,11 @@ export function BuscadorProducto({ value, onChange, excludeId }: Props) {
                 }}
                 onBlur={() => setTimeout(() => setOpen(false), 150)}
                 placeholder="Buscar producto del catálogo..."
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
             />
 
             {open && resultados.length > 0 && (
-                <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-gray-100 bg-white shadow-lg">
+                <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-xl ring-1 ring-black/5 bg-white shadow-lg">
                     {resultados.map((p) => (
                         <li key={p.id}>
                             <button
@@ -107,7 +107,7 @@ export function BuscadorProducto({ value, onChange, excludeId }: Props) {
             )}
 
             {open && queryTrim && resultados.length === 0 && (
-                <p className="absolute z-10 mt-1 w-full rounded-xl border border-gray-100 bg-white px-4 py-2.5 text-sm text-gray-400 shadow-lg">
+                <p className="absolute z-10 mt-1 w-full rounded-xl ring-1 ring-black/5 bg-white px-4 py-2.5 text-sm text-gray-400 shadow-lg">
                     Sin resultados
                 </p>
             )}

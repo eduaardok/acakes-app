@@ -40,7 +40,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
     if (!esSystemAdmin()) {
         return (
             <div className="min-h-screen bg-gray-50">
-                <header className="sticky top-0 z-10 border-b border-gray-100 bg-white px-4 py-4 shadow-sm">
+                <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                     <div className="mx-auto flex max-w-lg items-center gap-3">
                         <IconButton onClick={() => navigate("/panel")} className="-ml-2" aria-label="Volver">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
@@ -49,7 +49,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
                                 <path d="M15 18l-6-6 6-6" />
                             </svg>
                         </IconButton>
-                        <h1 className="text-xl font-bold text-gray-900">Acceso denegado</h1>
+                        <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Acceso denegado</h1>
                     </div>
                 </header>
 
@@ -62,7 +62,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
                             Esta sección es solo para administradores del sistema
                         </p>
                         <p className="text-sm text-gray-500">
-                            Tu cuenta no tiene ese permiso. Si creés que debería tenerlo, pedile a un
+                            Tu cuenta no tiene ese permiso. Si crees que deberías tenerlo, pide a un
                             administrador del sistema que te lo asigne.
                         </p>
                     </div>
@@ -76,13 +76,13 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
 
     return (
         <div className="min-h-screen bg-gray-50 pb-10">
-            <header className="sticky top-0 z-10 border-b border-gray-100 bg-white shadow-sm">
+            <header className="material-chrome material-chrome-top sticky top-0 z-10">
                 <div className="mx-auto max-w-lg px-4 py-4">
                     <div className="flex items-center gap-3">
                         <div className="min-w-0 flex-1">
                             {/* text-lg y no text-xl: con el switch al lado, a 390px
                                 el título entra justo — en text-xl se truncaba. */}
-                            <h1 className="truncate text-lg font-bold text-gray-900">
+                            <h1 className="truncate text-lg font-semibold tracking-[-0.01em] text-gray-900">
                                 Administración del sistema
                             </h1>
                             <p className="truncate text-sm text-gray-500">Usuarios, roles y cuentas</p>

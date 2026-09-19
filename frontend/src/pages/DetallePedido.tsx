@@ -175,16 +175,16 @@ export default function DetallePedido() {
     if (loading) {
         return (
             <div className="min-h-screen bg-gray-50">
-                <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+                <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                     <Skeleton className="h-6 w-40 max-w-lg mx-auto" />
                 </header>
                 <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
                     <Skeleton className="h-7 w-24 rounded-full" />
-                    <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">
+                    <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
                         <Skeleton className="h-4 w-1/2" />
                         <Skeleton className="h-4 w-1/3" />
                     </div>
-                    <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-2">
+                    <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
                         <Skeleton className="h-4 w-2/3" />
                         <Skeleton className="h-4 w-1/2" />
                         <Skeleton className="h-4 w-1/2" />
@@ -211,7 +211,7 @@ export default function DetallePedido() {
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Header */}
-            <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+            <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="flex items-center gap-3 max-w-lg mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
@@ -220,7 +220,7 @@ export default function DetallePedido() {
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </IconButton>
-                    <h1 className="text-xl font-bold text-gray-900">Detalle del pedido</h1>
+                    <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Detalle del pedido</h1>
                 </div>
             </header>
 
@@ -234,7 +234,7 @@ export default function DetallePedido() {
                 </div>
 
                 {/* Card: Cliente */}
-                <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-1">
+                <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-1">
                     <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">Cliente</p>
                     <p className="font-semibold text-gray-900">{pedido.cliente.nombre}</p>
                     <p className="text-sm text-gray-500">{pedido.cliente.telefono}</p>
@@ -244,7 +244,7 @@ export default function DetallePedido() {
                 </div>
 
                 {/* Card: Pedido */}
-                <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-3">
+                <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
                     <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">Pedido</p>
 
                     {!editandoPedido ? (
@@ -289,7 +289,7 @@ export default function DetallePedido() {
                                     value={descripcionEdit}
                                     onChange={(e) => setDescripcionEdit(e.target.value)}
                                     rows={3}
-                                    className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 resize-none"
+                                    className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
                                 />
                             </div>
                             <div>
@@ -306,7 +306,7 @@ export default function DetallePedido() {
                                         step="0.01"
                                         value={precioEdit}
                                         onChange={(e) => setPrecioEdit(e.target.value)}
-                                        className="w-full border border-gray-200 rounded-xl pl-7 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                        className="w-full border border-gray-200 rounded-xl pl-7 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                     />
                                 </div>
                             </div>
@@ -318,7 +318,7 @@ export default function DetallePedido() {
                                     type="datetime-local"
                                     value={fechaEdit}
                                     onChange={(e) => setFechaEdit(e.target.value)}
-                                    className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                    className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                 />
                             </div>
                             <div>
@@ -338,7 +338,7 @@ export default function DetallePedido() {
                                     onChange={(e) => setNotasEdit(e.target.value)}
                                     rows={2}
                                     placeholder="Vacío para quitar notas"
-                                    className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 resize-none"
+                                    className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
                                 />
                             </div>
                             {errorEdicion && (
@@ -382,7 +382,7 @@ export default function DetallePedido() {
                 </div>
 
                 {/* Card: Fotos de referencia */}
-                <div className="bg-white rounded-2xl border border-gray-100 p-4 space-y-3">
+                <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
                     <div>
                         <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">
                             Fotos de referencia
@@ -425,7 +425,7 @@ export default function DetallePedido() {
                         value={descripcionFoto}
                         onChange={(e) => setDescripcionFoto(e.target.value)}
                         placeholder="Descripción (opcional)"
-                        className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                        className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                     />
                     <label className="flex items-center justify-center gap-2 border-2 border-dashed border-gray-200 rounded-xl py-3 text-sm text-gray-500 cursor-pointer active:bg-gray-50">
                         {subiendoFoto ? "Subiendo..." : "Subir nueva foto"}

@@ -84,7 +84,7 @@ function CategoriaSection({
                     value={nuevoNombre}
                     onChange={(e) => setNuevoNombre(e.target.value)}
                     placeholder={`Nueva ${singular}`}
-                    className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                    className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                 />
                 <Button
                     type="button"
@@ -99,7 +99,7 @@ function CategoriaSection({
 
             {errorAccion && <p className="text-xs text-red-600">{errorAccion}</p>}
 
-            <div className="bg-white rounded-2xl border border-gray-100 divide-y divide-gray-100">
+            <div className="bg-white rounded-2xl ring-1 ring-black/5 divide-y divide-gray-100">
                 {loading && (
                     <div className="p-4 space-y-2">
                         <Skeleton className="h-4 w-1/2" />
@@ -122,7 +122,7 @@ function CategoriaSection({
                                         type="text"
                                         value={nombreEdit}
                                         onChange={(e) => setNombreEdit(e.target.value)}
-                                        className="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"
+                                        className="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         autoFocus
                                     />
                                     <IconButton
@@ -175,7 +175,7 @@ export default function Categorias() {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            <header className="bg-white border-b border-gray-100 px-4 py-4 sticky top-0 z-10 shadow-sm">
+            <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="flex items-center gap-3 max-w-lg mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
@@ -184,7 +184,7 @@ export default function Categorias() {
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </IconButton>
-                    <h1 className="text-xl font-bold text-gray-900">Categorías</h1>
+                    <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Categorías</h1>
                 </div>
             </header>
 

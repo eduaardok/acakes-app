@@ -18,9 +18,9 @@ function CardNumero({
     nota?: string;
 }) {
     return (
-        <div className="animate-rise-in rounded-2xl border border-gray-100 bg-white p-4">
+        <div className="animate-rise-in rounded-2xl ring-1 ring-black/5 bg-white p-4">
             <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-400">{label}</p>
-            <p className="text-3xl font-bold tabular-nums text-brand-purple-700">{valor}</p>
+            <p className="text-3xl font-bold tracking-[-0.02em] tabular-nums text-brand-purple-700">{valor}</p>
             {nota && <p className="mt-1 text-xs text-gray-400">{nota}</p>}
         </div>
     );
@@ -166,7 +166,7 @@ export default function SistemaMetricas() {
                             <CardNumero label="Pedidos" valor={data.totalPedidos} nota="Histórico total" />
                         </div>
 
-                        <div className="animate-rise-in rounded-2xl border border-gray-100 bg-white p-4">
+                        <div className="animate-rise-in rounded-2xl ring-1 ring-black/5 bg-white p-4">
                             <div className="mb-3 flex items-baseline justify-between gap-2">
                                 <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
                                     Registros de clientes por mes

@@ -19,7 +19,7 @@ interface Props {
 // Acento por tipo — misma convención que el resto del sistema: temática = rosa,
 // ocasión = morado (color de marca secundario, del logo).
 const ACENTO_CHIP: Record<TipoCategoria, { chip: string; quitar: string }> = {
-    tematicas: { chip: "bg-pink-50 text-pink-700", quitar: "text-pink-400 hover:text-pink-600" },
+    tematicas: { chip: "bg-pink-50 text-pink-600", quitar: "text-pink-400 hover:text-pink-600" },
     ocasiones: {
         chip: "bg-brand-purple-50 text-brand-purple-700",
         quitar: "text-brand-purple-400 hover:text-brand-purple-600",
@@ -102,11 +102,11 @@ export function CategoriaCombobox({ tipo, label, placeholder, value, onChange }:
                     setOpen(true);
                 }}
                 onBlur={() => setTimeout(() => setOpen(false), 150)}
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white"
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
             />
 
             {open && (coincidencias.length > 0 || queryTrim) && (
-                <div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-gray-100 bg-white shadow-lg">
+                <div className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-xl ring-1 ring-black/5 bg-white shadow-lg">
                     {coincidencias.map((c) => (
                         <button
                             key={c.id}
