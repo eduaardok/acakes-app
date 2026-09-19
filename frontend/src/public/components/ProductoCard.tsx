@@ -28,11 +28,12 @@ export function ProductoCard({ producto, animationDelayMs, accionExtra }: Props)
     const imagen = producto.imagenes[0];
     const TipoIcon = TIPO_PRODUCTO_ICON[producto.tipo];
 
+    // Hairline + sombra corta (superficie chica); el press se siente al instante.
     return (
         <Link
             to={`/producto/${producto.id}`}
             style={animationDelayMs ? { animationDelay: `${animationDelayMs}ms` } : undefined}
-            className="animate-rise-in group relative block overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-[transform,box-shadow] duration-150 ease-out hover:shadow-md active:scale-[0.985]"
+            className="animate-rise-in group relative block overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition-[transform,box-shadow] duration-150 ease-out hover:shadow-md active:scale-[0.98] active:duration-100"
         >
             {accionExtra && (
                 <div className="absolute right-2 top-2 z-10">{accionExtra}</div>

@@ -44,12 +44,14 @@ export function ConfirmDialog({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+            className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
             aria-label={titulo}
         >
-            <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-4">
+            {/* "Dim to focus": scrim + blur atrás, y el panel llega como material
+                (escala + opacidad, sin rebote) con sombra profunda de superficie grande. */}
+            <div className="animate-materialize w-full max-w-sm space-y-3 rounded-3xl bg-white p-5 shadow-2xl shadow-black/25">
                 <div className="flex items-start justify-between gap-3">
                     <p className="text-sm font-semibold text-gray-900">{titulo}</p>
                     <button
@@ -57,7 +59,7 @@ export function ConfirmDialog({
                         onClick={onCancelar}
                         disabled={cargando}
                         aria-label="Cerrar"
-                        className="shrink-0 text-gray-400 disabled:opacity-50"
+                        className="shrink-0 rounded-full p-1 text-gray-400 transition-[color,transform] duration-150 ease-out hover:text-gray-600 active:scale-90 active:duration-100 disabled:opacity-50"
                     >
                         <XIcon className="h-4 w-4" />
                     </button>

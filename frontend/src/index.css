@@ -42,6 +42,54 @@
     --color-pink-600: oklch(59.336006% 0.220633 3.1997);
 }
 
+/* Chrome translúcido (Apple HIG §12): headers y bottom nav son una capa de
+   material sobre la que el contenido scrollea, no una franja opaca. Sin borde
+   duro: el límite con el contenido lo marca un "scroll edge" (degradado corto
+   fuera de la barra). Preferencias del sistema: sin transparencia → material
+   sólido; más contraste → borde definido. */
+@layer components {
+    .material-chrome {
+        background: rgb(255 255 255 / 0.82);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
+    }
+    .material-chrome-top::after,
+    .material-chrome-bottom::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 12px;
+        pointer-events: none;
+    }
+    .material-chrome-top::after {
+        top: 100%;
+        background: linear-gradient(to bottom, rgb(0 0 0 / 0.06), transparent);
+    }
+    .material-chrome-bottom::before {
+        bottom: 100%;
+        background: linear-gradient(to top, rgb(0 0 0 / 0.06), transparent);
+    }
+    @media (prefers-reduced-transparency: reduce) {
+        .material-chrome {
+            background: #fff;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+    }
+    @media (prefers-contrast: more) {
+        .material-chrome {
+            background: #fff;
+        }
+        .material-chrome-top {
+            border-bottom: 1px solid rgb(0 0 0 / 0.25);
+        }
+        .material-chrome-bottom {
+            border-top: 1px solid rgb(0 0 0 / 0.25);
+        }
+    }
+}
+
 /* iOS Safari: fuente mínima 16px en controles evita zoom automático al enfocar */
 @layer base {
     input,
@@ -70,6 +118,34 @@
 
     .animate-rise-in {
         animation: rise-in 420ms var(--ease-out-quint) both;
+    }
+
+    /* Scrim de diálogos: solo opacidad (el panel es el que "materializa"). */
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+    .animate-fade-in {
+        animation: fade-in 200ms ease-out both;
+    }
+
+    /* Panel de diálogo: llega como material (escala + opacidad), sin rebote. */
+    @keyframes materialize {
+        from {
+            opacity: 0;
+            transform: scale(0.96);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+    .animate-materialize {
+        animation: materialize 220ms var(--ease-out-quint) both;
     }
 
     /* Revelado direccional para scroll (landing) — variantes para no repetir

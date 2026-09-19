@@ -126,7 +126,7 @@ const itemSistema = {
 } as const;
 
 const itemBtn =
-    "flex min-h-[3.25rem] min-w-0 w-full flex-col items-center justify-center gap-0.5 px-1 py-2 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-colors duration-200 ease-out active:scale-95";
+    "flex min-h-[3.25rem] min-w-0 w-full flex-col items-center justify-center gap-0.5 px-1 py-2 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-[color,transform] duration-200 ease-out active:scale-95 active:duration-100";
 
 export function BottomNav() {
     const navigate = useNavigate();
@@ -137,7 +137,7 @@ export function BottomNav() {
     const items = esSystemAdmin() ? [...navItems, itemSistema] : navItems;
 
     return (
-        <nav className="fixed bottom-0 left-0 right-0 z-20 border-t border-gray-100 bg-white pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <nav className="material-chrome material-chrome-bottom fixed bottom-0 left-0 right-0 z-20 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
             <div
                 className={`mx-auto grid w-full max-w-lg ${
                     items.length === 6 ? "grid-cols-6" : "grid-cols-5"
