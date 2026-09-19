@@ -18,7 +18,7 @@ export default function MisFavoritos() {
     return (
         <PublicLayout>
             <div className="mx-auto max-w-6xl px-4 py-6">
-                <h1 className="text-2xl font-bold text-gray-900">Mis favoritos</h1>
+                <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">Mis favoritos</h1>
                 <p className="mt-1 text-sm text-gray-500">
                     Los pasteles que guardaste para más tarde
                 </p>
@@ -35,7 +35,7 @@ export default function MisFavoritos() {
                 {!error && loading && (
                     <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                         {[1, 2, 3, 4, 5, 6].map((i) => (
-                            <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-gray-100 bg-white">
+                            <div key={i} className="animate-pulse overflow-hidden rounded-2xl ring-1 ring-black/5 bg-white">
                                 <div className="aspect-square bg-gray-100" />
                                 <div className="p-3 space-y-2">
                                     <div className="h-4 w-2/3 rounded bg-gray-200" />
@@ -52,7 +52,7 @@ export default function MisFavoritos() {
                         <p className="mt-3 text-gray-500">Aún no tienes favoritos guardados.</p>
                         <Link
                             to="/catalogo"
-                            className="mt-4 inline-block rounded-full bg-pink-600 px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out active:scale-95 hover:bg-pink-700"
+                            className="mt-4 inline-block rounded-full bg-pink-600 px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-pink-700 active:scale-[0.97] active:duration-100"
                         >
                             Explorar catálogo
                         </Link>
@@ -76,7 +76,7 @@ export default function MisFavoritos() {
                                         }}
                                         disabled={quitandoId === f.producto.id}
                                         aria-label="Quitar de favoritos"
-                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-pink-600 shadow-sm backdrop-blur transition-transform duration-150 ease-out active:scale-90 disabled:opacity-50"
+                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-pink-600 shadow-sm backdrop-blur transition-transform duration-150 ease-out active:scale-90 active:duration-100 disabled:opacity-50"
                                     >
                                         <HeartIcon className="h-4 w-4" filled />
                                     </button>

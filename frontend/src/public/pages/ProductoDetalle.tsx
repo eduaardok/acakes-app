@@ -6,6 +6,7 @@ import { publicApi, getClienteToken, getUsuarioClienteId } from "../lib/publicAp
 import { getVisitanteId } from "../lib/visitante";
 import { whatsappCotizarUrl } from "../lib/whatsapp";
 import { usePageTitle } from "../../hooks/usePageTitle";
+import { Button } from "../../components/Button";
 import { CakeIcon, StarIcon, HeartIcon, ThumbUpIcon, XIcon } from "../../components/icons";
 import { TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON } from "../../lib/tipoProducto";
 
@@ -57,7 +58,7 @@ function EstrellasInput({ valor, onChange }: { valor: number; onChange: (n: numb
                         role="radio"
                         aria-checked={n === valor}
                         aria-label={`${n} estrella${n > 1 ? "s" : ""}`}
-                        className="p-0.5 active:scale-90 transition-transform duration-150 ease-out"
+                        className="p-0.5 active:scale-90 active:duration-100 transition-transform duration-150 ease-out"
                     >
                         <StarIcon className={`h-6 w-6 ${n <= valor ? "text-amber-400" : "text-gray-200"}`} filled />
                     </button>
@@ -425,7 +426,7 @@ export default function ProductoDetalle() {
                             </button>
                         )}
                     </div>
-                    <Link to="/catalogo" className="mt-4 block text-center text-sm font-medium text-pink-700 underline">
+                    <Link to="/catalogo" className="mt-4 block text-center text-sm font-semibold text-pink-600 transition-colors duration-150 ease-out hover:text-pink-700">
                         Volver al catálogo
                     </Link>
                 </div>
@@ -440,7 +441,7 @@ export default function ProductoDetalle() {
             <div className="animate-rise-in mx-auto max-w-3xl px-4 py-6">
                 {/* Galería */}
                 <div
-                    className={`aspect-square w-full overflow-hidden rounded-2xl bg-gray-100 ${
+                    className={`aspect-square w-full overflow-hidden rounded-3xl bg-gray-100 ring-1 ring-black/5 ${
                         imagenes[imagenActiva] ? "cursor-zoom-in" : ""
                     }`}
                     onClick={() => {
@@ -464,14 +465,14 @@ export default function ProductoDetalle() {
 
                 {isLightboxOpen && imagenes[imagenActiva] && (
                     <div
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+                        className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
                         onClick={() => setIsLightboxOpen(false)}
                     >
                         <button
                             type="button"
                             onClick={() => setIsLightboxOpen(false)}
                             aria-label="Cerrar"
-                            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150 ease-out hover:bg-white/20"
+                            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-[background-color,transform] duration-150 ease-out hover:bg-white/20 active:scale-90 active:duration-100"
                         >
                             <XIcon className="h-5 w-5" />
                         </button>
@@ -491,8 +492,8 @@ export default function ProductoDetalle() {
                                 key={img.id}
                                 type="button"
                                 onClick={() => setImagenActiva(i)}
-                                className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-colors duration-150 ease-out ${
-                                    i === imagenActiva ? "border-pink-300" : "border-transparent"
+                                className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-2 transition-[box-shadow,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                                    i === imagenActiva ? "ring-pink-600" : "ring-transparent"
                                 }`}
                             >
                                 <img
@@ -510,7 +511,7 @@ export default function ProductoDetalle() {
                 {/* Info */}
                 <div className="mt-5 flex items-start justify-between gap-3">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">{producto.nombre}</h1>
+                        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">{producto.nombre}</h1>
                         {(() => {
                             const TipoIcon = TIPO_PRODUCTO_ICON[producto.tipo];
                             return (
@@ -546,8 +547,8 @@ export default function ProductoDetalle() {
                             onClick={toggleFavorito}
                             aria-pressed={favorito}
                             aria-label="Favorito"
-                            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-[background-color,border-color,transform] duration-150 ease-out active:scale-90 ${
-                                favorito ? "border-pink-500 bg-pink-50 text-pink-600" : "border-gray-200 text-gray-400"
+                            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-[background-color,border-color,transform] duration-150 ease-out active:scale-90 active:duration-100 ${
+                                favorito ? "border-pink-600 bg-pink-50 text-pink-600" : "border-black/10 bg-white text-gray-500"
                             }`}
                         >
                             <HeartIcon className="h-5 w-5" filled={favorito} />
@@ -559,10 +560,10 @@ export default function ProductoDetalle() {
                             disabled={likePendiente}
                             aria-pressed={meGustaProducto}
                             aria-label="Me gusta"
-                            className={`flex h-10 items-center gap-1.5 rounded-full border px-3 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-90 disabled:opacity-50 ${
+                            className={`flex h-10 items-center gap-1.5 rounded-full border px-3 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-90 active:duration-100 disabled:opacity-50 ${
                                 meGustaProducto
-                                    ? "border-brand-purple-500 bg-brand-purple-50 text-brand-purple-700"
-                                    : "border-gray-200 text-gray-400"
+                                    ? "border-brand-purple-700 bg-brand-purple-50 text-brand-purple-700"
+                                    : "border-black/10 bg-white text-gray-500"
                             }`}
                         >
                             <ThumbUpIcon className="h-4 w-4" filled={meGustaProducto} />
@@ -581,7 +582,7 @@ export default function ProductoDetalle() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Cotizar por WhatsApp"
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-500 py-3 font-semibold text-white transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] hover:bg-emerald-600"
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-pink-600 py-3.5 text-base font-semibold text-white shadow-md shadow-pink-600/20 transition-[background-color,transform] duration-150 ease-out hover:bg-pink-700 active:scale-[0.97] active:duration-100"
                 >
                     <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
                     Cotizar
@@ -589,42 +590,38 @@ export default function ProductoDetalle() {
 
                 {/* Reseñas */}
                 <section className="mt-8">
-                    <h2 className="text-lg font-bold text-gray-900">
+                    <h2 className="text-lg font-semibold tracking-[-0.01em] text-gray-900">
                         Reseñas {producto.resenasTotal > 0 && `(${producto.resenasTotal})`}
                     </h2>
 
                     {logueado ? (
                         yaTieneResena ? (
-                            <div className="mt-3 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-center text-sm text-gray-500">
+                            <div className="mt-3 rounded-2xl ring-1 ring-black/5 bg-gray-50 p-4 text-center text-sm text-gray-500">
                                 Ya dejaste tu reseña para este producto.
                             </div>
                         ) : (
                             <form
                                 onSubmit={enviarResena}
-                                className="mt-3 space-y-3 rounded-2xl border border-gray-100 bg-white p-4"
+                                className="mt-3 space-y-3 rounded-2xl ring-1 ring-black/5 bg-white p-4"
                             >
                                 <EstrellasInput valor={nuevaCalificacion} onChange={setNuevaCalificacion} />
                                 <textarea
                                     value={nuevoComentario}
                                     onChange={(e) => setNuevoComentario(e.target.value)}
-                                    placeholder="Contanos qué te pareció (opcional)"
+                                    placeholder="Cuéntanos qué te pareció (opcional)"
                                     rows={2}
                                     maxLength={1000}
-                                    className="w-full resize-none rounded-xl border border-gray-200 p-2.5 text-sm text-gray-700 placeholder:text-gray-400 focus:border-pink-300 focus:outline-none"
+                                    className="w-full resize-none rounded-xl border border-gray-200 p-3 text-sm text-gray-700 transition-shadow duration-150 ease-out placeholder:text-gray-400 focus:border-pink-600/50 focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                 />
                                 {errorResena && <p className="text-sm text-red-600">{errorResena}</p>}
-                                <button
-                                    type="submit"
-                                    disabled={enviandoResena}
-                                    className="rounded-full bg-pink-600 px-5 py-2 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out active:scale-95 disabled:opacity-50 hover:bg-pink-700"
-                                >
+                                <Button type="submit" size="sm" shape="pill" loading={enviandoResena}>
                                     {enviandoResena ? "Enviando..." : "Publicar reseña"}
-                                </button>
+                                </Button>
                             </form>
                         )
                     ) : (
-                        <div className="mt-3 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-center text-sm text-gray-500">
-                            <Link to="/login-cliente" className="font-medium text-pink-700 underline">
+                        <div className="mt-3 rounded-2xl ring-1 ring-black/5 bg-gray-50 p-4 text-center text-sm text-gray-500">
+                            <Link to="/login-cliente" className="font-semibold text-pink-600 transition-colors duration-150 ease-out hover:text-pink-700">
                                 Inicia sesión
                             </Link>{" "}
                             para dejar tu reseña de este producto.
@@ -638,7 +635,7 @@ export default function ProductoDetalle() {
                             {resenas.map((r) => {
                                 const like = resenaLikes[r.id] ?? { likesCount: r.likesCount, meGusta: false };
                                 return (
-                                    <div key={r.id} className="rounded-2xl border border-gray-100 bg-white p-4">
+                                    <div key={r.id} className="rounded-2xl ring-1 ring-black/5 bg-white p-4">
                                         <div className="flex items-center justify-between">
                                             <p className="font-medium text-gray-900">{r.usuario.nombre}</p>
                                             <Estrellas calificacion={r.calificacion} />
@@ -652,10 +649,10 @@ export default function ProductoDetalle() {
                                             disabled={resenaLikePendientes.has(r.id)}
                                             aria-pressed={like.meGusta}
                                             aria-label="Me gusta esta reseña"
-                                            className={`mt-2 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-90 disabled:opacity-50 ${
+                                            className={`mt-2 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-[background-color,border-color,transform] duration-150 ease-out active:scale-90 active:duration-100 disabled:opacity-50 ${
                                                 like.meGusta
-                                                    ? "border-brand-purple-500 bg-brand-purple-50 text-brand-purple-700"
-                                                    : "border-gray-200 text-gray-400"
+                                                    ? "border-brand-purple-700 bg-brand-purple-50 text-brand-purple-700"
+                                                    : "border-black/10 bg-white text-gray-500"
                                             }`}
                                         >
                                             <ThumbUpIcon className="h-3.5 w-3.5" filled={like.meGusta} />
@@ -673,7 +670,7 @@ export default function ProductoDetalle() {
                                 type="button"
                                 onClick={cargarMasResenas}
                                 disabled={cargandoResenas}
-                                className="rounded-full border border-pink-200 bg-white px-5 py-2.5 text-sm font-semibold text-pink-700 transition-[background-color,transform] duration-150 ease-out active:scale-95 disabled:opacity-50"
+                                className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-pink-600 ring-1 ring-black/10 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.97] active:duration-100 disabled:opacity-50"
                             >
                                 {cargandoResenas ? "Cargando..." : "Ver más reseñas"}
                             </button>

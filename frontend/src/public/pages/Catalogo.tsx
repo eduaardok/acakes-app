@@ -41,8 +41,8 @@ function FiltroChips({
             <button
                 type="button"
                 onClick={onLimpiar}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 ${
-                    activos.length === 0 ? ACENTO_ACTIVO[acento] : "bg-white border border-gray-200 text-gray-600"
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                    activos.length === 0 ? ACENTO_ACTIVO[acento] : "bg-white text-gray-700 ring-1 ring-black/10"
                 }`}
             >
                 Todas
@@ -53,8 +53,8 @@ function FiltroChips({
                     type="button"
                     onClick={() => onToggle(o.id)}
                     aria-pressed={activos.includes(o.id)}
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 ${
-                        activos.includes(o.id) ? ACENTO_ACTIVO[acento] : "bg-white border border-gray-200 text-gray-600"
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                        activos.includes(o.id) ? ACENTO_ACTIVO[acento] : "bg-white text-gray-700 ring-1 ring-black/10"
                     }`}
                 >
                     {o.nombre}
@@ -82,8 +82,8 @@ function FiltroTipoChips({
             <button
                 type="button"
                 onClick={() => onSeleccionar(null)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 ${
-                    activo === null ? "bg-gray-800 text-white" : "bg-white border border-gray-200 text-gray-600"
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                    activo === null ? "bg-gray-800 text-white" : "bg-white text-gray-700 ring-1 ring-black/10"
                 }`}
             >
                 Todos
@@ -96,8 +96,8 @@ function FiltroTipoChips({
                         type="button"
                         onClick={() => onSeleccionar(activo === tipo ? null : tipo)}
                         aria-pressed={activo === tipo}
-                        className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 ${
-                            activo === tipo ? "bg-gray-800 text-white" : "bg-white border border-gray-200 text-gray-600"
+                        className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                            activo === tipo ? "bg-gray-800 text-white" : "bg-white text-gray-700 ring-1 ring-black/10"
                         }`}
                     >
                         <Icon className="h-3.5 w-3.5" />
@@ -124,7 +124,7 @@ export default function Catalogo() {
     return (
         <PublicLayout>
             <div className="mx-auto max-w-6xl px-4 py-6">
-                <h1 className="text-2xl font-bold text-gray-900">Nuestras creaciones</h1>
+                <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">Nuestras creaciones</h1>
                 <p className="mt-1 text-sm text-gray-500">
                     Cotiza el pastel perfecto para tu ocasión especial
                 </p>
@@ -161,7 +161,7 @@ export default function Catalogo() {
                 {!error && productos.length === 0 && loading && (
                     <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                         {[1, 2, 3, 4, 5, 6].map((i) => (
-                            <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-gray-100 bg-white">
+                            <div key={i} className="animate-pulse overflow-hidden rounded-2xl ring-1 ring-black/5 bg-white">
                                 <div className="aspect-square bg-gray-100" />
                                 <div className="p-3 space-y-2">
                                     <div className="h-4 w-2/3 rounded bg-gray-200" />
@@ -193,7 +193,7 @@ export default function Catalogo() {
                             type="button"
                             onClick={cargarMas}
                             disabled={loading}
-                            className="rounded-full border border-pink-200 bg-white px-5 py-2.5 text-sm font-semibold text-pink-700 transition-[background-color,transform] duration-150 ease-out active:scale-95 disabled:opacity-50"
+                            className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-pink-600 ring-1 ring-black/10 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.97] active:duration-100 disabled:opacity-50"
                         >
                             {loading ? "Cargando..." : "Cargar más"}
                         </button>
