@@ -4,6 +4,11 @@ import { enviarEmail } from '../lib/mailer'
 
 const DIAS_ANTICIPACION = 7
 
+// Clave en SystemStatus donde queda la última corrida exitosa. Se escribe
+// también cuando no había nada que notificar — si no, una corrida "vacía"
+// (el caso normal) sería indistinguible de un cron que nunca arrancó.
+export const CLAVE_ULTIMA_CORRIDA = 'ultimoCronNotificaciones'
+
 function formatFecha(fecha: Date): string {
     return fecha.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })
 }
@@ -54,6 +59,18 @@ export async function revisarFechasEspecialesProximas() {
             console.error(`[notificarFechasEspeciales] error al notificar fechaEspecial ${fechaEspecial.id}:`, err)
         }
     }
+
+    // Marca de corrida completada. Un fallo acá no debe tumbar el job — lo
+    // importante (los emails) ya pasó; el registro es diagnóstico.
+    await prisma.systemStatus
+        .upsert({
+            where: { clave: CLAVE_ULTIMA_CORRIDA },
+            update: { valor: String(fechas.length) },
+            create: { clave: CLAVE_ULTIMA_CORRIDA, valor: String(fechas.length) },
+        })
+        .catch((err) =>
+            console.error('[notificarFechasEspeciales] no se pudo registrar la corrida:', err)
+        )
 }
 
 // 8:00 AM hora de Ecuador (UTC-5, sin horario de verano) = 13:00 UTC.

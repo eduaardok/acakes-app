@@ -254,6 +254,16 @@ model FechaEspecial {
   usuario         UsuarioCliente @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 }
 
+// Estado puntual del sistema, una fila por clave, que se sobrescribe. No es
+// una serie de tiempo ni un historial: solo guarda "lo último que pasó" para
+// cosas que no dejan rastro en ninguna otra tabla, como una corrida de cron
+// que no tenía nada que notificar.
+model SystemStatus {
+  clave         String   @id
+  valor         String?
+  actualizadoEn DateTime @updatedAt
+}
+
 model AuditLog {
   id        Int      @id @default(autoincrement())
   ruta      String

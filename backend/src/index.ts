@@ -17,6 +17,7 @@ import { requireRole } from './middleware/requireRole.middleware'
 import { RolUsuario } from '@prisma/client'
 import { iniciarCronNotificaciones } from './jobs/notificarFechasEspeciales'
 import { auditLogMiddleware } from './middleware/auditLog.middleware'
+import { registrarKeepalive } from './lib/systemStatus'
 
 const app = express()
 app.set('trust proxy', 1)
@@ -39,6 +40,8 @@ app.use(express.json())
 
 // Rutas públicas (sin auth)
 app.get('/health', (req, res) => {
+    // Es lo que pega el monitor de keep-alive; dejar rastro para /admin/salud.
+    registrarKeepalive()
     res.json({
         status: 'ok',
         message: 'Servidor de pastelería funcionando',
