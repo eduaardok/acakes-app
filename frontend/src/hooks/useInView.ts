@@ -1,22 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * true una vez que el elemento entra en viewport (una sola vez — no se
  * revierte al salir). Usado para los reveals direccionales de la landing.
  * Si IntersectionObserver no está disponible, devuelve true de entrada.
+ * Devuelve [ref, visible]; `ref` es un callback ref (ref={ref}).
  */
 export function useInView<T extends HTMLElement>(threshold = 0.2) {
-    const ref = useRef<T | null>(null);
-    const [visible, setVisible] = useState(false);
+    const [el, setEl] = useState<T | null>(null);
+    const [visible, setVisible] = useState(() => typeof IntersectionObserver === "undefined");
 
     useEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-
-        if (typeof IntersectionObserver === "undefined") {
-            setVisible(true);
-            return;
-        }
+        if (!el || typeof IntersectionObserver === "undefined") return;
 
         const observer = new IntersectionObserver(
             ([entry]) => {
@@ -39,7 +34,7 @@ export function useInView<T extends HTMLElement>(threshold = 0.2) {
             observer.disconnect();
             clearTimeout(fallback);
         };
-    }, [threshold]);
+    }, [el, threshold]);
 
-    return { ref, visible };
+    return [setEl, visible] as const;
 }

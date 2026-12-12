@@ -37,8 +37,8 @@ export default function Landing() {
     const [destacados, setDestacados] = useState<ProductoResumen[]>([]);
     const [loading, setLoading] = useState(true);
 
-    const destacadosReveal = useInView<HTMLDivElement>();
-    const ctaReveal = useInView<HTMLDivElement>();
+    const [destacadosRef, destacadosVisible] = useInView<HTMLDivElement>();
+    const [ctaRef, ctaVisible] = useInView<HTMLDivElement>();
 
     useEffect(() => {
         let cancelado = false;
@@ -140,7 +140,8 @@ export default function Landing() {
                                 <img
                                     src={heroProducto.imagenes[0].url}
                                     alt={heroProducto.nombre}
-                                    loading="lazy"
+                                    loading="eager"
+                                    fetchPriority="high"
                                     decoding="async"
                                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                                 />
@@ -174,8 +175,8 @@ export default function Landing() {
                 <section className="w-full bg-gray-50">
                     <div className="mx-auto max-w-6xl px-4 py-16 lg:py-24">
                         <div
-                            ref={destacadosReveal.ref}
-                            className={`reveal-up reduced-fade flex items-end justify-between gap-3 ${destacadosReveal.visible ? "is-visible" : ""}`}
+                            ref={destacadosRef}
+                            className={`reveal-up reduced-fade flex items-end justify-between gap-3 ${destacadosVisible ? "is-visible" : ""}`}
                         >
                             <div>
                                 <h2 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900 sm:text-3xl">
@@ -209,8 +210,8 @@ export default function Landing() {
                 lugar de sumar un segundo color saturado encima. */}
             <section className="w-full bg-brand-purple-700 py-20 lg:py-28">
                 <div
-                    ref={ctaReveal.ref}
-                    className={`reveal-up reduced-fade mx-auto max-w-2xl px-4 text-center ${ctaReveal.visible ? "is-visible" : ""}`}
+                    ref={ctaRef}
+                    className={`reveal-up reduced-fade mx-auto max-w-2xl px-4 text-center ${ctaVisible ? "is-visible" : ""}`}
                 >
                     <h2 className="text-3xl font-semibold tracking-[-0.02em] text-white sm:text-4xl">
                         ¿Para cuándo es tu celebración?
