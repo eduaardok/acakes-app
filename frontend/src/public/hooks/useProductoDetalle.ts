@@ -33,12 +33,19 @@ export function useProductoDetalle(id: string | undefined) {
     const [error, setError] = useState<string | null>(null);
     const [reloadToken, setReloadToken] = useState(0);
 
+    // Nueva petición (otro producto o reintento): vuelve a estado "cargando".
+    // Se ajusta durante el render, no en el efecto.
+    const requestKey = `${id ?? ""}|${reloadToken}`;
+    const [prevRequestKey, setPrevRequestKey] = useState(requestKey);
+    if (prevRequestKey !== requestKey) {
+        setPrevRequestKey(requestKey);
+        setLoading(true);
+        setError(null);
+    }
+
     useEffect(() => {
         if (!id) return;
         let cancelado = false;
-
-        setLoading(true);
-        setError(null);
 
         publicApi
             .get<ProductoDetalle>(`/producto/${id}`)

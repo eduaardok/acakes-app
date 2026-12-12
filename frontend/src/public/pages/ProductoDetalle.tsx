@@ -452,7 +452,8 @@ export default function ProductoDetalle() {
                         <img
                             src={imagenes[imagenActiva].url}
                             alt={producto.nombre}
-                            loading="lazy"
+                            loading="eager"
+                            fetchPriority="high"
                             decoding="async"
                             className="h-full w-full object-contain"
                         />

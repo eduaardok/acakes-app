@@ -40,11 +40,25 @@ export function useCatalogo(tematicaIds: string[], ocasionIds: string[], tipo: T
     const tematicaIdsKey = tematicaIds.join(",");
     const ocasionIdsKey = ocasionIds.join(",");
 
-    // Filtro cambió: reinicia la lista y vuelve a la página 1
-    useEffect(() => {
+    // Filtro cambió: reinicia la lista y vuelve a la página 1. Se ajusta el estado
+    // durante el render (patrón recomendado por React) en vez de en un efecto, para
+    // no renderizar un frame con la lista vieja.
+    const filtroKey = `${tematicaIdsKey}|${ocasionIdsKey}|${tipo ?? ""}`;
+    const [prevFiltroKey, setPrevFiltroKey] = useState(filtroKey);
+    if (prevFiltroKey !== filtroKey) {
+        setPrevFiltroKey(filtroKey);
         setProductos([]);
         setPage(1);
-    }, [tematicaIdsKey, ocasionIdsKey, tipo]);
+    }
+
+    // Nueva petición (filtro, página o reintento): vuelve a estado "cargando".
+    const requestKey = `${filtroKey}|${page}|${reloadToken}`;
+    const [prevRequestKey, setPrevRequestKey] = useState(requestKey);
+    if (prevRequestKey !== requestKey) {
+        setPrevRequestKey(requestKey);
+        setLoading(true);
+        setError(null);
+    }
 
     useEffect(() => {
         let cancelado = false;
@@ -53,9 +67,6 @@ export function useCatalogo(tematicaIds: string[], ocasionIds: string[], tipo: T
         if (tematicaIdsKey) params.set("tematicaIds", tematicaIdsKey);
         if (ocasionIdsKey) params.set("ocasionIds", ocasionIdsKey);
         if (tipo) params.set("tipo", tipo);
-
-        setLoading(true);
-        setError(null);
 
         publicApi
             .get<CatalogoResponse>(`/catalogo?${params.toString()}`)
