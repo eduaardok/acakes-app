@@ -193,11 +193,12 @@ Notas operativas:
 Arquitectura de deploy en producción:
 
 - **Supabase** — PostgreSQL gestionado (`DATABASE_URL`) y Storage para imágenes.
-- **Railway** — backend (API Express)
-  - Variables: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (apuntando al dominio de Netlify), `PORT` (si aplica).
-  - Comandos: build `npm run build` y start `npm run start`.
+- **Render** (plan free) — backend (API Express)
+  - Root Directory: `backend`. Build: `npm install && npm run build` (aplica `prisma migrate deploy` y compila). Start: `npm start`.
+  - Variables: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_USER`, `SMTP_PASS`, `FRONTEND_URL` (ver `backend/.env.example`).
+  - Cada deploy ejecuta migraciones sobre la base real: el auto-deploy está desactivado y se despliega manualmente.
 - **Netlify** — frontend (Vite) → [ainoascakes.netlify.app](https://ainoascakes.netlify.app/)
-  - Variable: `VITE_API_URL` apuntando al dominio del backend en Railway.
+  - Variable: `VITE_API_URL` apuntando al dominio del backend en Render.
   - Build: `npm run build`, publish: `dist/`.
 
 ---
