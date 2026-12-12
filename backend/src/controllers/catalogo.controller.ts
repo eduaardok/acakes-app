@@ -121,9 +121,11 @@ export async function getCatalogo(req: Request, res: Response) {
 
 // GET /producto/:id
 // El incremento de vistas es un write y nunca pasa por cache: se dispara en
-// cada request, HIT o MISS. Solo el read (datos del producto + reseñas) se
-// sirve desde cache por 90s — por eso el conteo de vistas que ve el cliente
-// puede quedar hasta 90s atrás del real, es el trade-off aceptado del cache.
+// cada request, HIT o MISS, pero en segundo plano (fire-and-forget): la
+// respuesta no espera al UPDATE (~600 ms de ida y vuelta a la BD). Solo el read
+// (datos del producto + reseñas) se sirve desde cache por 90s — por eso el
+// conteo de vistas que ve el cliente puede quedar hasta 90s atrás del real, es
+// el trade-off aceptado del cache.
 export async function getProductoDetalle(req: Request, res: Response) {
     const id = Number(req.params.id)
     if (!Number.isInteger(id)) {
@@ -134,22 +136,28 @@ export async function getProductoDetalle(req: Request, res: Response) {
     try {
         // select mínimo: a diferencia del read, este write no necesita devolver
         // el producto completo (eso lo resuelve el cache o el findUnique de abajo).
-        const incrementoVistas = prisma.producto.update({
-            where: { id },
-            data: { vistas: { increment: 1 } },
-            select: { id: true },
-        })
+        // El .catch() también dispara la query (Prisma es lazy) y evita un
+        // unhandledRejection: un fallo de contador no debe tumbar la lectura.
+        // P2025 (producto inexistente) lo resuelve el 404 más abajo.
+        prisma.producto
+            .update({
+                where: { id },
+                data: { vistas: { increment: 1 } },
+                select: { id: true },
+            })
+            .catch((err) => {
+                if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') return
+                console.error('No se pudo incrementar vistas del producto', id, err)
+            })
 
         const cacheKey = productoCacheKey(id)
         const cacheado = productoDetalleCache.get(cacheKey)
         if (cacheado) {
-            await incrementoVistas
             res.json(cacheado)
             return
         }
 
-        const [, producto, resenasTotal] = await Promise.all([
-            incrementoVistas,
+        const [producto, resenasTotal] = await Promise.all([
             prisma.producto.findUnique({
                 where: { id },
                 select: {
