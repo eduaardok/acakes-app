@@ -1,0 +1,13 @@
+# Normaliza saltos de línea: el repo guarda LF; en Windows/Linux se trabaja igual.
+* text=auto eol=lf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
