@@ -7,7 +7,7 @@ Soy desarrollador intermedio construyendo una app web de gestión de pedidos par
 - **Backend:** Node.js + Express + TypeScript + Prisma + PostgreSQL (Supabase)
 - **Frontend:** React + Vite + Tailwind
 - **Auth:** JWT propio con bcrypt
-- **Deploy:** Railway (backend) + Vercel (frontend)
+- **Deploy:** Render (backend) + Netlify (frontend)
 
 ## Estructura del backend
 
@@ -134,8 +134,8 @@ Actualmente el Dashboard solo muestra pedidos del día actual (`GET /pedidos/hoy
 ## Semana 4 — Deploy + Portafolio
 
 ### Día 22–23 — Despliegue en producción (~3h)
-- Backend en Railway con variables de entorno
-- Frontend en Vercel con `VITE_API_URL` apuntando a Railway
+- Backend en Render con variables de entorno
+- Frontend en Netlify con `VITE_API_URL` apuntando a Render
 - Probar flujo completo en producción desde iPhone
 - Commit: `chore: configuración para producción`
 - **ENTREGABLE:** URL real en producción con HTTPS
