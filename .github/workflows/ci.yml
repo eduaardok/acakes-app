@@ -21,8 +21,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # backend/package-lock.json está en .gitignore, por eso npm install y sin caché.
-      - run: npm install --no-audit --no-fund
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
       - run: npx prisma generate
       - run: npx tsc --noEmit
 
