@@ -4,3 +4,6 @@ node_modules
 
 /src/generated/prisma
 dist/
+
+# Respaldo local de fotos (script migrar-imagenes)
+respaldo-imagenes/
