@@ -181,7 +181,22 @@ export default function SistemaSalud() {
                                         titulo="Base de datos"
                                         estado={db.estado}
                                         resumen={db.resumen}
-                                        detalle={<p>SELECT 1 contra Supabase, cronometrado en este request.</p>}
+                                        detalle={
+                                            <>
+                                                <p>SELECT 1 contra Supabase, cronometrado en este request.</p>
+                                                {(() => {
+                                                    const h = data.historialLatenciaDb ?? [];
+                                                    if (h.length === 0) return <p>Historial: aún sin muestras (una cada 10 min con el keep-alive activo).</p>;
+                                                    const ms = h.map((m) => m.ms);
+                                                    const prom = Math.round(ms.reduce((a, b) => a + b, 0) / ms.length);
+                                                    return (
+                                                        <p>
+                                                            Últimas {h.length} muestras · mín {Math.min(...ms)} ms · prom {prom} ms · máx {Math.max(...ms)} ms
+                                                        </p>
+                                                    );
+                                                })()}
+                                            </>
+                                        }
                                     />
 
                                     <Indicador
