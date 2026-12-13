@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { CakeIcon } from "../../components/icons";
 import { PhotoCountBadge } from "../../components/PhotoCountBadge";
 import { TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON, type TipoProducto } from "../../lib/tipoProducto";
+import { imagenResponsive } from "../../lib/imagen";
 
 // Subconjunto de campos que la card necesita — permite reusarla con
 // respuestas distintas (catálogo completo vs. resumen de /mis-favoritos).
@@ -50,7 +51,7 @@ export function ProductoCard({ producto, animationDelayMs, accionExtra }: Props)
             <div className="relative aspect-square w-full overflow-hidden bg-gray-100">
                 {imagen ? (
                     <img
-                        src={imagen.url}
+                        {...imagenResponsive(imagen.url, "(min-width: 1024px) 280px, 50vw", 400)}
                         alt={producto.nombre}
                         loading="lazy"
                         decoding="async"

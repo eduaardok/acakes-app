@@ -13,6 +13,7 @@ import { CategoriaCombobox } from "../components/CategoriaCombobox";
 import { TipoProductoSelect } from "../components/TipoProductoSelect";
 import { BuscadorProducto, type ProductoVinculado } from "../components/BuscadorProducto";
 import { TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON, type TipoProducto } from "../lib/tipoProducto";
+import { urlVariante } from "../lib/imagen";
 
 const MAX_IMAGENES = 8;
 
@@ -239,7 +240,7 @@ export default function DetalleProducto() {
                                         }
                                     }}
                                 >
-                                    <img src={img.url} alt="" className="h-full w-full rounded-xl object-cover" />
+                                    <img src={urlVariante(img.url, 400)} alt="" className="h-full w-full rounded-xl object-cover" />
                                     <button
                                         type="button"
                                         onClick={() => setMenuImagenId(menuImagenId === img.id ? null : img.id)}
