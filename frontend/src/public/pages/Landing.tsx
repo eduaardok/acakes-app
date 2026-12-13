@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { PublicLayout } from "../components/PublicLayout";
 import { ProductoCard } from "../components/ProductoCard";
 import { publicApi } from "../lib/publicApi";
+import { aResumen, cargarCatalogoEstatico } from "../lib/catalogoEstatico";
 import { whatsappContactoUrl } from "../lib/whatsapp";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { Skeleton } from "../../components/Skeleton";
@@ -43,10 +44,20 @@ export default function Landing() {
 
     useEffect(() => {
         let cancelado = false;
-        publicApi
-            .get<CatalogoResponse>("/catalogo?pageSize=6&ordenarPor=vistas")
-            .then((res) => {
-                if (!cancelado) setDestacados(res.productos);
+        // Catálogo estático primero (sin tocar el servidor); si no está, el API de siempre.
+        cargarCatalogoEstatico()
+            .then((estatico) => {
+                if (estatico) {
+                    // Más vistas primero; a igual número, el más nuevo (el JSON ya viene así).
+                    const top = [...estatico].sort((a, b) => b.vistas - a.vistas).slice(0, 6).map(aResumen);
+                    if (!cancelado) setDestacados(top);
+                    return;
+                }
+                return publicApi
+                    .get<CatalogoResponse>("/catalogo?pageSize=6&ordenarPor=vistas")
+                    .then((res) => {
+                        if (!cancelado) setDestacados(res.productos);
+                    });
             })
             .catch(() => {
                 // Sección opcional: si falla, simplemente no se muestra.

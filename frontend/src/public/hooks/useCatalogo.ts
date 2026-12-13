@@ -1,7 +1,8 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { publicApi } from "../lib/publicApi";
 import type { CategoriaFiltro } from "./useFiltrosCatalogo";
 import type { TipoProducto } from "../../lib/tipoProducto";
+import { aResumen, cargarCatalogoEstatico, filtrarProductos, type ProductoEstatico } from "../lib/catalogoEstatico";
 
 const PAGE_SIZE = 12;
 
@@ -27,7 +28,25 @@ interface CatalogoResponse {
     totalPages: number;
 }
 
+/**
+ * Catálogo con filtros y "cargar más". Fuente principal: catalogo.json estático (filtrado y
+ * paginado en el navegador, sin tocar el servidor). Si no está disponible, pide cada página al API.
+ */
 export function useCatalogo(tematicaIds: string[], ocasionIds: string[], tipo: TipoProducto | null) {
+    // undefined = todavía descargando el JSON · null = no disponible (usar API) · array = modo estático
+    const [estatico, setEstatico] = useState<ProductoEstatico[] | null | undefined>(undefined);
+    const usarApi = estatico === null;
+
+    useEffect(() => {
+        let cancelado = false;
+        cargarCatalogoEstatico().then((res) => {
+            if (!cancelado) setEstatico(res);
+        });
+        return () => {
+            cancelado = true;
+        };
+    }, []);
+
     const [productos, setProductos] = useState<ProductoResumen[]>([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
@@ -61,6 +80,7 @@ export function useCatalogo(tematicaIds: string[], ocasionIds: string[], tipo: T
     }
 
     useEffect(() => {
+        if (!usarApi) return;
         let cancelado = false;
 
         const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
@@ -85,9 +105,39 @@ export function useCatalogo(tematicaIds: string[], ocasionIds: string[], tipo: T
         return () => {
             cancelado = true;
         };
-    }, [tematicaIdsKey, ocasionIdsKey, tipo, page, reloadToken]);
+    }, [usarApi, tematicaIdsKey, ocasionIdsKey, tipo, page, reloadToken]);
 
     const refetch = useCallback(() => setReloadToken((n) => n + 1), []);
+
+    // Modo estático: filtra y pagina localmente.
+    const filtrados = useMemo(
+        () =>
+            estatico
+                ? filtrarProductos(
+                      estatico,
+                      tematicaIdsKey ? tematicaIdsKey.split(",") : [],
+                      ocasionIdsKey ? ocasionIdsKey.split(",") : [],
+                      tipo
+                  )
+                : [],
+        [estatico, tematicaIdsKey, ocasionIdsKey, tipo]
+    );
+
+    if (estatico === undefined) {
+        return { productos: [], loading: true, error: null, hayMas: false, cargarMas: () => {}, refetch: () => {} };
+    }
+
+    if (estatico) {
+        const visibles = filtrados.slice(0, page * PAGE_SIZE);
+        return {
+            productos: visibles.map(aResumen),
+            loading: false,
+            error: null,
+            hayMas: visibles.length < filtrados.length,
+            cargarMas: () => setPage((p) => p + 1),
+            refetch: () => {},
+        };
+    }
 
     return {
         productos,
