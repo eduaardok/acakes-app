@@ -10,7 +10,7 @@ web
 
 Dos audiencias distintas en la misma app:
 - **Dueña/operadora del negocio** (admin en `/`, `/clientes`, `/calendario`, `/ingresos`, `/cuenta`): gestiona pedidos, clientes e ingresos desde el celular, en el día a día del taller.
-- **Clientes finales** (frontend público en `/catalogo`, `/producto/:id`, ahora `/` como landing): navegan el catálogo de pasteles, guardan favoritos y cotizan por WhatsApp. *(Inferido del código existente — no confirmado por entrevista.)*
+- **Clientes finales** (frontend público en `/catalogo`, `/producto/:id`, ahora `/` como landing): navegan el catálogo de pasteles, dan "me gusta" a los pasteles y cotizan por WhatsApp. *(Inferido del código existente — no confirmado por entrevista.)*
 
 ## Product Purpose
 
@@ -22,7 +22,7 @@ Pasteles personalizados y temáticos a pedido — no un menú fijo de precios. E
 
 ## Operating Context
 
-Zona de cobertura/entrega: El Empalme, Ecuador. *(Confirmado por el usuario.)*
+Sin entrega a domicilio: el cliente retira el pedido en El Empalme, Ecuador (el sitio muestra "Retiro en El Empalme" y un enlace de Google Maps). *(Confirmado por el usuario.)*
 
 ## Capabilities and Constraints
 

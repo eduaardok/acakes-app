@@ -33,11 +33,11 @@ La app tiene dos capas:
 | Capa | Para quién | Rutas |
 |---|---|---|
 | **Panel administrativo** | La dueña del negocio, desde el celular | `/panel`, `/panel/clientes`, `/panel/productos`, `/panel/ingresos`, `/panel/cuenta` |
-| **Catálogo público** | Clientes finales | `/`, `/catalogo`, `/producto/:id`, `/mis-favoritos` |
+| **Catálogo público** | Clientes finales | `/`, `/catalogo`, `/producto/:id` |
 
 - Los precios **nunca se muestran** en el catálogo público: la cotización siempre ocurre por WhatsApp.
 - El catálogo se organiza por **temática/ocasión** (cumpleaños, quinceañeras, infantil, etc.), no por categoría genérica de producto.
-- Cobertura y entrega: **El Empalme, Ecuador**.
+- Sin envíos a domicilio: el cliente **retira el pedido en El Empalme, Ecuador** (el sitio incluye el enlace "Cómo llegar").
 
 - **Demo en producción**: [ainoascakes.netlify.app](https://ainoascakes.netlify.app/)
 - **Repositorio**: [`github.com/eduaardok/acakes-app`](https://github.com/eduaardok/acakes-app)
@@ -55,7 +55,7 @@ La app tiene dos capas:
 <table>
 <tr>
 <td width="34" align="center"><img src="docs/icons/pedidos.svg" width="24" height="24" /></td>
-<td><b>Pedidos</b><br/>Crear pedido, ver detalle, actualizar estado. Vista diaria/semanal de operación del día y listados por cliente. Imágenes adjuntas por pedido.</td>
+<td><b>Pedidos</b><br/>Crear pedido, ver detalle, actualizar estado (flujo directo Borrador → Confirmado → Entregado). Registro de **abonos y pago completo** ("Sin abono", "Abonado", "Pagado", saldo pendiente). Vista de hoy, lista y calendario, y listados por cliente. Imágenes adjuntas por pedido.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/clientes.svg" width="24" height="24" /></td>
@@ -63,7 +63,7 @@ La app tiene dos capas:
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/productos.svg" width="24" height="24" /></td>
-<td><b>Productos y categorías</b><br/>Catálogo interno de productos con imágenes (Supabase Storage), organizados por categoría/temática desde el panel.</td>
+<td><b>Productos y categorías</b><br/>Cada pastel es un producto con su propio enlace. Imágenes en Supabase Storage, clasificadas por **tipo** y una sola lista de categorías (temáticas y ocasiones) desde el panel.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/ingresos.svg" width="24" height="24" /></td>
@@ -71,11 +71,11 @@ La app tiene dos capas:
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/catalogo.svg" width="24" height="24" /></td>
-<td><b>Catálogo público</b><br/>Landing + catálogo navegable por temática/ocasión, favoritos (invitado o con cuenta), detalle de producto y cotización directa por WhatsApp. Sin precios visibles.</td>
+<td><b>Catálogo público</b><br/>Landing + catálogo navegable por temática/ocasión, "me gusta" sin necesidad de cuenta, detalle de producto y cotización directa por WhatsApp con enlace corto al producto. Sin precios visibles. El catálogo se sirve como archivo estático desde Storage (con respaldo en la API) para cargar rápido.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/seguridad.svg" width="24" height="24" /></td>
-<td><b>Cuentas y seguridad</b><br/>Auth propia con JWT + bcrypt para el panel administrativo, y cuenta de cliente independiente (registro, login, recuperación de contraseña) para el catálogo.</td>
+<td><b>Cuentas y seguridad</b><br/>Auth propia con JWT + bcrypt para el panel administrativo, con límite de intentos en el login. El backend conserva la cuenta de cliente independiente (registro, login, recuperación de contraseña), pero está **desactivada en la interfaz** hasta que haya un caso de uso.</td>
 </tr>
 </table>
 
@@ -120,7 +120,7 @@ backend/src/
 ```text
 frontend/src/
 ├── pages/          → Dashboard, Clientes, Productos, Categorias, Ingresos, Cuenta, DetallePedido, DetalleCliente...
-├── public/          → Landing, Catalogo, ProductoDetalle, login/registro de cliente, favoritos
+├── public/          → Landing, Catalogo, ProductoDetalle (pantallas de cuenta de cliente existentes pero sin ruta)
 ├── components/      → PedidoCard, BuscadorCliente, BottomNav, Layout, PrivateRoute...
 ├── hooks/           → usePedidosHoy, usePedido, useClientes, useCliente, useIngresos, useCatalogo...
 └── lib/             → api.ts (wrapper fetch con JWT + manejo de 401)
@@ -140,9 +140,10 @@ frontend/src/
 
 ### Requisitos
 
-- Node.js (LTS recomendado)
+- Node.js 22 (el backend lo exige en `engines`; Render usa `NODE_VERSION=22`)
 - npm
 - Una base Postgres accesible (por ejemplo un proyecto en **Supabase**)
+- Para crear el primer usuario admin: `SEED_EMAIL=… SEED_PASSWORD=… npm run seed` (la contraseña es obligatoria, mínimo 12 caracteres)
 
 ### Variables de entorno
 
@@ -153,7 +154,8 @@ Crear un archivo `backend/.env` con valores reales:
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DB?schema=public"
 JWT_SECRET="cambia-esto-por-un-secreto-largo"
 PORT=3000
-CORS_ORIGIN="http://localhost:5173"
+CORS_ORIGINS="http://localhost:5173"
+# Ver backend/.env.example para el resto (Supabase, SMTP, etc.)
 ```
 
 Crear un archivo `frontend/.env`:
@@ -195,10 +197,11 @@ Arquitectura de deploy en producción:
 - **Supabase** — PostgreSQL gestionado (`DATABASE_URL`) y Storage para imágenes.
 - **Render** (plan free) — backend (API Express)
   - Root Directory: `backend`. Build: `npm install && npm run build` (aplica `prisma migrate deploy` y compila). Start: `npm start`.
-  - Variables: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_USER`, `SMTP_PASS`, `FRONTEND_URL` (ver `backend/.env.example`).
+  - Variables: `NODE_VERSION=22`, `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_USER`, `SMTP_PASS`, `FRONTEND_URL`, `CORS_ORIGINS` (ver `backend/.env.example`).
+  - `GET /health` revisa también la base de datos; un monitor externo (cron-job.org, cada 10 min en horario diurno) lo usa para mantener el servidor despierto en el plan gratuito.
   - Cada deploy ejecuta migraciones sobre la base real: el auto-deploy está desactivado y se despliega manualmente.
 - **Netlify** — frontend (Vite) → [ainoascakes.netlify.app](https://ainoascakes.netlify.app/)
-  - Variable: `VITE_API_URL` apuntando al dominio del backend en Render.
+  - Variables (se incorporan al compilar): `VITE_API_URL` (backend en Render), `VITE_WHATSAPP_NUMBER` y `VITE_CATALOGO_URL`.
   - Build: `npm run build`, publish: `dist/`.
 
 ---
