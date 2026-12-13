@@ -71,6 +71,19 @@ export async function subirImagen(
     return data.publicUrl
 }
 
+/** Sube (o reemplaza) un archivo JSON público en el bucket. `cacheControl` en segundos. */
+export async function subirJsonPublico(ruta: string, contenido: string, cacheControl: number): Promise<string> {
+    const { error } = await supabase.storage.from(BUCKET).upload(ruta, Buffer.from(contenido, 'utf8'), {
+        contentType: 'application/json',
+        cacheControl: String(cacheControl),
+        upsert: true,
+    })
+    if (error) {
+        throw new Error(`No se pudo subir ${ruta} a Storage: ${error.message}`)
+    }
+    return supabase.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl
+}
+
 /** Borra un archivo del bucket (y sus versiones, si es una imagen procesada) a partir de su URL pública. */
 export async function eliminarImagen(url: string): Promise<void> {
     const rutaArchivo = rutaDesdeUrlPublica(url)
