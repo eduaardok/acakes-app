@@ -140,16 +140,20 @@ export async function getProductoDetalle(req: Request, res: Response) {
         // El .catch() también dispara la query (Prisma es lazy) y evita un
         // unhandledRejection: un fallo de contador no debe tumbar la lectura.
         // P2025 (producto inexistente) lo resuelve el 404 más abajo.
-        prisma.producto
-            .update({
-                where: { id },
-                data: { vistas: { increment: 1 } },
-                select: { id: true },
-            })
-            .catch((err) => {
-                if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') return
-                console.error('No se pudo incrementar vistas del producto', id, err)
-            })
+        // ?contar=0: el frontend ya contó a este visitante en las últimas 24 h (o es
+        // el admin), así que no suma otra vista. Sin el parámetro cuenta, como antes.
+        if (req.query.contar !== '0') {
+            prisma.producto
+                .update({
+                    where: { id },
+                    data: { vistas: { increment: 1 } },
+                    select: { id: true },
+                })
+                .catch((err) => {
+                    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') return
+                    console.error('No se pudo incrementar vistas del producto', id, err)
+                })
+        }
 
         // Refresca `vistas` del catálogo estático como máximo cada hora (segundo plano).
         regenerarSiVencido()
