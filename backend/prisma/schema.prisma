@@ -80,6 +80,8 @@ model Pedido {
   productoId    Int?
   descripcion   String
   precio        Decimal        @db.Decimal(10, 2)
+  // Lo que el cliente ya pagó (0 = sin abono; igual al precio = pagado completo).
+  abono         Decimal        @default(0) @db.Decimal(10, 2)
   fechaEntrega  DateTime
   estado        EstadoPedido   @default(BORRADOR)
   notas         String?

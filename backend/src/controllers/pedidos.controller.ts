@@ -219,7 +219,7 @@ export async function getPedidoById(req: Request, res: Response) {
 // PATCH /pedidos/:id — corregir descripción, precio, fecha de entrega o notas (sin cambiar estado)
 export async function updatePedido(req: Request, res: Response) {
     const { id } = req.params
-    const { descripcion, precio, fechaEntrega, notas, productoId } = req.body
+    const { descripcion, precio, abono, fechaEntrega, notas, productoId } = req.body
 
     const pedido = await prisma.pedido.findUnique({ where: { id: Number(id) } })
     if (!pedido) {
@@ -230,6 +230,7 @@ export async function updatePedido(req: Request, res: Response) {
     const data: {
         descripcion?: string
         precio?: number
+        abono?: number
         fechaEntrega?: Date
         notas?: string | null
         productoId?: number | null
@@ -249,6 +250,25 @@ export async function updatePedido(req: Request, res: Response) {
             return
         }
         data.precio = n
+    }
+    if (abono !== undefined) {
+        const n = Number(abono)
+        if (abono === null || abono === '' || Number.isNaN(n) || n < 0) {
+            res.status(400).json({ message: 'Abono inválido' })
+            return
+        }
+        data.abono = n
+    }
+    // Lo abonado nunca puede superar el precio (ni al corregir el precio hacia abajo).
+    const precioFinal = data.precio ?? pedido.precio.toNumber()
+    const abonoFinal = data.abono ?? pedido.abono.toNumber()
+    if (abonoFinal > precioFinal) {
+        res.status(400).json({
+            message: data.abono !== undefined
+                ? 'El abono no puede ser mayor que el precio'
+                : 'El precio no puede ser menor que lo ya abonado'
+        })
+        return
     }
     if (fechaEntrega !== undefined) {
         const d = new Date(fechaEntrega)
@@ -306,11 +326,21 @@ export async function updatePedido(req: Request, res: Response) {
 // productoId es opcional: un pedido custom sin match en el catálogo público
 // sigue siendo válido sin vincularlo a un Producto.
 export async function createPedido(req: Request, res: Response) {
-    const { clienteId, descripcion, precio, fechaEntrega, notas, estado, productoId } = req.body
+    const { clienteId, descripcion, precio, abono, fechaEntrega, notas, estado, productoId } = req.body
 
     if (!clienteId || !descripcion || !precio || !fechaEntrega) {
         res.status(400).json({ message: 'clienteId, descripcion, precio y fechaEntrega son requeridos' })
         return
+    }
+
+    // abono es opcional al crear (0 por defecto); nunca mayor que el precio.
+    let abonoValidado = 0
+    if (abono !== undefined && abono !== null && abono !== '') {
+        abonoValidado = Number(abono)
+        if (Number.isNaN(abonoValidado) || abonoValidado < 0 || abonoValidado > Number(precio)) {
+            res.status(400).json({ message: 'Abono inválido (debe estar entre 0 y el precio)' })
+            return
+        }
     }
 
     let productoIdValidado: number | undefined
@@ -332,6 +362,7 @@ export async function createPedido(req: Request, res: Response) {
                 productoId: productoIdValidado,
                 descripcion,
                 precio: Number(precio),
+                abono: abonoValidado,
                 fechaEntrega: new Date(fechaEntrega),
                 notas,
                 estado: estado ?? 'BORRADOR'
