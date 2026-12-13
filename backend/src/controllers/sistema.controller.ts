@@ -3,7 +3,7 @@ import { RolUsuario } from '@prisma/client'
 import { prisma } from '../lib/prisma'
 import { catalogoCache, productoDetalleCache } from '../lib/publicCache'
 import { CLAVE_ULTIMA_CORRIDA } from '../jobs/notificarFechasEspeciales'
-import { ultimosKeepalives } from '../lib/systemStatus'
+import { ultimosKeepalives, historialLatenciaDb } from '../lib/systemStatus'
 
 const MESES_HISTORIAL = 6
 
@@ -89,12 +89,13 @@ async function medirDb(): Promise<{ conectada: boolean; latenciaMs: number }> {
 
 // GET /admin/salud — snapshot: todo se mide en este request, nada se guarda.
 export async function obtenerSalud(_req: Request, res: Response) {
-    const [db, ultimaCorrida, keepalives] = await Promise.all([
+    const [db, ultimaCorrida, keepalives, historialLatencia] = await Promise.all([
         medirDb(),
         prisma.systemStatus.findUnique({ where: { clave: CLAVE_ULTIMA_CORRIDA } }),
         // No sale de AuditLog: el middleware excluye los keepalives a
         // propósito y /health no pasa por él. Ver lib/systemStatus.ts.
         ultimosKeepalives(),
+        historialLatenciaDb(),
     ])
 
     // Los dos caches públicos comparten TTL; se reportan sumados. El detalle
@@ -120,6 +121,7 @@ export async function obtenerSalud(_req: Request, res: Response) {
               }
             : null,
         ultimosCronsKeepalive: keepalives,
+        historialLatenciaDb: historialLatencia,
         procesoBackend: {
             uptimeSegundos: Math.round(process.uptime()),
             memoriaMB: Math.round((mem.rss / 1024 / 1024) * 10) / 10,

@@ -17,6 +17,7 @@ export interface Salud {
     ultimoCronNotificaciones: { en: string; fechasNotificadas: number } | null;
     /** Más reciente primero; vacío si nunca hubo un ping. */
     ultimosCronsKeepalive: string[];
+    historialLatenciaDb: { en: string; ms: number }[];
     procesoBackend: { uptimeSegundos: number; memoriaMB: number; heapUsadoMB: number };
     generadoEn: string;
 }
