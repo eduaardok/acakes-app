@@ -49,6 +49,70 @@ export async function getLikesProducto(req: Request, res: Response) {
     res.json({ total, meGusta: propio !== null })
 }
 
+// Corazón único del producto: junta "me gusta" y "favorito" en un solo gesto.
+// Marcarlo crea las dos filas (like + favorito); quitarlo borra las dos. El
+// total público es el de likes; "activo" es true si el actor tiene cualquiera
+// de los dos (así los favoritos viejos sin like también aparecen marcados).
+// GET /producto/:id/corazon
+export async function getCorazonProducto(req: Request, res: Response) {
+    const actorId = resolveActorId(req, res)
+    if (actorId === null) return
+
+    const productoId = Number(req.params.id)
+    if (!Number.isInteger(productoId)) {
+        res.status(400).json({ error: 'id de producto inválido' })
+        return
+    }
+
+    const clave = { productoId_actorId: { productoId, actorId } }
+    const [total, like, favorito] = await Promise.all([
+        prisma.likeProducto.count({ where: { productoId } }),
+        prisma.likeProducto.findUnique({ where: clave }),
+        prisma.favorito.findUnique({ where: clave }),
+    ])
+
+    res.json({ total, activo: like !== null || favorito !== null })
+}
+
+// POST /producto/:id/corazon
+export async function ponerCorazon(req: Request, res: Response) {
+    const actorId = resolveActorId(req, res)
+    if (actorId === null) return
+
+    const productoId = Number(req.params.id)
+    if (!Number.isInteger(productoId)) {
+        res.status(400).json({ error: 'id de producto inválido' })
+        return
+    }
+
+    const clave = { productoId_actorId: { productoId, actorId } }
+    await prisma.$transaction([
+        prisma.likeProducto.upsert({ where: clave, create: { productoId, actorId }, update: {} }),
+        prisma.favorito.upsert({ where: clave, create: { productoId, actorId }, update: {} }),
+    ])
+
+    res.status(204).send()
+}
+
+// DELETE /producto/:id/corazon
+export async function quitarCorazon(req: Request, res: Response) {
+    const actorId = resolveActorId(req, res)
+    if (actorId === null) return
+
+    const productoId = Number(req.params.id)
+    if (!Number.isInteger(productoId)) {
+        res.status(400).json({ error: 'id de producto inválido' })
+        return
+    }
+
+    await prisma.$transaction([
+        prisma.likeProducto.deleteMany({ where: { productoId, actorId } }),
+        prisma.favorito.deleteMany({ where: { productoId, actorId } }),
+    ])
+
+    res.status(204).send()
+}
+
 // POST /producto/:id/like
 export async function likeProducto(req: Request, res: Response) {
     const actorId = resolveActorId(req, res)

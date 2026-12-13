@@ -18,6 +18,9 @@ import {
     getFavoritoProducto,
     favoritoProducto,
     unfavoritoProducto,
+    getCorazonProducto,
+    ponerCorazon,
+    quitarCorazon,
 } from '../controllers/interacciones.controller'
 import { authenticateClienteToken, optionalClienteToken } from '../middleware/auth.cliente.middleware'
 
@@ -46,6 +49,11 @@ router.delete('/producto/:id/like', optionalClienteToken, unlikeProducto)
 router.get('/resenas/likes', optionalClienteToken, getLikesResenas)
 router.post('/resena/:id/like', optionalClienteToken, likeResena)
 router.delete('/resena/:id/like', optionalClienteToken, unlikeResena)
+// Corazón único (like + favorito en un gesto). Los endpoints /like y /favorito de
+// arriba se conservan por compatibilidad con versiones anteriores del frontend.
+router.get('/producto/:id/corazon', optionalClienteToken, getCorazonProducto)
+router.post('/producto/:id/corazon', optionalClienteToken, ponerCorazon)
+router.delete('/producto/:id/corazon', optionalClienteToken, quitarCorazon)
 router.get('/producto/:id/favorito', optionalClienteToken, getFavoritoProducto)
 router.post('/producto/:id/favorito', optionalClienteToken, favoritoProducto)
 router.delete('/producto/:id/favorito', optionalClienteToken, unfavoritoProducto)
