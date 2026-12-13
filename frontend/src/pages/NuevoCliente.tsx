@@ -64,7 +64,7 @@ export default function NuevoCliente() {
 
             <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
                 <section className="space-y-3">
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                         Datos del cliente
                     </label>
                     <input
@@ -73,7 +73,7 @@ export default function NuevoCliente() {
                         onChange={(e) => setNombre(e.target.value)}
                         placeholder="Nombre completo"
                         autoComplete="name"
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <input
                         type="tel"
@@ -81,7 +81,7 @@ export default function NuevoCliente() {
                         onChange={(e) => setTelefono(e.target.value)}
                         placeholder="Teléfono"
                         autoComplete="tel"
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <input
                         type="email"
@@ -89,7 +89,7 @@ export default function NuevoCliente() {
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Email (opcional)"
                         autoComplete="email"
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                 </section>
 

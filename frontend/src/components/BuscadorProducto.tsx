@@ -53,13 +53,13 @@ export function BuscadorProducto({ value, onChange, excludeId }: Props) {
         return (
             <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3">
                 <div>
-                    <p className="text-sm font-medium text-gray-900">{value.nombre}</p>
-                    <p className="text-xs text-gray-400">{TIPO_PRODUCTO_LABEL[value.tipo]}</p>
+                    <p className="text-base font-medium text-gray-900">{value.nombre}</p>
+                    <p className="text-sm text-gray-500">{TIPO_PRODUCTO_LABEL[value.tipo]}</p>
                 </div>
                 <button
                     type="button"
                     onClick={() => onChange(null)}
-                    className="text-xs text-gray-400 underline"
+                    className="text-sm text-gray-500 underline"
                 >
                     Quitar
                 </button>
@@ -79,7 +79,7 @@ export function BuscadorProducto({ value, onChange, excludeId }: Props) {
                 }}
                 onBlur={() => setTimeout(() => setOpen(false), 150)}
                 placeholder="Buscar producto del catálogo..."
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
             />
 
             {open && resultados.length > 0 && (
@@ -97,7 +97,7 @@ export function BuscadorProducto({ value, onChange, excludeId }: Props) {
                                 className="block w-full px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-pink-50"
                             >
                                 {p.nombre}
-                                <span className="ml-1.5 text-xs text-gray-400">
+                                <span className="ml-1.5 text-sm text-gray-500">
                                     ({TIPO_PRODUCTO_LABEL[p.tipo]})
                                 </span>
                             </button>
@@ -107,7 +107,7 @@ export function BuscadorProducto({ value, onChange, excludeId }: Props) {
             )}
 
             {open && queryTrim && resultados.length === 0 && (
-                <p className="absolute z-10 mt-1 w-full rounded-xl ring-1 ring-black/5 bg-white px-4 py-2.5 text-sm text-gray-400 shadow-lg">
+                <p className="absolute z-10 mt-1 w-full rounded-xl ring-1 ring-black/5 bg-white px-4 py-2.5 text-sm text-gray-500 shadow-lg">
                     Sin resultados
                 </p>
             )}

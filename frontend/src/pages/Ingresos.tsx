@@ -72,24 +72,24 @@ export default function Ingresos() {
                 {esCustom && (
                     <div className="animate-rise-in flex gap-3">
                         <div className="flex-1">
-                            <label className="text-xs text-gray-400 mb-1 block">Desde</label>
+                            <label className="text-sm text-gray-500 mb-1 block">Desde</label>
                             <input
                                 type="date"
                                 value={desdeCustom}
                                 max={hastaCustom || hoy()}
                                 onChange={(e) => setDesdeCustom(e.target.value)}
-                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
                         <div className="flex-1">
-                            <label className="text-xs text-gray-400 mb-1 block">Hasta</label>
+                            <label className="text-sm text-gray-500 mb-1 block">Hasta</label>
                             <input
                                 type="date"
                                 value={hastaCustom}
                                 min={desdeCustom}
                                 max={hoy()}
                                 onChange={(e) => setHastaCustom(e.target.value)}
-                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
                     </div>
@@ -113,13 +113,13 @@ export default function Ingresos() {
                     <>
                         {/* Total destacado */}
                         <div className="animate-rise-in bg-white rounded-2xl ring-1 ring-black/5 p-5">
-                            <p className="text-xs text-gray-400 uppercase tracking-wide font-medium mb-1">
+                            <p className="text-sm text-gray-500 uppercase tracking-wide font-medium mb-1">
                                 Total del período
                             </p>
                             <p className="text-4xl font-bold tracking-[-0.02em] text-brand-purple-700 tabular-nums">
                                 ${Number(data.total).toFixed(2)}
                             </p>
-                            <p className="text-sm text-gray-400 mt-1">
+                            <p className="text-sm text-gray-500 mt-1">
                                 {data.cantidad} pedido{data.cantidad !== 1 ? "s" : ""} entregado{data.cantidad !== 1 ? "s" : ""}
                             </p>
                         </div>
@@ -127,7 +127,7 @@ export default function Ingresos() {
                         {/* Desglose por tipo — solo pedidos con producto del catálogo vinculado */}
                         {TIPOS_PRODUCTO.some((t) => data.desglosePorTipo[t].cantidad > 0) && (
                             <div className="animate-rise-in bg-white rounded-2xl ring-1 ring-black/5 p-4">
-                                <p className="text-xs text-gray-400 uppercase tracking-wide font-medium mb-3">
+                                <p className="text-sm text-gray-500 uppercase tracking-wide font-medium mb-3">
                                     Por tipo de producto
                                 </p>
                                 <div className="grid grid-cols-3 gap-2">
@@ -136,18 +136,18 @@ export default function Ingresos() {
                                         const bucket = data.desglosePorTipo[t];
                                         return (
                                             <div key={t} className="text-center">
-                                                <Icon className="mx-auto h-5 w-5 text-gray-400" />
+                                                <Icon className="mx-auto h-5 w-5 text-gray-500" />
                                                 <p className="mt-1 text-sm font-bold text-gray-900 tabular-nums">
                                                     ${bucket.total.toFixed(2)}
                                                 </p>
-                                                <p className="text-xs text-gray-400">
+                                                <p className="text-sm text-gray-500">
                                                     {TIPO_PRODUCTO_LABEL[t]} ({bucket.cantidad})
                                                 </p>
                                             </div>
                                         );
                                     })}
                                 </div>
-                                <p className="mt-3 text-xs text-gray-300 text-center">
+                                <p className="mt-3 text-sm text-gray-300 text-center">
                                     Solo pedidos vinculados a un producto del catálogo
                                 </p>
                             </div>
@@ -155,14 +155,14 @@ export default function Ingresos() {
 
                         {/* Lista de pedidos */}
                         <section className="space-y-2">
-                            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-1">
+                            <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1">
                                 Detalle
                             </p>
 
                             {data.pedidos.length === 0 ? (
                                 <div className="text-center py-10">
                                     <CakeIcon className="mx-auto h-10 w-10 text-gray-300" />
-                                    <p className="text-gray-400 text-sm mt-2">
+                                    <p className="text-gray-500 text-sm mt-2">
                                         Sin ingresos en este período
                                     </p>
                                 </div>
@@ -180,7 +180,7 @@ export default function Ingresos() {
                                                     <p className="text-sm font-medium text-gray-900 truncate">
                                                         {p.cliente.nombre}
                                                     </p>
-                                                    <p className="text-xs text-gray-400 truncate">
+                                                    <p className="text-sm text-gray-500 truncate">
                                                         {p.descripcion}
                                                     </p>
                                                 </div>
@@ -188,7 +188,7 @@ export default function Ingresos() {
                                                     ${Number(p.precio).toFixed(2)}
                                                 </p>
                                             </div>
-                                            <p className="text-xs text-gray-300 mt-1">
+                                            <p className="text-sm text-gray-300 mt-1">
                                                 Entrega programada {formatFecha(p.fechaEntrega)}
                                             </p>
                                         </button>

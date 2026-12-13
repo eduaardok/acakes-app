@@ -113,7 +113,7 @@ export function CuentaPublicaVinculada({ clienteId }: Props) {
 
                 {!loading && !error && !usuario && (
                     <div className="space-y-3">
-                        <p className="text-sm text-gray-400">
+                        <p className="text-sm text-gray-500">
                             Este cliente no tiene una cuenta pública vinculada.
                         </p>
                         <div className="flex gap-2">
@@ -140,7 +140,7 @@ export function CuentaPublicaVinculada({ clienteId }: Props) {
                         {errorAccion && <p className="text-xs text-red-600">{errorAccion}</p>}
 
                         {buscado && !buscando && resultados.length === 0 && !errorAccion && (
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-gray-500">
                                 Sin cuentas públicas disponibles con ese email.
                             </p>
                         )}

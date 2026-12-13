@@ -126,7 +126,7 @@ const itemSistema = {
 } as const;
 
 const itemBtn =
-    "flex min-h-[4rem] min-w-0 w-full flex-col items-center justify-center gap-0.5 px-1 py-2 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-[color,transform] duration-200 ease-out active:scale-95 active:duration-100";
+    "flex min-h-[4rem] min-w-0 w-full flex-col items-center justify-center gap-0.5 px-0 py-2 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-[color,transform] duration-200 ease-out active:scale-95 active:duration-100";
 
 export function BottomNav() {
     const navigate = useNavigate();
@@ -165,7 +165,7 @@ export function BottomNav() {
                             >
                                 {item.icon}
                             </span>
-                            <span className="w-full min-w-0 truncate px-0.5 text-center text-xs font-semibold leading-tight">
+                            <span className="w-full min-w-0 truncate px-0 text-center text-xs font-medium leading-tight tracking-tight">
                                 {item.label}
                             </span>
                         </button>

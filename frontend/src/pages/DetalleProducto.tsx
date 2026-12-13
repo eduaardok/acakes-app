@@ -199,7 +199,7 @@ export default function DetalleProducto() {
         return (
             <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-3">
                 <p className="text-red-600 text-sm">{error ?? "Producto no encontrado"}</p>
-                <button onClick={() => navigate(-1)} className="text-sm text-gray-400 underline">
+                <button onClick={() => navigate(-1)} className="text-sm text-gray-500 underline">
                     Volver
                 </button>
             </div>
@@ -276,14 +276,14 @@ export default function DetalleProducto() {
                                             <button
                                                 type="button"
                                                 onClick={() => abrirSepararModal(img.id)}
-                                                className="block w-full px-3 py-2 text-left text-xs text-gray-700 hover:bg-pink-50"
+                                                className="block w-full px-3 py-2 text-left text-sm text-gray-700 hover:bg-pink-50"
                                             >
                                                 Separar como producto nuevo
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => abrirMoverModal(img.id)}
-                                                className="block w-full border-t border-gray-100 px-3 py-2 text-left text-xs text-gray-700 hover:bg-pink-50"
+                                                className="block w-full border-t border-gray-100 px-3 py-2 text-left text-sm text-gray-700 hover:bg-pink-50"
                                             >
                                                 Mover a otro producto
                                             </button>
@@ -295,7 +295,7 @@ export default function DetalleProducto() {
                     ) : (
                         <div className="bg-white rounded-2xl ring-1 ring-black/5 py-8 flex flex-col items-center gap-2">
                             <CakeIcon className="h-8 w-8 text-gray-300" />
-                            <p className="text-sm text-gray-400">Sin fotos todavía</p>
+                            <p className="text-sm text-gray-500">Sin fotos todavía</p>
                         </div>
                     )}
 
@@ -312,29 +312,29 @@ export default function DetalleProducto() {
                             />
                         </label>
                     )}
-                    {errorFotos && <p className="text-xs text-red-600 px-0.5">{errorFotos}</p>}
+                    {errorFotos && <p className="text-sm text-red-600 px-0.5">{errorFotos}</p>}
                 </section>
 
                 {/* Card: datos */}
                 <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
-                    <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">Datos</p>
+                    <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Datos</p>
 
                     {!editando ? (
                         <>
                             <div>
-                                <p className="text-xs text-gray-400">Nombre</p>
+                                <p className="text-sm text-gray-500">Nombre</p>
                                 <p className="text-gray-900">{producto.nombre}</p>
                             </div>
                             <div>
-                                <p className="text-xs text-gray-400">Descripción</p>
+                                <p className="text-sm text-gray-500">Descripción</p>
                                 <p className="text-sm text-gray-600">{producto.descripcion || "—"}</p>
                             </div>
                             <div>
-                                <p className="text-xs text-gray-400">Tipo</p>
+                                <p className="text-sm text-gray-500">Tipo</p>
                                 <p className="flex items-center gap-1.5 text-sm text-gray-600">
                                     {(() => {
                                         const Icon = TIPO_PRODUCTO_ICON[producto.tipo];
-                                        return <Icon className="h-4 w-4 text-gray-400" />;
+                                        return <Icon className="h-4 w-4 text-gray-500" />;
                                     })()}
                                     {TIPO_PRODUCTO_LABEL[producto.tipo]}
                                 </p>
@@ -356,14 +356,14 @@ export default function DetalleProducto() {
                                 value={nombreEdit}
                                 onChange={(e) => setNombreEdit(e.target.value)}
                                 placeholder="Nombre"
-                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                className="w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                             />
                             <textarea
                                 value={descripcionEdit}
                                 onChange={(e) => setDescripcionEdit(e.target.value)}
                                 placeholder="Descripción"
                                 rows={3}
-                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
+                                className="w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
                             />
                             <TipoProductoSelect value={tipoEdit} onChange={setTipoEdit} />
                             <CategoriasPicker
@@ -372,7 +372,7 @@ export default function DetalleProducto() {
                                 onChangeTematicas={setTematicasEdit}
                                 onChangeOcasiones={setOcasionesEdit}
                             />
-                            {errorEdicion && <p className="text-xs text-red-600">{errorEdicion}</p>}
+                            {errorEdicion && <p className="text-sm text-red-600">{errorEdicion}</p>}
                             <div className="flex gap-2">
                                 <Button
                                     type="button"
@@ -420,16 +420,16 @@ export default function DetalleProducto() {
                                 onClick={() => setImagenASepararId(null)}
                                 disabled={separando}
                                 aria-label="Cerrar"
-                                className="text-gray-400 disabled:opacity-50"
+                                className="text-gray-500 disabled:opacity-50"
                             >
                                 <XIcon className="h-4 w-4" />
                             </button>
                         </div>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-sm text-gray-500">
                             Se creará un producto nuevo con esta foto. Confirma o ajusta su tipo.
                         </p>
                         <TipoProductoSelect value={tipoSeparar} onChange={setTipoSeparar} />
-                        {errorSeparar && <p className="text-xs text-red-600">{errorSeparar}</p>}
+                        {errorSeparar && <p className="text-sm text-red-600">{errorSeparar}</p>}
                         <div className="flex gap-2">
                             <Button
                                 type="button"
@@ -465,7 +465,7 @@ export default function DetalleProducto() {
                                 onClick={() => setImagenAMoverId(null)}
                                 disabled={moviendo}
                                 aria-label="Cerrar"
-                                className="text-gray-400 disabled:opacity-50"
+                                className="text-gray-500 disabled:opacity-50"
                             >
                                 <XIcon className="h-4 w-4" />
                             </button>
@@ -484,7 +484,7 @@ export default function DetalleProducto() {
                                 excludeId={producto.id}
                             />
                         )}
-                        {errorMover && <p className="text-xs text-red-600">{errorMover}</p>}
+                        {errorMover && <p className="text-sm text-red-600">{errorMover}</p>}
                     </div>
                 </div>
             )}

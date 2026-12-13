@@ -12,7 +12,7 @@ interface Props {
 export function TipoProductoSelect({ value, onChange, label = "Tipo" }: Props) {
     return (
         <div>
-            <label className="mb-1 block text-xs font-medium text-gray-500">{label}</label>
+            <label className="mb-1 block text-base font-medium text-gray-800">{label}</label>
             <div className="flex gap-2">
                 {TIPOS_PRODUCTO.map((tipo) => {
                     const Icon = TIPO_PRODUCTO_ICON[tipo];

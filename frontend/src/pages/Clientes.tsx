@@ -44,7 +44,7 @@ export default function Clientes() {
                         value={q}
                         onChange={(e) => setQ(e.target.value)}
                         placeholder="Buscar por nombre o teléfono..."
-                        className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-gray-50"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-gray-50"
                     />
                 </div>
             </header>
@@ -83,7 +83,7 @@ export default function Clientes() {
                 {/* Lista */}
                 {clientes.length > 0 && (
                     <div className="space-y-3">
-                        <p className="text-xs text-gray-400 font-medium uppercase tracking-wide px-1">
+                        <p className="text-sm text-gray-500 font-medium uppercase tracking-wide px-1">
                             {clientes.length} cliente{clientes.length !== 1 ? "s" : ""}
                         </p>
                         {clientes.map((c) => (
@@ -93,7 +93,7 @@ export default function Clientes() {
                                 className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
                             >
                                 <p className="font-semibold text-gray-900">{c.nombre}</p>
-                                <p className="text-sm text-gray-400 mt-0.5">{c.telefono}</p>
+                                <p className="text-sm text-gray-500 mt-0.5">{c.telefono}</p>
                             </button>
                         ))}
 

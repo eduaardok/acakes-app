@@ -207,7 +207,7 @@ export default function Dashboard() {
                                     <path d="M15 18l-6-6 6-6" />
                                 </svg>
                             </IconButton>
-                            <p className="min-w-0 flex-1 text-center text-lg font-semibold text-gray-800">
+                            <p className="min-w-0 flex-1 text-center text-base font-semibold text-gray-800">
                                 {formatFechaSelectorLabel(fechaKey)}
                             </p>
                             <IconButton
