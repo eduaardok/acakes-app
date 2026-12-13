@@ -24,15 +24,9 @@ const NuevoProducto = lazy(() => import("./pages/NuevoProducto"));
 const DetalleProducto = lazy(() => import("./pages/DetalleProducto"));
 const Categorias = lazy(() => import("./pages/Categorias"));
 const SistemaUsuarios = lazy(() => import("./pages/SistemaUsuarios"));
-const SistemaCuentasCliente = lazy(() => import("./pages/SistemaCuentasCliente"));
 const SistemaAuditLog = lazy(() => import("./pages/SistemaAuditLog"));
 const SistemaMetricas = lazy(() => import("./pages/SistemaMetricas"));
 const SistemaSalud = lazy(() => import("./pages/SistemaSalud"));
-const LoginCliente = lazy(() => import("./public/pages/LoginCliente"));
-const RegistroCliente = lazy(() => import("./public/pages/RegistroCliente"));
-const OlvidePassword = lazy(() => import("./public/pages/OlvidePassword"));
-const RestablecerPassword = lazy(() => import("./public/pages/RestablecerPassword"));
-const MisFavoritos = lazy(() => import("./public/pages/MisFavoritos"));
 
 export default function App() {
     return (
@@ -63,7 +57,6 @@ export default function App() {
                         SistemaLayout; la autorización real la aplica el backend. */}
                     <Route path="/panel/sistema" element={<Navigate to="/panel/sistema/usuarios" replace />} />
                     <Route path="/panel/sistema/usuarios" element={<PrivateRoute><SistemaUsuarios /></PrivateRoute>} />
-                    <Route path="/panel/sistema/cuentas-cliente" element={<PrivateRoute><SistemaCuentasCliente /></PrivateRoute>} />
                     <Route path="/panel/sistema/audit-log" element={<PrivateRoute><SistemaAuditLog /></PrivateRoute>} />
                     <Route path="/panel/sistema/metricas" element={<PrivateRoute><SistemaMetricas /></PrivateRoute>} />
                     <Route path="/panel/sistema/salud" element={<PrivateRoute><SistemaSalud /></PrivateRoute>} />
@@ -72,11 +65,6 @@ export default function App() {
                     <Route path="/" element={<Landing />} />
                     <Route path="/catalogo" element={<Catalogo />} />
                     <Route path="/producto/:id" element={<ProductoDetalle />} />
-                    <Route path="/login-cliente" element={<LoginCliente />} />
-                    <Route path="/registro-cliente" element={<RegistroCliente />} />
-                    <Route path="/olvide-password" element={<OlvidePassword />} />
-                    <Route path="/restablecer-password" element={<RestablecerPassword />} />
-                    <Route path="/mis-favoritos" element={<MisFavoritos />} />
     
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
