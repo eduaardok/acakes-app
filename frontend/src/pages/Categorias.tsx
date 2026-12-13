@@ -76,7 +76,7 @@ function CategoriaSection({
 
     return (
         <section className="space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">{titulo}</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">{titulo}</h2>
 
             <div className="flex gap-2">
                 <input
@@ -84,7 +84,7 @@ function CategoriaSection({
                     value={nuevoNombre}
                     onChange={(e) => setNuevoNombre(e.target.value)}
                     placeholder={`Nueva ${singular}`}
-                    className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                    className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                 />
                 <Button
                     type="button"
@@ -97,7 +97,7 @@ function CategoriaSection({
                 </Button>
             </div>
 
-            {errorAccion && <p className="text-xs text-red-600">{errorAccion}</p>}
+            {errorAccion && <p className="text-sm text-red-600">{errorAccion}</p>}
 
             <div className="bg-white rounded-2xl ring-1 ring-black/5 divide-y divide-gray-100">
                 {loading && (
@@ -110,7 +110,7 @@ function CategoriaSection({
                 {error && !loading && <p className="p-4 text-sm text-red-600">{error}</p>}
 
                 {!loading && !error && categorias.length === 0 && (
-                    <p className="p-4 text-sm text-gray-400">Sin categorías todavía.</p>
+                    <p className="p-4 text-sm text-gray-500">Sin categorías todavía.</p>
                 )}
 
                 {!loading &&

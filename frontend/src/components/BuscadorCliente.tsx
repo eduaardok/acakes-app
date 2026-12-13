@@ -63,10 +63,10 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
                         setMostrarFormNuevo(false);
                     }}
                     placeholder="Buscar por nombre o teléfono..."
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                 />
                 {buscando && (
-                    <span className="absolute right-3 top-3 text-xs text-gray-400">
+                    <span className="absolute right-3 top-3 text-sm text-gray-500">
                         Buscando...
                     </span>
                 )}
@@ -82,8 +82,8 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
                                 onClick={() => handleSeleccionar(c)}
                                 className="w-full text-left px-4 py-3 hover:bg-pink-50 active:bg-pink-100 transition-colors"
                             >
-                                <p className="text-sm font-medium text-gray-900">{c.nombre}</p>
-                                <p className="text-xs text-gray-400">{c.telefono}</p>
+                                <p className="text-base font-medium text-gray-900">{c.nombre}</p>
+                                <p className="text-sm text-gray-500">{c.telefono}</p>
                             </button>
                         </li>
                     ))}
@@ -102,7 +102,7 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
             )}
 
             {query.trim().length >= 2 && !buscando && resultados.length === 0 && !mostrarFormNuevo && (
-                <p className="text-sm text-gray-400 px-1">No se encontraron clientes</p>
+                <p className="text-sm text-gray-500 px-1">No se encontraron clientes</p>
             )}
 
             {/* Formulario inline de cliente nuevo */}
@@ -116,21 +116,21 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
                         value={nuevoNombre}
                         onChange={(e) => setNuevoNombre(e.target.value)}
                         placeholder="Nombre completo"
-                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <input
                         type="tel"
                         value={nuevoTelefono}
                         onChange={(e) => setNuevoTelefono(e.target.value)}
                         placeholder="Teléfono"
-                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <input
                         type="email"
                         value={nuevoEmail}
                         onChange={(e) => setNuevoEmail(e.target.value)}
                         placeholder="Email (opcional)"
-                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     {errorCrear && (
                         <p className="text-xs text-red-600">{errorCrear}</p>

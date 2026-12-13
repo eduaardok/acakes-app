@@ -87,7 +87,7 @@ export default function NuevoProducto() {
 
             <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
                 <section className="space-y-3">
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                         Datos del producto
                     </label>
                     <input
@@ -114,7 +114,7 @@ export default function NuevoProducto() {
                 </section>
 
                 <section className="space-y-3">
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                         Fotos ({archivos.length}/{MAX_IMAGENES})
                     </label>
 
@@ -148,7 +148,7 @@ export default function NuevoProducto() {
                             />
                         </label>
                     )}
-                    <p className="text-xs text-gray-400 px-0.5">
+                    <p className="text-sm text-gray-500 px-0.5">
                         Hasta {MAX_IMAGENES} imágenes, máximo 5MB cada una (JPEG, PNG o WEBP).
                     </p>
                 </section>

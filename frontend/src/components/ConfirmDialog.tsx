@@ -59,7 +59,7 @@ export function ConfirmDialog({
                         onClick={onCancelar}
                         disabled={cargando}
                         aria-label="Cerrar"
-                        className="shrink-0 rounded-full p-1 text-gray-400 transition-[color,transform] duration-150 ease-out hover:text-gray-600 active:scale-90 active:duration-100 disabled:opacity-50"
+                        className="shrink-0 rounded-full p-1 text-gray-500 transition-[color,transform] duration-150 ease-out hover:text-gray-600 active:scale-90 active:duration-100 disabled:opacity-50"
                     >
                         <XIcon className="h-4 w-4" />
                     </button>

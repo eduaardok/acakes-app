@@ -91,7 +91,7 @@ export default function Productos() {
 
                 {productos.length > 0 && (
                     <div className="space-y-3">
-                        <p className="text-xs text-gray-400 font-medium uppercase tracking-wide px-1">
+                        <p className="text-sm text-gray-500 font-medium uppercase tracking-wide px-1">
                             {productos.length} producto{productos.length !== 1 ? "s" : ""}
                         </p>
                         <div className="grid grid-cols-2 gap-3">
@@ -115,7 +115,7 @@ export default function Productos() {
                                     </div>
                                     <div className="p-3">
                                         <p className="font-semibold text-gray-900 text-sm truncate">{p.nombre}</p>
-                                        <p className="text-xs text-gray-400 mt-0.5 truncate">
+                                        <p className="text-sm text-gray-500 mt-0.5 truncate">
                                             {[...p.tematicas, ...p.ocasiones].map((c) => c.nombre).join(" · ") || "—"}
                                         </p>
                                     </div>

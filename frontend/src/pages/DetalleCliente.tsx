@@ -137,7 +137,7 @@ export default function DetalleCliente() {
         return (
             <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-3">
                 <p className="text-red-500 text-sm">{error ?? "Cliente no encontrado"}</p>
-                <button onClick={() => navigate(-1)} className="text-sm text-gray-400 underline">Volver</button>
+                <button onClick={() => navigate(-1)} className="text-sm text-gray-500 underline">Volver</button>
             </div>
         );
     }
@@ -172,50 +172,50 @@ export default function DetalleCliente() {
                                     <p className="font-semibold text-gray-900 text-lg">{cliente.nombre}</p>
                                     <p className="text-sm text-gray-500">{cliente.telefono}</p>
                                     {cliente.email ? (
-                                        <p className="text-sm text-gray-400">{cliente.email}</p>
+                                        <p className="text-sm text-gray-500">{cliente.email}</p>
                                     ) : (
                                         <p className="text-sm text-gray-300">Sin email</p>
                                     )}
-                                    <p className="text-xs text-gray-300 mt-1">
+                                    <p className="text-sm text-gray-300 mt-1">
                                         Cliente desde {formatFecha(cliente.creadoEn)}
                                     </p>
                                 </>
                             ) : (
                                 <div className="space-y-3 pt-1">
                                     <div>
-                                        <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                        <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                                             Nombre
                                         </label>
                                         <input
                                             value={nombreEdit}
                                             onChange={(e) => setNombreEdit(e.target.value)}
-                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                        <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                                             Teléfono
                                         </label>
                                         <input
                                             type="tel"
                                             value={telefonoEdit}
                                             onChange={(e) => setTelefonoEdit(e.target.value)}
-                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                        <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                                             Email (opcional)
                                         </label>
                                         <input
                                             type="email"
                                             value={emailEdit}
                                             onChange={(e) => setEmailEdit(e.target.value)}
-                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         />
                                     </div>
                                     {errorCliente && (
-                                        <p className="text-xs text-red-600">{errorCliente}</p>
+                                        <p className="text-sm text-red-600">{errorCliente}</p>
                                     )}
                                     <div className="flex gap-2">
                                         <Button
@@ -245,7 +245,7 @@ export default function DetalleCliente() {
                         </div>
                         {/* Badge de comportamiento */}
                         {!editandoCliente && tieneObsNegativas && (
-                            <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-red-100 text-red-700 shrink-0">
+                            <span className="inline-flex items-center gap-1 text-sm font-medium px-2.5 py-1 rounded-full bg-red-100 text-red-700 shrink-0">
                                 <AlertTriangleIcon className="h-3.5 w-3.5" />
                                 Atención
                             </span>
@@ -266,15 +266,15 @@ export default function DetalleCliente() {
                     <div className="flex gap-4 pt-2 border-t border-gray-50">
                         <div className="text-center">
                             <p className="text-lg font-semibold tracking-[-0.01em] text-gray-900">{cliente.pedidos.length}</p>
-                            <p className="text-xs text-gray-400">pedidos</p>
+                            <p className="text-sm text-gray-500">pedidos</p>
                         </div>
                         <div className="text-center">
                             <p className="text-lg font-bold text-emerald-600">{pedidosEntregados}</p>
-                            <p className="text-xs text-gray-400">entregados</p>
+                            <p className="text-sm text-gray-500">entregados</p>
                         </div>
                         <div className="text-center">
                             <p className="text-lg font-semibold tracking-[-0.01em] text-gray-900">{cliente.observaciones.length}</p>
-                            <p className="text-xs text-gray-400">observaciones</p>
+                            <p className="text-sm text-gray-500">observaciones</p>
                         </div>
                     </div>
                 </div>
@@ -284,11 +284,11 @@ export default function DetalleCliente() {
 
                 {/* Historial de pedidos */}
                 <section className="space-y-2">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-1">
+                    <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1">
                         Historial de pedidos
                     </p>
                     {cliente.pedidos.length === 0 ? (
-                        <p className="text-sm text-gray-400 px-1">Sin pedidos aún</p>
+                        <p className="text-sm text-gray-500 px-1">Sin pedidos aún</p>
                     ) : (
                         <div className="space-y-2">
                             {cliente.pedidos.map((p) => (
@@ -304,8 +304,8 @@ export default function DetalleCliente() {
                                         </p>
                                     </div>
                                     <div className="flex justify-between items-center mt-1">
-                                        <p className="text-xs text-gray-400">{formatFecha(p.fechaEntrega)}</p>
-                                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${estadoConfig[p.estado].bg} ${estadoConfig[p.estado].text}`}>
+                                        <p className="text-sm text-gray-500">{formatFecha(p.fechaEntrega)}</p>
+                                        <span className={`text-sm font-medium px-2 py-0.5 rounded-full ${estadoConfig[p.estado].bg} ${estadoConfig[p.estado].text}`}>
                                             {estadoConfig[p.estado].label}
                                         </span>
                                     </div>
@@ -318,13 +318,13 @@ export default function DetalleCliente() {
                 {/* Observaciones */}
                 <section className="space-y-2">
                     <div className="flex items-center justify-between px-1">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                        <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                             Observaciones
                         </p>
                         {!mostrarForm && (
                             <button
                                 onClick={() => setMostrarForm(true)}
-                                className="text-xs font-medium text-pink-600"
+                                className="text-sm font-medium text-pink-600"
                             >
                                 + Agregar
                             </button>
@@ -352,7 +352,7 @@ export default function DetalleCliente() {
                                 rows={3}
                                 className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
                             />
-                            {errorForm && <p className="text-xs text-red-600">{errorForm}</p>}
+                            {errorForm && <p className="text-sm text-red-600">{errorForm}</p>}
                             <div className="flex gap-2">
                                 <Button
                                     type="button"
@@ -378,7 +378,7 @@ export default function DetalleCliente() {
 
                     {/* Lista de observaciones */}
                     {cliente.observaciones.length === 0 && !mostrarForm ? (
-                        <p className="text-sm text-gray-400 px-1">Sin observaciones</p>
+                        <p className="text-sm text-gray-500 px-1">Sin observaciones</p>
                     ) : (
                         <div className="space-y-2">
                             {cliente.observaciones.map((o) => {
@@ -386,15 +386,15 @@ export default function DetalleCliente() {
                                 return (
                                     <div key={o.id} className="bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3">
                                         <div className="flex items-center gap-2 mb-1">
-                                            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
+                                            <span className={`text-sm font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
                                                 {cfg.label}
                                             </span>
                                             {o.autoGenerada && (
-                                                <span className="text-xs text-gray-300">automática</span>
+                                                <span className="text-sm text-gray-300">automática</span>
                                             )}
                                         </div>
                                         <p className="text-sm text-gray-700">{o.descripcion}</p>
-                                        <p className="text-xs text-gray-300 mt-1">{formatFecha(o.fecha)}</p>
+                                        <p className="text-sm text-gray-300 mt-1">{formatFecha(o.fecha)}</p>
                                     </div>
                                 );
                             })}

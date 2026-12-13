@@ -149,14 +149,14 @@ export default function Cuenta() {
                 {!cargandoPerfil && perfilCargado && (
                     <section className="space-y-4">
                         {fechaRegistro && (
-                            <p className="text-xs text-gray-400 px-1">
+                            <p className="text-sm text-gray-500 px-1">
                                 Cuenta creada el{" "}
                                 <span className="text-gray-600">{fechaRegistro}</span>
                             </p>
                         )}
 
                         <div>
-                            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-1.5">
+                            <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide block mb-1.5">
                                 Nombre de usuario
                             </label>
                             <input
@@ -164,16 +164,16 @@ export default function Cuenta() {
                                 value={nombreUsuario}
                                 onChange={(e) => setNombreUsuario(e.target.value)}
                                 autoComplete="username"
-                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
-                            <p className="text-xs text-gray-400 mt-1 px-0.5">
+                            <p className="text-sm text-gray-500 mt-1 px-0.5">
                                 Es el mismo dato con el que inicias sesión (correo único en el
                                 sistema).
                             </p>
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-1.5">
+                            <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide block mb-1.5">
                                 Nueva contraseña
                             </label>
                             <input
@@ -182,15 +182,15 @@ export default function Cuenta() {
                                 onChange={(e) => setPasswordNueva(e.target.value)}
                                 autoComplete="new-password"
                                 placeholder="Dejar vacío para no cambiar"
-                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
-                            <p className="text-xs text-gray-400 mt-1 px-0.5">
+                            <p className="text-sm text-gray-500 mt-1 px-0.5">
                                 Si la cambias, usa al menos 4 caracteres.
                             </p>
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-1.5">
+                            <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide block mb-1.5">
                                 Confirmar nueva contraseña
                             </label>
                             <input
@@ -198,12 +198,12 @@ export default function Cuenta() {
                                 value={passwordNueva2}
                                 onChange={(e) => setPasswordNueva2(e.target.value)}
                                 autoComplete="new-password"
-                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide block mb-1.5">
+                            <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide block mb-1.5">
                                 Contraseña actual
                             </label>
                             <input
@@ -212,7 +212,7 @@ export default function Cuenta() {
                                 onChange={(e) => setPasswordActual(e.target.value)}
                                 autoComplete="current-password"
                                 placeholder="Obligatoria al guardar cambios"
-                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
 
@@ -235,10 +235,10 @@ export default function Cuenta() {
 
                 <section className="border-t border-gray-200 pt-6 space-y-3">
                     <div>
-                        <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                             Catálogo
                         </h2>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-sm text-gray-500 mt-1">
                             Productos que se muestran en la tienda pública.
                         </p>
                     </div>
@@ -256,10 +256,10 @@ export default function Cuenta() {
                 {puedeAdministrarSistema && (
                     <section className="border-t border-gray-200 pt-6 space-y-3">
                         <div>
-                            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                            <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                                 Administración del sistema
                             </h2>
-                            <p className="text-xs text-gray-400 mt-1">
+                            <p className="text-sm text-gray-500 mt-1">
                                 Usuarios del panel, roles y cuentas de clientes del catálogo.
                             </p>
                         </div>
@@ -278,10 +278,10 @@ export default function Cuenta() {
 
                 <section className="border-t border-gray-200 pt-6 space-y-3">
                     <div>
-                        <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                        <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                             Sesión
                         </h2>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-sm text-gray-500 mt-1">
                             Cierra la sesión solo en este dispositivo.
                         </p>
                     </div>
