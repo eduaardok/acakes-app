@@ -10,7 +10,6 @@ import { esSystemAdmin } from "../lib/authAdmin";
 // el patrón móvil de siempre, en vez de esconder pestañas en un dropdown.
 const TABS = [
     { path: "/panel/sistema/usuarios", label: "Usuarios" },
-    { path: "/panel/sistema/cuentas-cliente", label: "Cuentas" },
     { path: "/panel/sistema/audit-log", label: "Audit log" },
     { path: "/panel/sistema/metricas", label: "Métricas" },
     { path: "/panel/sistema/salud", label: "Salud" },
@@ -85,7 +84,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
                             <h1 className="truncate text-lg font-semibold tracking-[-0.01em] text-gray-900">
                                 Administración del sistema
                             </h1>
-                            <p className="truncate text-sm text-gray-500">Usuarios, roles y cuentas</p>
+                            <p className="truncate text-sm text-gray-500">Usuarios, métricas y salud</p>
                         </div>
                         {/* Cruce a la vista operativa — estas pantallas no llevan
                             bottom nav, así que este es el único camino de vuelta.

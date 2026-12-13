@@ -5,7 +5,6 @@ import { useCliente } from "../hooks/useCliente";
 import { usePageTitle } from "../hooks/usePageTitle";
 import type { TipoObservacion } from "../hooks/useCliente";
 import type { EstadoPedido } from "../hooks/usePedidosHoy";
-import { CuentaPublicaVinculada } from "../components/CuentaPublicaVinculada";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
@@ -278,9 +277,6 @@ export default function DetalleCliente() {
                         </div>
                     </div>
                 </div>
-
-                {/* Cuenta pública vinculada */}
-                <CuentaPublicaVinculada clienteId={id!} />
 
                 {/* Historial de pedidos */}
                 <section className="space-y-2">

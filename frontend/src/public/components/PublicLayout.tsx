@@ -1,21 +1,13 @@
-import { Link, useNavigate } from "react-router-dom";
-import { getClienteToken, clearClienteToken } from "../lib/publicApi";
-import { GridIcon, HeartIcon, UserIcon } from "../../components/icons";
+import { Link } from "react-router-dom";
+import { GridIcon, MapPinIcon } from "../../components/icons";
 import { whatsappContactoUrl } from "../lib/whatsapp";
+import { UBICACION_MAPS_URL, UBICACION_TEXTO } from "../lib/ubicacion";
 
 interface Props {
     children: React.ReactNode;
 }
 
 export function PublicLayout({ children }: Props) {
-    const navigate = useNavigate();
-    const logueado = Boolean(getClienteToken());
-
-    const cerrarSesion = () => {
-        clearClienteToken();
-        navigate("/");
-    };
-
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Chrome translúcido sin borde duro — el scroll-edge lo dibuja .material-chrome-top */}
@@ -39,15 +31,6 @@ export function PublicLayout({ children }: Props) {
                             <GridIcon className="h-4 w-4" />
                             Catálogo
                         </Link>
-                        {logueado && (
-                            <Link
-                                to="/mis-favoritos"
-                                aria-label="Mis favoritos"
-                                className="flex h-9 w-9 items-center justify-center rounded-full transition-[color,background-color,transform] duration-150 ease-out hover:bg-black/5 hover:text-gray-900 active:scale-95 active:duration-100"
-                            >
-                                <HeartIcon className="h-5 w-5" />
-                            </Link>
-                        )}
                         <a
                             href={whatsappContactoUrl()}
                             target="_blank"
@@ -57,31 +40,28 @@ export function PublicLayout({ children }: Props) {
                             <img src="/WhatsApp.svg" alt="" width={16} height={16} className="h-4 w-4" aria-hidden="true" />
                             Cotizar
                         </a>
-                        {logueado ? (
-                            <button
-                                type="button"
-                                onClick={cerrarSesion}
-                                aria-label="Cerrar sesión"
-                                title="Cerrar sesión"
-                                className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-[color,background-color,transform] duration-150 ease-out hover:bg-black/5 hover:text-gray-900 active:scale-95 active:duration-100"
-                            >
-                                <UserIcon className="h-5 w-5" />
-                            </button>
-                        ) : (
-                            <Link
-                                to="/login-cliente"
-                                aria-label="Ingresar"
-                                title="Ingresar"
-                                className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition-[color,background-color,transform] duration-150 ease-out hover:bg-black/5 hover:text-gray-900 active:scale-95 active:duration-100"
-                            >
-                                <UserIcon className="h-5 w-5" />
-                            </Link>
-                        )}
                     </nav>
                 </div>
             </header>
 
             <main>{children}</main>
+
+            <footer className="border-t border-gray-200 bg-white">
+                <div className="mx-auto flex max-w-3xl flex-col items-center gap-2 px-4 py-6 text-center text-sm text-gray-600 sm:flex-row sm:justify-between sm:text-left">
+                    <p className="flex items-center gap-1.5">
+                        <MapPinIcon className="h-4 w-4 shrink-0 text-gray-400" />
+                        {UBICACION_TEXTO}
+                    </p>
+                    <a
+                        href={UBICACION_MAPS_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-brand-purple-700 underline-offset-2 hover:underline"
+                    >
+                        Cómo llegar
+                    </a>
+                </div>
+            </footer>
         </div>
     );
 }
