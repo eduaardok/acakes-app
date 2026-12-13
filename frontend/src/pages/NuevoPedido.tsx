@@ -22,6 +22,7 @@ export default function NuevoPedido() {
     // Campos del pedido
     const [descripcion, setDescripcion] = useState("");
     const [precio, setPrecio] = useState("");
+    const [abono, setAbono] = useState("");
     const [fechaEntrega, setFechaEntrega] = useState("");
     const [notas, setNotas] = useState("");
 
@@ -47,6 +48,11 @@ export default function NuevoPedido() {
             setError("La fecha de entrega es obligatoria");
             return;
         }
+        const abonoNum = abono === "" ? 0 : Number(abono);
+        if (Number.isNaN(abonoNum) || abonoNum < 0 || abonoNum > Number(precio)) {
+            setError("El abono debe estar entre $0 y el precio");
+            return;
+        }
 
         setError(null);
         setGuardando(true);
@@ -57,6 +63,7 @@ export default function NuevoPedido() {
                 productoId: producto?.id,
                 descripcion: descripcion.trim(),
                 precio: Number(precio),
+                abono: abonoNum,
                 fechaEntrega: new Date(fechaEntrega).toISOString(),
                 notas: notas.trim() || undefined,
                 // estado omitido → el backend asigna BORRADOR por defecto
@@ -97,7 +104,7 @@ export default function NuevoPedido() {
 
                 {/* Sección: Cliente */}
                 <section className="space-y-2">
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    <label className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
                         Cliente
                     </label>
 
@@ -105,13 +112,13 @@ export default function NuevoPedido() {
                     {cliente ? (
                         <div className="bg-pink-50 border border-pink-200 rounded-xl px-4 py-3 flex items-center justify-between">
                             <div>
-                                <p className="text-sm font-medium text-gray-900">{cliente.nombre}</p>
-                                <p className="text-xs text-gray-400">{cliente.telefono}</p>
+                                <p className="text-base font-medium text-gray-900">{cliente.nombre}</p>
+                                <p className="text-sm text-gray-500">{cliente.telefono}</p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setCliente(null)}
-                                className="text-xs text-gray-400 underline"
+                                className="text-sm text-gray-500 underline"
                             >
                                 Cambiar
                             </button>
@@ -123,7 +130,7 @@ export default function NuevoPedido() {
 
                 {/* Sección: Producto del catálogo (opcional) */}
                 <section className="space-y-2">
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    <label className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
                         Vincular a producto del catálogo (opcional)
                     </label>
                     <BuscadorProducto
@@ -140,42 +147,78 @@ export default function NuevoPedido() {
 
                 {/* Sección: Datos del pedido */}
                 <section className="space-y-4">
-                    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    <label className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
                         Detalle del pedido
                     </label>
 
                     <div>
+                        <label className="mb-1 block text-base font-medium text-gray-800">¿Qué pidió?</label>
                         <textarea
                             value={descripcion}
                             onChange={(e) => setDescripcion(e.target.value)}
-                            placeholder="Descripción (ej: Torta de chocolate 3 pisos para 20 personas)"
+                            placeholder="Ej: Torta de chocolate 3 pisos para 20 personas"
                             rows={3}
-                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
+                            className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
                         />
                     </div>
 
                     <div>
+                        <label className="mb-1 block text-base font-medium text-gray-800">Precio total</label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">$</span>
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
                             <input
                                 type="number"
+                                inputMode="decimal"
                                 value={precio}
                                 onChange={(e) => setPrecio(e.target.value)}
                                 placeholder="0.00"
                                 min="0"
                                 step="0.01"
-                                className="w-full border border-gray-200 rounded-xl pl-8 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                                className="w-full border border-gray-300 rounded-xl pl-9 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
                     </div>
 
                     <div>
-                        <label className="text-xs text-gray-400 mb-1 block">Fecha de entrega</label>
+                        <label className="mb-1 block text-base font-medium text-gray-800">¿Cuánto abonó?</label>
+                        <div className="relative">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
+                            <input
+                                type="number"
+                                inputMode="decimal"
+                                value={abono}
+                                onChange={(e) => setAbono(e.target.value)}
+                                placeholder="0.00"
+                                min="0"
+                                step="0.01"
+                                className="w-full border border-gray-300 rounded-xl pl-9 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                            />
+                        </div>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            {[
+                                { label: "Sin abono", valor: () => "" },
+                                { label: "La mitad", valor: () => (Number(precio) > 0 ? String(Math.round(Number(precio) * 50) / 100) : "") },
+                                { label: "Pagado completo", valor: () => (Number(precio) > 0 ? String(Number(precio)) : "") },
+                            ].map((o) => (
+                                <button
+                                    key={o.label}
+                                    type="button"
+                                    onClick={() => setAbono(o.valor())}
+                                    className="rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition-[background-color,transform] duration-150 ease-out active:scale-95 active:bg-gray-200"
+                                >
+                                    {o.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="mb-1 block text-base font-medium text-gray-800">Fecha y hora de entrega</label>
                         <input
                             type="datetime-local"
                             value={fechaEntrega}
                             onChange={(e) => setFechaEntrega(e.target.value)}
-                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                            className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                         />
                     </div>
 
@@ -185,7 +228,7 @@ export default function NuevoPedido() {
                             onChange={(e) => setNotas(e.target.value)}
                             placeholder="Notas adicionales (opcional)"
                             rows={2}
-                            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
+                            className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
                         />
                     </div>
                 </section>

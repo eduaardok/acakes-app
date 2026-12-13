@@ -3,7 +3,7 @@ import { ShieldIcon } from "./icons";
 import { esSystemAdmin } from "../lib/authAdmin";
 
 const iconWrap =
-    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-200 ease-out";
+    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-200 ease-out";
 
 const navItems = [
     {
@@ -12,8 +12,8 @@ const navItems = [
         icon: (
             <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="22"
-                height="22"
+                width="26"
+                height="26"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -34,8 +34,8 @@ const navItems = [
         icon: (
             <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="22"
-                height="22"
+                width="26"
+                height="26"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -55,8 +55,8 @@ const navItems = [
         icon: (
             <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="22"
-                height="22"
+                width="26"
+                height="26"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -77,8 +77,8 @@ const navItems = [
         icon: (
             <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="22"
-                height="22"
+                width="26"
+                height="26"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -98,8 +98,8 @@ const navItems = [
         icon: (
             <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="22"
-                height="22"
+                width="26"
+                height="26"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -122,11 +122,11 @@ const navItems = [
 const itemSistema = {
     path: "/panel/sistema",
     label: "Sistema",
-    icon: <ShieldIcon className="h-[22px] w-[22px]" />,
+    icon: <ShieldIcon className="h-6 w-6" />,
 } as const;
 
 const itemBtn =
-    "flex min-h-[3.25rem] min-w-0 w-full flex-col items-center justify-center gap-0.5 px-1 py-2 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-[color,transform] duration-200 ease-out active:scale-95 active:duration-100";
+    "flex min-h-[4rem] min-w-0 w-full flex-col items-center justify-center gap-0.5 px-1 py-2 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-[color,transform] duration-200 ease-out active:scale-95 active:duration-100";
 
 export function BottomNav() {
     const navigate = useNavigate();
@@ -156,7 +156,7 @@ export function BottomNav() {
                             type="button"
                             onClick={() => navigate(item.path)}
                             className={`${itemBtn} ${
-                                active ? "text-pink-600" : "text-gray-400"
+                                active ? "text-pink-700" : "text-gray-500"
                             }`}
                             aria-current={active ? "page" : undefined}
                         >
@@ -165,7 +165,7 @@ export function BottomNav() {
                             >
                                 {item.icon}
                             </span>
-                            <span className="w-full min-w-0 truncate px-0.5 text-center text-[11px] font-medium leading-tight sm:text-xs">
+                            <span className="w-full min-w-0 truncate px-0.5 text-center text-xs font-semibold leading-tight">
                                 {item.label}
                             </span>
                         </button>

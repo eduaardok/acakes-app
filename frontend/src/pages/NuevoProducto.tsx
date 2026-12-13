@@ -6,7 +6,7 @@ import type { ProductoDetalle } from "../hooks/useProducto";
 import type { Categoria } from "../hooks/useCategorias";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
-import { CategoriaCombobox } from "../components/CategoriaCombobox";
+import { CategoriasPicker } from "../components/CategoriasPicker";
 import { TipoProductoSelect } from "../components/TipoProductoSelect";
 import { TrashIcon } from "../components/icons";
 import type { TipoProducto } from "../lib/tipoProducto";
@@ -95,29 +95,21 @@ export default function NuevoProducto() {
                         value={nombre}
                         onChange={(e) => setNombre(e.target.value)}
                         placeholder="Nombre"
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <textarea
                         value={descripcion}
                         onChange={(e) => setDescripcion(e.target.value)}
                         placeholder="Descripción (opcional)"
                         rows={3}
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
                     />
                     <TipoProductoSelect value={tipo} onChange={setTipo} />
-                    <CategoriaCombobox
-                        tipo="tematicas"
-                        label="Temáticas (opcional)"
-                        placeholder="Buscar o crear temática"
-                        value={tematicas}
-                        onChange={setTematicas}
-                    />
-                    <CategoriaCombobox
-                        tipo="ocasiones"
-                        label="Ocasiones (opcional)"
-                        placeholder="Buscar o crear ocasión"
-                        value={ocasiones}
-                        onChange={setOcasiones}
+                    <CategoriasPicker
+                        tematicas={tematicas}
+                        ocasiones={ocasiones}
+                        onChangeTematicas={setTematicas}
+                        onChangeOcasiones={setOcasiones}
                     />
                 </section>
 

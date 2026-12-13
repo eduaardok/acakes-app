@@ -9,7 +9,7 @@ import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { Spinner } from "../components/Spinner";
 import { CakeIcon, TrashIcon, DotsVerticalIcon, XIcon } from "../components/icons";
-import { CategoriaCombobox } from "../components/CategoriaCombobox";
+import { CategoriasPicker } from "../components/CategoriasPicker";
 import { TipoProductoSelect } from "../components/TipoProductoSelect";
 import { BuscadorProducto, type ProductoVinculado } from "../components/BuscadorProducto";
 import { TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON, type TipoProducto } from "../lib/tipoProducto";
@@ -339,19 +339,11 @@ export default function DetalleProducto() {
                                     {TIPO_PRODUCTO_LABEL[producto.tipo]}
                                 </p>
                             </div>
-                            <div className="flex gap-4">
-                                <div className="flex-1">
-                                    <p className="text-xs text-gray-400">Temáticas</p>
-                                    <p className="text-sm text-gray-600">
-                                        {producto.tematicas.map((c) => c.nombre).join(", ") || "—"}
-                                    </p>
-                                </div>
-                                <div className="flex-1">
-                                    <p className="text-xs text-gray-400">Ocasiones</p>
-                                    <p className="text-sm text-gray-600">
-                                        {producto.ocasiones.map((c) => c.nombre).join(", ") || "—"}
-                                    </p>
-                                </div>
+                            <div>
+                                <p className="text-sm text-gray-500">Categorías</p>
+                                <p className="text-base text-gray-700">
+                                    {[...producto.tematicas, ...producto.ocasiones].map((c) => c.nombre).join(", ") || "—"}
+                                </p>
                             </div>
                             <button type="button" onClick={abrirEdicion} className="text-sm font-medium text-pink-600">
                                 Editar datos
@@ -374,19 +366,11 @@ export default function DetalleProducto() {
                                 className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
                             />
                             <TipoProductoSelect value={tipoEdit} onChange={setTipoEdit} />
-                            <CategoriaCombobox
-                                tipo="tematicas"
-                                label="Temáticas"
-                                placeholder="Buscar o crear temática"
-                                value={tematicasEdit}
-                                onChange={setTematicasEdit}
-                            />
-                            <CategoriaCombobox
-                                tipo="ocasiones"
-                                label="Ocasiones"
-                                placeholder="Buscar o crear ocasión"
-                                value={ocasionesEdit}
-                                onChange={setOcasionesEdit}
+                            <CategoriasPicker
+                                tematicas={tematicasEdit}
+                                ocasiones={ocasionesEdit}
+                                onChangeTematicas={setTematicasEdit}
+                                onChangeOcasiones={setOcasionesEdit}
                             />
                             {errorEdicion && <p className="text-xs text-red-600">{errorEdicion}</p>}
                             <div className="flex gap-2">

@@ -7,6 +7,7 @@ export interface PedidoDetalle {
     id: string;
     descripcion: string;
     precio: number;
+    abono: number | string;
     fechaEntrega: string;
     estado: EstadoPedido;
     notas?: string | null;
