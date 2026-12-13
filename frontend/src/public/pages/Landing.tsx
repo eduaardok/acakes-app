@@ -9,7 +9,7 @@ import { usePageTitle } from "../../hooks/usePageTitle";
 import { Skeleton } from "../../components/Skeleton";
 import { useInView } from "../../hooks/useInView";
 import type { ProductoResumen } from "../hooks/useCatalogo";
-import { CakeIcon, MapPinIcon, PaletteIcon, SparkleIcon } from "../../components/icons";
+import { CakeIcon, MapPinIcon, PaletteIcon } from "../../components/icons";
 import { imagenResponsive } from "../../lib/imagen";
 
 interface CatalogoResponse {
@@ -79,8 +79,7 @@ export default function Landing() {
             <section className="relative overflow-hidden bg-white pb-10 sm:pb-12">
                 <div className="mx-auto grid max-w-6xl gap-12 px-4 pb-10 pt-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pt-20">
                     <div className="animate-fade-left reduced-fade relative z-10">
-                        <p className="font-script flex items-center gap-2 text-2xl leading-none text-brand-purple-700 sm:text-3xl">
-                            <SparkleIcon className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
+                        <p className="font-script text-2xl leading-none text-brand-purple-700 sm:text-3xl">
                             ¡Tu momento dulce, a tu manera!
                         </p>
 
@@ -89,7 +88,8 @@ export default function Landing() {
                         <h1 className="mt-4 text-4xl font-bold leading-[1.05] tracking-[-0.02em] text-gray-900 sm:text-5xl lg:text-6xl lg:tracking-[-0.03em]">
                             Pasteles y cupcakes
                             <span className="mt-2 block">
-                                <span className="inline-block -rotate-2 rounded-2xl bg-pink-600 px-4 py-1 text-white">
+                                {/* Resaltado tipo marcador, recto: color de marca + subrayado grueso */}
+                                <span className="bg-gradient-to-t from-pink-200 to-pink-200 bg-[length:100%_0.32em] bg-bottom bg-no-repeat text-pink-700">
                                     personalizados
                                 </span>
                             </span>
