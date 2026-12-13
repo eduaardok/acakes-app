@@ -3,6 +3,7 @@
 // infraestructura nueva. Instancias separadas por TTL/dominio para poder
 // invalidar el catálogo sin tocar el cache de detalle de producto.
 import { TtlCache } from './ttlCache'
+import { programarRegeneracion } from './catalogoEstatico'
 
 const NOVENTA_SEGUNDOS = 90_000
 
@@ -23,6 +24,8 @@ export function productoCacheKey(id: number): string {
 // es recalcular esas variantes en el próximo request, no un dato incorrecto.
 export function invalidarCatalogo(): void {
     catalogoCache.deleteByPrefix(PREFIJO_CATALOGO)
+    // También el catálogo estático (catalogo.json): se regenera en segundo plano.
+    programarRegeneracion()
 }
 
 export function invalidarProducto(id: number): void {

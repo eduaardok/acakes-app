@@ -18,6 +18,7 @@ import { RolUsuario } from '@prisma/client'
 import { iniciarCronNotificaciones } from './jobs/notificarFechasEspeciales'
 import { auditLogMiddleware } from './middleware/auditLog.middleware'
 import { registrarKeepalive } from './lib/systemStatus'
+import { programarRegeneracion } from './lib/catalogoEstatico'
 
 const app = express()
 app.set('trust proxy', 1)
@@ -75,5 +76,8 @@ app.use((req, res) => {
 app.listen(PORT,"0.0.0.0", () => {
     console.log(`Servidor corriendo en http://localhost:${PORT}`)
 })
+
+// Deja catalogo.json al día tras cada arranque/deploy (segundo plano).
+programarRegeneracion(5_000)
 
 iniciarCronNotificaciones()

@@ -3,6 +3,7 @@ import { Prisma, TipoProducto } from '@prisma/client'
 import { prisma } from '../lib/prisma'
 import { includeCategorias, aplanarCategorias } from '../lib/categoriasProducto'
 import { catalogoCache, productoDetalleCache, productoCacheKey } from '../lib/publicCache'
+import { regenerarSiVencido } from '../lib/catalogoEstatico'
 
 const PAGE_SIZE_DEFAULT = 20
 // Exportado: interacciones.controller.ts lo reutiliza como tope de ids en
@@ -149,6 +150,9 @@ export async function getProductoDetalle(req: Request, res: Response) {
                 if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') return
                 console.error('No se pudo incrementar vistas del producto', id, err)
             })
+
+        // Refresca `vistas` del catálogo estático como máximo cada hora (segundo plano).
+        regenerarSiVencido()
 
         const cacheKey = productoCacheKey(id)
         const cacheado = productoDetalleCache.get(cacheKey)

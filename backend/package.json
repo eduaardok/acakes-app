@@ -9,7 +9,8 @@
     "start": "node dist/index.js",
     "seed": "ts-node src/seed.ts",
     "migrar-imagenes": "ts-node src/migrarImagenes.ts",
-    "limpiar-originales": "ts-node src/limpiarOriginales.ts"
+    "limpiar-originales": "ts-node src/limpiarOriginales.ts",
+    "regenerar-catalogo": "ts-node src/regenerarCatalogo.ts"
   },
   "keywords": [],
   "author": "",
