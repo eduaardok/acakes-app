@@ -10,7 +10,10 @@
     "seed": "ts-node src/seed.ts",
     "migrar-imagenes": "ts-node src/migrarImagenes.ts",
     "limpiar-originales": "ts-node src/limpiarOriginales.ts",
-    "regenerar-catalogo": "ts-node src/regenerarCatalogo.ts"
+    "regenerar-catalogo": "ts-node src/regenerarCatalogo.ts",
+    "migrar-bd": "ts-node src/migrarBd.ts",
+    "migrar-storage": "ts-node src/migrarStorage.ts",
+    "probar-destino": "ts-node src/probarDestino.ts"
   },
   "keywords": [],
   "author": "",
