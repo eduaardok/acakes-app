@@ -5,6 +5,7 @@ import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { PhotoCountBadge } from "../components/PhotoCountBadge";
 import { CakeIcon } from "../components/icons";
+import { urlVariante } from "../lib/imagen";
 
 export default function Productos() {
     usePageTitle("Productos");
@@ -103,7 +104,7 @@ export default function Productos() {
                                     <div className="relative h-28 w-full bg-gray-100 flex items-center justify-center overflow-hidden">
                                         {p.imagenes[0] ? (
                                             <img
-                                                src={p.imagenes[0].url}
+                                                src={urlVariante(p.imagenes[0].url, 400)}
                                                 alt={p.nombre}
                                                 className="h-full w-full object-contain"
                                             />

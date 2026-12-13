@@ -9,6 +9,7 @@ import { Skeleton } from "../../components/Skeleton";
 import { useInView } from "../../hooks/useInView";
 import type { ProductoResumen } from "../hooks/useCatalogo";
 import { CakeIcon, MapPinIcon, PaletteIcon, SparkleIcon } from "../../components/icons";
+import { imagenResponsive } from "../../lib/imagen";
 
 interface CatalogoResponse {
     productos: ProductoResumen[];
@@ -138,7 +139,7 @@ export default function Landing() {
                                 className="group block aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl shadow-gray-900/15 ring-1 ring-black/5 transition-transform duration-300 ease-out hover:scale-[1.01] active:scale-[0.99] active:duration-100"
                             >
                                 <img
-                                    src={heroProducto.imagenes[0].url}
+                                    {...imagenResponsive(heroProducto.imagenes[0].url, "(min-width: 1024px) 40vw, 100vw")}
                                     alt={heroProducto.nombre}
                                     loading="eager"
                                     fetchPriority="high"

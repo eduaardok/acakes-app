@@ -9,6 +9,7 @@ import { usePageTitle } from "../../hooks/usePageTitle";
 import { Button } from "../../components/Button";
 import { CakeIcon, StarIcon, HeartIcon, ThumbUpIcon, XIcon } from "../../components/icons";
 import { TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON } from "../../lib/tipoProducto";
+import { imagenResponsive, urlVariante } from "../../lib/imagen";
 
 type Resena = ProductoDetalleData["resenas"][number];
 
@@ -450,7 +451,7 @@ export default function ProductoDetalle() {
                 >
                     {imagenes[imagenActiva] ? (
                         <img
-                            src={imagenes[imagenActiva].url}
+                            {...imagenResponsive(imagenes[imagenActiva].url, "(min-width: 1024px) 50vw, 100vw")}
                             alt={producto.nombre}
                             loading="eager"
                             fetchPriority="high"
@@ -498,7 +499,7 @@ export default function ProductoDetalle() {
                                 }`}
                             >
                                 <img
-                                    src={img.url}
+                                    src={urlVariante(img.url, 400)}
                                     alt=""
                                     loading="lazy"
                                     decoding="async"
