@@ -16,46 +16,58 @@ const ACENTO_ACTIVO: Record<"pink" | "purple", string> = {
     purple: "bg-brand-purple-700 text-white",
 };
 
-function FiltroChips({
-    label,
-    opciones,
-    activos,
-    onToggle,
+// Una sola fila de categorías (temáticas + ocasiones). Por dentro siguen siendo dos
+// listas de ids con AND entre las elegidas; el color solo distingue el origen.
+function FiltroCategorias({
+    tematicas,
+    ocasiones,
+    tematicaIds,
+    ocasionIds,
+    onToggleTematica,
+    onToggleOcasion,
     onLimpiar,
-    acento,
 }: {
-    label: string;
-    opciones: CategoriaFiltro[];
-    activos: string[];
-    onToggle: (id: string) => void;
+    tematicas: CategoriaFiltro[];
+    ocasiones: CategoriaFiltro[];
+    tematicaIds: string[];
+    ocasionIds: string[];
+    onToggleTematica: (id: string) => void;
+    onToggleOcasion: (id: string) => void;
     onLimpiar: () => void;
-    acento: "pink" | "purple";
 }) {
-    if (opciones.length === 0) return null;
+    if (tematicas.length === 0 && ocasiones.length === 0) return null;
+    const ninguna = tematicaIds.length === 0 && ocasionIds.length === 0;
+    const base =
+        "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100";
+    const inactivo = "bg-white text-gray-700 ring-1 ring-black/10";
 
     return (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                {label}
-            </span>
+        <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1">
             <button
                 type="button"
                 onClick={onLimpiar}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
-                    activos.length === 0 ? ACENTO_ACTIVO[acento] : "bg-white text-gray-700 ring-1 ring-black/10"
-                }`}
+                className={`${base} ${ninguna ? "bg-gray-800 text-white" : inactivo}`}
             >
                 Todas
             </button>
-            {opciones.map((o) => (
+            {tematicas.map((o) => (
                 <button
-                    key={o.id}
+                    key={`t${o.id}`}
                     type="button"
-                    onClick={() => onToggle(o.id)}
-                    aria-pressed={activos.includes(o.id)}
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
-                        activos.includes(o.id) ? ACENTO_ACTIVO[acento] : "bg-white text-gray-700 ring-1 ring-black/10"
-                    }`}
+                    onClick={() => onToggleTematica(o.id)}
+                    aria-pressed={tematicaIds.includes(o.id)}
+                    className={`${base} ${tematicaIds.includes(o.id) ? ACENTO_ACTIVO.pink : inactivo}`}
+                >
+                    {o.nombre}
+                </button>
+            ))}
+            {ocasiones.map((o) => (
+                <button
+                    key={`o${o.id}`}
+                    type="button"
+                    onClick={() => onToggleOcasion(o.id)}
+                    aria-pressed={ocasionIds.includes(o.id)}
+                    className={`${base} ${ocasionIds.includes(o.id) ? ACENTO_ACTIVO.purple : inactivo}`}
                 >
                     {o.nombre}
                 </button>
@@ -75,14 +87,11 @@ function FiltroTipoChips({
     onSeleccionar: (tipo: TipoProducto | null) => void;
 }) {
     return (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                Tipo
-            </span>
+        <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1">
             <button
                 type="button"
                 onClick={() => onSeleccionar(null)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                     activo === null ? "bg-gray-800 text-white" : "bg-white text-gray-700 ring-1 ring-black/10"
                 }`}
             >
@@ -96,11 +105,11 @@ function FiltroTipoChips({
                         type="button"
                         onClick={() => onSeleccionar(activo === tipo ? null : tipo)}
                         aria-pressed={activo === tipo}
-                        className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                        className={`flex shrink-0 items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                             activo === tipo ? "bg-gray-800 text-white" : "bg-white text-gray-700 ring-1 ring-black/10"
                         }`}
                     >
-                        <Icon className="h-3.5 w-3.5" />
+                        <Icon className="h-4 w-4" />
                         {TIPO_PRODUCTO_LABEL[tipo]}
                     </button>
                 );
@@ -131,21 +140,17 @@ export default function Catalogo() {
 
                 <div className="mt-4 space-y-2">
                     <FiltroTipoChips activo={tipo} onSeleccionar={setTipo} />
-                    <FiltroChips
-                        label="Temática"
-                        opciones={tematicas}
-                        activos={tematicaIds}
-                        onToggle={toggleId(setTematicaIds)}
-                        onLimpiar={() => setTematicaIds([])}
-                        acento="pink"
-                    />
-                    <FiltroChips
-                        label="Ocasión"
-                        opciones={ocasiones}
-                        activos={ocasionIds}
-                        onToggle={toggleId(setOcasionIds)}
-                        onLimpiar={() => setOcasionIds([])}
-                        acento="purple"
+                    <FiltroCategorias
+                        tematicas={tematicas}
+                        ocasiones={ocasiones}
+                        tematicaIds={tematicaIds}
+                        ocasionIds={ocasionIds}
+                        onToggleTematica={toggleId(setTematicaIds)}
+                        onToggleOcasion={toggleId(setOcasionIds)}
+                        onLimpiar={() => {
+                            setTematicaIds([]);
+                            setOcasionIds([]);
+                        }}
                     />
                 </div>
 
@@ -193,7 +198,7 @@ export default function Catalogo() {
                             type="button"
                             onClick={cargarMas}
                             disabled={loading}
-                            className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-pink-600 ring-1 ring-black/10 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.97] active:duration-100 disabled:opacity-50"
+                            className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-pink-700 ring-1 ring-black/10 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.97] active:duration-100 disabled:opacity-50"
                         >
                             {loading ? "Cargando..." : "Cargar más"}
                         </button>

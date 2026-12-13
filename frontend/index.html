@@ -22,7 +22,10 @@
     <!-- Fuente script del acento manuscrito del hero público (Landing) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet" />
+    <!-- Fuente decorativa: carga sin bloquear el primer pintado (preload + swap). -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" /></noscript>
+    <meta name="description" content="Pasteles, cupcakes y postres personalizados en El Empalme, Ecuador. Mira el catálogo y cotiza por WhatsApp." />
 
     <!--
       Shell de carga estático: cubre el hueco en blanco entre el HTML inicial
@@ -88,7 +91,7 @@
   <body>
     <div id="root">
       <div id="app-loading-shell">
-        <img src="/logo.png" alt="Ainoa's Cakes" />
+        <img src="/logo-252.webp" alt="Ainoa's Cakes" width="84" height="44" />
         <div class="app-loading-dots" aria-hidden="true">
           <span></span>
           <span></span>

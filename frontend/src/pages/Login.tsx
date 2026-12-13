@@ -42,8 +42,10 @@ export default function Login() {
 
                 <div className="text-center mb-8">
                     <img
-                        src="/logo.png"
+                        src="/logo-252.webp"
                         alt="Ainoa's Cakes"
+                        width={126}
+                        height={66}
                         className="mx-auto mb-3 h-24 w-auto max-w-full object-contain"
                     />
                     <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">Ainoa's Cakes</h1>

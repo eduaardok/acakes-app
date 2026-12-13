@@ -3,6 +3,7 @@ import { publicApi } from "../lib/publicApi";
 import { cargarCatalogoEstatico, type ProductoEstatico } from "../lib/catalogoEstatico";
 import type { CategoriaFiltro } from "./useFiltrosCatalogo";
 import type { TipoProducto } from "../../lib/tipoProducto";
+import { debeContarVista } from "../lib/visitante";
 
 export interface ProductoDetalle {
     id: number;
@@ -69,8 +70,9 @@ export function useProductoDetalle(id: string | undefined) {
         if (!id) return;
         let cancelado = false;
 
+        const query = debeContarVista(id) ? "" : "?contar=0";
         publicApi
-            .get<ProductoDetalle>(`/producto/${id}`)
+            .get<ProductoDetalle>(`/producto/${id}${query}`)
             .then((res) => {
                 if (!cancelado) setProducto(res);
             })
