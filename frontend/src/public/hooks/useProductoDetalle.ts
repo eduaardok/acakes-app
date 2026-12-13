@@ -1,5 +1,6 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { publicApi } from "../lib/publicApi";
+import { cargarCatalogoEstatico, type ProductoEstatico } from "../lib/catalogoEstatico";
 import type { CategoriaFiltro } from "./useFiltrosCatalogo";
 import type { TipoProducto } from "../../lib/tipoProducto";
 
@@ -27,11 +28,32 @@ export interface ProductoDetalle {
     resenasTotal: number;
 }
 
+/** Parte del detalle que ya está en el catálogo estático; reseñas y vistas llegan del API. */
+function desdeEstatico(p: ProductoEstatico): ProductoDetalle {
+    return { ...p, resenas: [], resenasTotal: 0 };
+}
+
+/**
+ * Detalle de producto. Pinta al instante con los datos del catálogo estático (fotos, nombre,
+ * descripción) mientras el API responde con reseñas y vistas; así el visitante ve el producto
+ * aunque Render esté despertando. `parcial` = todavía sin la respuesta del API.
+ */
 export function useProductoDetalle(id: string | undefined) {
     const [producto, setProducto] = useState<ProductoDetalle | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [reloadToken, setReloadToken] = useState(0);
+    const [semilla, setSemilla] = useState<ProductoEstatico | null>(null);
+
+    useEffect(() => {
+        let cancelado = false;
+        cargarCatalogoEstatico().then((estatico) => {
+            if (!cancelado) setSemilla(estatico?.find((p) => String(p.id) === id) ?? null);
+        });
+        return () => {
+            cancelado = true;
+        };
+    }, [id]);
 
     // Nueva petición (otro producto o reintento): vuelve a estado "cargando".
     // Se ajusta durante el render, no en el efecto.
@@ -66,5 +88,22 @@ export function useProductoDetalle(id: string | undefined) {
 
     const refetch = useCallback(() => setReloadToken((n) => n + 1), []);
 
-    return { producto, loading, error, refetch };
+    const delApi = producto && String(producto.id) === id ? producto : null;
+    const semillaActual = !delApi && semilla && String(semilla.id) === id ? semilla : null;
+
+    // Memoizado: `resenas` debe mantener la misma referencia entre renders (la página la usa como dependencia).
+    const productoSemilla = useMemo(() => (semillaActual ? desdeEstatico(semillaActual) : null), [semillaActual]);
+
+    if (productoSemilla) {
+        // Con datos estáticos a la vista, un fallo del API no tumba la página: solo las reseñas.
+        return {
+            producto: productoSemilla,
+            loading: false,
+            error: null,
+            parcial: true,
+            errorResenas: error,
+            refetch,
+        };
+    }
+    return { producto: delApi, loading, error, parcial: false, errorResenas: null as string | null, refetch };
 }

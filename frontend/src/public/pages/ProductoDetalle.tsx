@@ -71,7 +71,7 @@ function EstrellasInput({ valor, onChange }: { valor: number; onChange: (n: numb
 
 export default function ProductoDetalle() {
     const { id } = useParams<{ id: string }>();
-    const { producto, loading, error, refetch } = useProductoDetalle(id);
+    const { producto, loading, error, parcial, errorResenas, refetch } = useProductoDetalle(id);
     usePageTitle(producto?.nombre ?? "Producto");
     const logueado = Boolean(getClienteToken());
     const usuarioClienteId = getUsuarioClienteId();
@@ -596,6 +596,24 @@ export default function ProductoDetalle() {
                     <h2 className="text-lg font-semibold tracking-[-0.01em] text-gray-900">
                         Reseñas {producto.resenasTotal > 0 && `(${producto.resenasTotal})`}
                     </h2>
+                    {parcial ? (
+                        <div className="mt-3 space-y-3" aria-busy={!errorResenas}>
+                            {errorResenas ? (
+                                <div className="rounded-2xl bg-red-50 p-4 text-center text-sm text-red-600 space-y-2">
+                                    <p>No se pudieron cargar las reseñas.</p>
+                                    <button type="button" onClick={refetch} className="font-medium text-red-700 underline">
+                                        Reintentar
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="h-16 animate-pulse rounded-2xl bg-gray-100" />
+                                    <div className="h-16 animate-pulse rounded-2xl bg-gray-100" />
+                                </>
+                            )}
+                        </div>
+                    ) : (
+                        <>
 
                     {logueado ? (
                         yaTieneResena ? (
@@ -678,6 +696,8 @@ export default function ProductoDetalle() {
                                 {cargandoResenas ? "Cargando..." : "Ver más reseñas"}
                             </button>
                         </div>
+                    )}
+                        </>
                     )}
                 </section>
             </div>
