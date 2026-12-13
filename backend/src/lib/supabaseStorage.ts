@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
-import path from 'path'
+import sharp from 'sharp'
 
 const BUCKET = 'productos-imagenes'
 
@@ -13,38 +13,75 @@ if (!supabaseUrl || !supabaseServiceRoleKey) {
 
 export const supabase = createClient(supabaseUrl, supabaseServiceRoleKey)
 
+// Una imagen nueva se sube como varias versiones WebP con nombre fijo:
+//   {base}-w1600.webp (la que se guarda en la BD), {base}-w800.webp y {base}-w400.webp.
+// El frontend deriva el srcset del sufijo "-w1600.webp"; las fotos viejas (jpg/png
+// sin sufijo) siguen funcionando tal cual, sin srcset.
+const ANCHOS_PRODUCTO = [400, 800, 1600] as const
+const ANCHOS_PEDIDO = [1600] as const
+const ANCHO_PRINCIPAL = 1600
+const CACHE_CONTROL = '31536000' // 1 año: los nombres son únicos, el contenido nunca cambia
+const SUFIJO_PRINCIPAL = `-w${ANCHO_PRINCIPAL}.webp`
+
+sharp.cache(false)
+sharp.concurrency(1) // Render free: 0.1 CPU / 512 MB, mejor una tarea a la vez
+
 /**
- * Sube un archivo al bucket público `productos-imagenes` bajo `{carpeta}/{nombreUnico}`
- * y devuelve su URL pública. El nombre único evita colisiones entre subidas concurrentes.
+ * Procesa la imagen (rota según EXIF, quita metadatos, WebP) y la sube al bucket público
+ * `productos-imagenes` bajo `{carpeta}/{nombreUnico}-w{ancho}.webp`. Devuelve la URL pública
+ * de la versión de 1600 px. El nombre único evita colisiones entre subidas concurrentes.
  */
 export async function subirImagen(
     buffer: Buffer,
-    nombreOriginal: string,
+    _nombreOriginal: string,
     carpeta: 'productos' | 'pedidos'
 ): Promise<string> {
-    const ext = path.extname(nombreOriginal).toLowerCase() || '.jpg'
-    const nombreUnico = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${ext}`
-    const rutaArchivo = `${carpeta}/${nombreUnico}`
+    const anchos = carpeta === 'productos' ? ANCHOS_PRODUCTO : ANCHOS_PEDIDO
+    const base = `${carpeta}/${Date.now()}-${crypto.randomBytes(8).toString('hex')}`
+    const subidas: string[] = []
 
-    const { error } = await supabase.storage.from(BUCKET).upload(rutaArchivo, buffer, {
-        contentType: mimeFromExt(ext),
-        upsert: false,
-    })
-
-    if (error) {
-        throw new Error(`No se pudo subir la imagen a Storage: ${error.message}`)
+    try {
+        const original = sharp(buffer, { failOn: 'none' }).rotate()
+        for (const ancho of anchos) {
+            const webp = await original
+                .clone()
+                .resize({ width: ancho, withoutEnlargement: true })
+                .webp({ quality: 80 })
+                .toBuffer()
+            const ruta = `${base}-w${ancho}.webp`
+            const { error } = await supabase.storage.from(BUCKET).upload(ruta, webp, {
+                contentType: 'image/webp',
+                cacheControl: CACHE_CONTROL,
+                upsert: false,
+            })
+            if (error) {
+                throw new Error(`No se pudo subir la imagen a Storage: ${error.message}`)
+            }
+            subidas.push(ruta)
+        }
+    } catch (err) {
+        // No dejar versiones huérfanas si falló a mitad de camino
+        if (subidas.length > 0) {
+            await supabase.storage.from(BUCKET).remove(subidas).catch(() => undefined)
+        }
+        throw err
     }
 
-    const { data } = supabase.storage.from(BUCKET).getPublicUrl(rutaArchivo)
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(`${base}${SUFIJO_PRINCIPAL}`)
     return data.publicUrl
 }
 
-/** Borra un archivo del bucket a partir de su URL pública. */
+/** Borra un archivo del bucket (y sus versiones, si es una imagen procesada) a partir de su URL pública. */
 export async function eliminarImagen(url: string): Promise<void> {
     const rutaArchivo = rutaDesdeUrlPublica(url)
     if (!rutaArchivo) return
 
-    const { error } = await supabase.storage.from(BUCKET).remove([rutaArchivo])
+    const rutas = rutaArchivo.endsWith(SUFIJO_PRINCIPAL)
+        ? [400, 800, 1600].map((ancho) => rutaArchivo.replace(SUFIJO_PRINCIPAL, `-w${ancho}.webp`))
+        : [rutaArchivo]
+
+    // remove() ignora las rutas que no existen (p. ej. pedidos solo tiene la de 1600)
+    const { error } = await supabase.storage.from(BUCKET).remove(rutas)
     if (error) {
         throw new Error(`No se pudo eliminar la imagen de Storage: ${error.message}`)
     }
@@ -55,15 +92,4 @@ function rutaDesdeUrlPublica(url: string): string | null {
     const idx = url.indexOf(marcador)
     if (idx === -1) return null
     return decodeURIComponent(url.slice(idx + marcador.length))
-}
-
-function mimeFromExt(ext: string): string {
-    switch (ext) {
-        case '.png':
-            return 'image/png'
-        case '.webp':
-            return 'image/webp'
-        default:
-            return 'image/jpeg'
-    }
 }

@@ -7,7 +7,8 @@
     "dev": "nodemon --watch src --ext ts --exec ts-node src/index.ts",
     "build": "prisma migrate deploy && tsc",
     "start": "node dist/index.js",
-    "seed": "ts-node src/seed.ts"
+    "seed": "ts-node src/seed.ts",
+    "migrar-imagenes": "ts-node src/migrarImagenes.ts"
   },
   "keywords": [],
   "author": "",
@@ -25,7 +26,8 @@
     "multer": "^2.3.0",
     "node-cron": "^4.6.0",
     "nodemailer": "^9.0.6",
-    "prisma": "^5.22.0"
+    "prisma": "^5.22.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
