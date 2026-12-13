@@ -2,8 +2,11 @@ import { EstadoPedido } from '@prisma/client'
 
 const transicionesValidas: Record<EstadoPedido, EstadoPedido[]> = {
     BORRADOR:    ['CONFIRMADO', 'CANCELADO'],
-    CONFIRMADO:  ['EN_PROCESO', 'CANCELADO'],
-    EN_PROCESO:  ['LISTO', 'CANCELADO'],
+    // ENTREGADO se puede alcanzar sin pasar por EN_PROCESO/LISTO: el panel ofrece
+    // el camino corto Borrador -> Confirmado -> Entregado (EN_PROCESO y LISTO
+    // siguen existiendo para quien los quiera usar).
+    CONFIRMADO:  ['EN_PROCESO', 'LISTO', 'ENTREGADO', 'CANCELADO'],
+    EN_PROCESO:  ['LISTO', 'ENTREGADO', 'CANCELADO'],
     LISTO:       ['ENTREGADO', 'NO_RETIRADO', 'CANCELADO'],
     ENTREGADO:   [],
     CANCELADO:   [],
