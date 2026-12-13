@@ -406,7 +406,7 @@ export default function ProductoDetalle() {
                 {/* Cotizar por WhatsApp — único mecanismo de contacto, nunca precio. Verde de
                     WhatsApp a propósito (señal de conversión), igual que en la landing. */}
                 <a
-                    href={whatsappCotizarUrl(producto.nombre, producto.tipo, imagenes[imagenActiva]?.url)}
+                    href={whatsappCotizarUrl(producto.nombre, producto.tipo, producto.id)}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Cotizar por WhatsApp"
