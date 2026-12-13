@@ -152,6 +152,8 @@ export default function Landing() {
                                 <img
                                     {...imagenResponsive(heroProducto.imagenes[0].url, "(min-width: 1024px) 40vw, 100vw")}
                                     alt={heroProducto.nombre}
+                                    width={800}
+                                    height={1000}
                                     loading="eager"
                                     fetchPriority="high"
                                     decoding="async"
