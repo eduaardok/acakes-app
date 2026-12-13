@@ -1,0 +1,80 @@
+// Lectura del catálogo estático (catalogo.json en Supabase Storage). Contrato en
+// docs/catalogo-estatico.md. Si la variable VITE_CATALOGO_URL no está definida o la
+// descarga falla, devuelve null y cada pantalla usa el API como antes.
+import type { TipoProducto } from "../../lib/tipoProducto";
+import type { ProductoResumen } from "../hooks/useCatalogo";
+
+export interface CategoriaFiltro {
+    id: string;
+    nombre: string;
+}
+
+export interface ProductoEstatico {
+    id: number;
+    nombre: string;
+    descripcion: string | null;
+    tipo: TipoProducto;
+    vistas: number;
+    createdAt: string;
+    tematicas: CategoriaFiltro[];
+    ocasiones: CategoriaFiltro[];
+    imagenes: { id: number; url: string; orden: number }[];
+}
+
+const URL_CATALOGO = import.meta.env.VITE_CATALOGO_URL as string | undefined;
+const TIMEOUT_MS = 8000;
+const VERSION_SOPORTADA = 1;
+
+let promesa: Promise<ProductoEstatico[] | null> | null = null;
+
+/** Descarga el JSON una sola vez por sesión (se comparte entre pantallas). null = usar el API. */
+export function cargarCatalogoEstatico(): Promise<ProductoEstatico[] | null> {
+    if (!URL_CATALOGO) return Promise.resolve(null);
+    if (!promesa) {
+        promesa = fetch(URL_CATALOGO, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+            .then((res) => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json() as Promise<{ version?: number; productos?: ProductoEstatico[] }>;
+            })
+            .then((data) =>
+                data.version === VERSION_SOPORTADA && Array.isArray(data.productos) ? data.productos : null
+            )
+            .catch(() => null)
+            .then((productos) => {
+                // Un fallo no se recuerda: la próxima pantalla puede reintentar.
+                if (!productos) promesa = null;
+                return productos;
+            });
+    }
+    return promesa;
+}
+
+/** Forma que ya consumen ProductoCard y la Landing (solo la primera foto + total de fotos). */
+export function aResumen(p: ProductoEstatico): ProductoResumen {
+    return {
+        id: p.id,
+        nombre: p.nombre,
+        descripcion: p.descripcion,
+        tipo: p.tipo,
+        tematicas: p.tematicas,
+        ocasiones: p.ocasiones,
+        createdAt: p.createdAt,
+        imagenes: p.imagenes.slice(0, 1),
+        _count: { imagenes: p.imagenes.length },
+    };
+}
+
+/** Filtro AND: el producto debe tener TODAS las temáticas y ocasiones elegidas y, si hay tipo, coincidir. */
+export function filtrarProductos(
+    productos: ProductoEstatico[],
+    tematicaIds: string[],
+    ocasionIds: string[],
+    tipo: TipoProducto | null
+): ProductoEstatico[] {
+    return productos.filter(
+        (p) =>
+            (!tipo || p.tipo === tipo) &&
+            tematicaIds.every((id) => p.tematicas.some((t) => t.id === id)) &&
+            ocasionIds.every((id) => p.ocasiones.some((o) => o.id === id))
+    );
+}
