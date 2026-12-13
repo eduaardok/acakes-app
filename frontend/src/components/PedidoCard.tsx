@@ -1,4 +1,5 @@
 import type { PedidoHoy } from "../hooks/usePedidosHoy";
+import { estadoPago, formatoDinero, muestraPago, PAGO_CONFIG, saldo } from "../lib/pago";
 
 interface Props {
     pedido: PedidoHoy;
@@ -40,10 +41,6 @@ function formatFechaEntregaLista(fechaISO: string): string {
         .replace(/^./, (c) => c.toUpperCase());
 }
 
-function formatPrecio(precio: number): string {
-    return `$${Number(precio).toFixed(2)}`;
-}
-
 export function PedidoCard({ pedido, onClick, mostrarFechaDeEntrega, animationDelayMs }: Props) {
     const config = estadoConfig[pedido.estado];
 
@@ -51,15 +48,15 @@ export function PedidoCard({ pedido, onClick, mostrarFechaDeEntrega, animationDe
         <button
             onClick={onClick}
             style={animationDelayMs ? { animationDelay: `${animationDelayMs}ms` } : undefined}
-            className="animate-rise-in w-full text-left bg-white rounded-2xl shadow-sm ring-1 ring-black/5 p-4 min-h-[72px] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:shadow-md active:scale-[0.985] active:duration-100 active:bg-gray-50"
+            className="animate-rise-in w-full text-left bg-white rounded-2xl shadow-sm ring-1 ring-black/5 p-4 min-h-[88px] transition-[transform,box-shadow,background-color] duration-150 ease-out hover:shadow-md active:scale-[0.985] active:duration-100 active:bg-gray-50"
         >
             <div className="flex items-start justify-between gap-3">
                 {/* Info principal */}
                 <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-gray-900 truncate">
+                    <p className="text-lg font-semibold leading-snug text-gray-900 truncate">
                         {pedido.cliente.nombre}
                     </p>
-                    <p className="text-sm text-gray-500 mt-0.5 truncate">
+                    <p className="text-base text-gray-600 mt-0.5 truncate">
                         {pedido.descripcion}
                     </p>
                 </div>
@@ -67,28 +64,38 @@ export function PedidoCard({ pedido, onClick, mostrarFechaDeEntrega, animationDe
                 {/* Fecha / hora de entrega */}
                 <div className="text-right shrink-0">
                     {mostrarFechaDeEntrega && (
-                        <p className="text-xs text-gray-500 leading-tight max-w-[9.5rem] ml-auto">
+                        <p className="text-sm text-gray-600 leading-tight max-w-[10rem] ml-auto">
                             {formatFechaEntregaLista(pedido.fechaEntrega)}
                         </p>
                     )}
                     <p
-                        className={`text-sm font-medium text-gray-700 ${mostrarFechaDeEntrega ? "mt-0.5" : ""}`}
+                        className={`text-base font-medium text-gray-700 ${mostrarFechaDeEntrega ? "mt-0.5" : ""}`}
                     >
                         {formatHora(pedido.fechaEntrega)}
                     </p>
-                    <p className="text-sm font-semibold text-gray-900 mt-0.5">
-                        {formatPrecio(pedido.precio)}
+                    <p className="text-base font-semibold text-gray-900 mt-0.5">
+                        {formatoDinero(pedido.precio)}
                     </p>
                 </div>
             </div>
 
             {/* Chip de estado */}
-            <div className="mt-3">
-        <span
-            className={`inline-block text-xs font-medium px-2.5 py-1 rounded-full ${config.bg} ${config.text}`}
-        >
-          {config.label}
-        </span>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className={`inline-block text-sm font-medium px-3 py-1 rounded-full ${config.bg} ${config.text}`}>
+                    {config.label}
+                </span>
+                {muestraPago(pedido.estado) &&
+                    (() => {
+                        const pago = estadoPago(pedido.precio, pedido.abono);
+                        const p = PAGO_CONFIG[pago];
+                        const texto =
+                            pago === "ABONADO" ? `Debe ${formatoDinero(saldo(pedido.precio, pedido.abono))}` : p.label;
+                        return (
+                            <span className={`inline-block text-sm font-medium px-3 py-1 rounded-full ${p.bg} ${p.text}`}>
+                                {texto}
+                            </span>
+                        );
+                    })()}
             </div>
         </button>
     );

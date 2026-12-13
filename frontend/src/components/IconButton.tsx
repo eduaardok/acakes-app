@@ -9,10 +9,10 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BASE =
-    "flex items-center justify-center rounded-full p-2.5 transition-[color,background-color,transform] duration-150 ease-out active:scale-90 active:duration-100 disabled:opacity-40 disabled:pointer-events-none";
+    "flex items-center justify-center rounded-full p-3 transition-[color,background-color,transform] duration-150 ease-out active:scale-90 active:duration-100 disabled:opacity-40 disabled:pointer-events-none";
 
 const VARIANTS: Record<Variant, string> = {
-    ghost: "text-gray-400 hover:text-gray-600 active:bg-gray-100",
+    ghost: "text-gray-500 hover:text-gray-700 active:bg-gray-100",
     solid: "bg-pink-600 text-white shadow-sm hover:bg-pink-700",
     danger: "text-red-600 hover:text-red-700 active:bg-red-50",
 };

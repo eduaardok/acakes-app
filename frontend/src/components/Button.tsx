@@ -30,8 +30,8 @@ const VARIANTS: Record<Variant, string> = {
 };
 
 const SIZES: Record<Size, string> = {
-    sm: "py-2.5 text-sm",
-    md: "py-4 text-base",
+    sm: "min-h-12 py-3 text-base",
+    md: "min-h-14 py-4 text-base",
 };
 
 // El padding horizontal va con la forma: la píldora necesita más aire lateral.

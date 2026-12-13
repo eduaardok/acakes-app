@@ -12,6 +12,7 @@ import { Spinner } from "../components/Spinner";
 import { CakeIcon, TrashIcon } from "../components/icons";
 import { BuscadorProducto, type ProductoVinculado } from "../components/BuscadorProducto";
 import { TIPO_PRODUCTO_LABEL } from "../lib/tipoProducto";
+import { aNumero, estadoPago, formatoDinero, muestraPago, PAGO_CONFIG, saldo } from "../lib/pago";
 
 // Misma config que PedidoCard — colores por estado
 const estadoConfig: Record<EstadoPedido, { label: string; bg: string; text: string }> = {
@@ -24,13 +25,22 @@ const estadoConfig: Record<EstadoPedido, { label: string; bg: string; text: stri
     NO_RETIRADO: { label: "No retirado", bg: "bg-orange-100",  text: "text-orange-700" },
 };
 
-// Qué transición ofrecer según el estado actual
-// Solo las transiciones válidas de tu backend
+// Camino corto: Borrador → Confirmado → Entregado. "En proceso" y "Listo" siguen
+// existiendo pero quedan en "Más opciones" para no estorbar el uso diario.
 const siguienteAccion: Partial<Record<EstadoPedido, { label: string; estado: EstadoPedido; color: string }>> = {
-    BORRADOR:   { label: "Confirmar pedido",  estado: "CONFIRMADO", color: "bg-blue-600" },
-    CONFIRMADO: { label: "Iniciar proceso",   estado: "EN_PROCESO", color: "bg-yellow-500" },
-    EN_PROCESO: { label: "Marcar como listo", estado: "LISTO",      color: "bg-green-600" },
-    LISTO:      { label: "Marcar entregado",  estado: "ENTREGADO",  color: "bg-emerald-600" },
+    BORRADOR:   { label: "Confirmar pedido",  estado: "CONFIRMADO", color: "bg-blue-700" },
+    CONFIRMADO: { label: "Marcar entregado",  estado: "ENTREGADO",  color: "bg-emerald-700" },
+    EN_PROCESO: { label: "Marcar entregado",  estado: "ENTREGADO",  color: "bg-emerald-700" },
+    LISTO:      { label: "Marcar entregado",  estado: "ENTREGADO",  color: "bg-emerald-700" },
+};
+
+// Pasos intermedios opcionales (solo desde Confirmado / En proceso)
+const pasosIntermedios: Partial<Record<EstadoPedido, { label: string; estado: EstadoPedido }[]>> = {
+    CONFIRMADO: [
+        { label: "Pasar a En proceso", estado: "EN_PROCESO" },
+        { label: "Pasar a Listo", estado: "LISTO" },
+    ],
+    EN_PROCESO: [{ label: "Pasar a Listo", estado: "LISTO" }],
 };
 
 // Estados donde aún tiene sentido ofrecer cancelar
@@ -60,6 +70,12 @@ export default function DetallePedido() {
     const { imagenes, refetch: refetchImagenes } = usePedidoImagenes(id!);
     const [cambiando, setCambiando] = useState(false);
     const [errorAccion, setErrorAccion] = useState<string | null>(null);
+    const [masOpciones, setMasOpciones] = useState(false);
+    const [confirmandoEntrega, setConfirmandoEntrega] = useState(false);
+    const [abonoAbierto, setAbonoAbierto] = useState(false);
+    const [abonoInput, setAbonoInput] = useState("");
+    const [guardandoPago, setGuardandoPago] = useState(false);
+    const [errorPago, setErrorPago] = useState<string | null>(null);
 
     const [descripcionFoto, setDescripcionFoto] = useState("");
     const [subiendoFoto, setSubiendoFoto] = useState(false);
@@ -69,6 +85,7 @@ export default function DetallePedido() {
     const [editandoPedido, setEditandoPedido] = useState(false);
     const [descripcionEdit, setDescripcionEdit] = useState("");
     const [precioEdit, setPrecioEdit] = useState("");
+    const [abonoEdit, setAbonoEdit] = useState("");
     const [fechaEdit, setFechaEdit] = useState("");
     const [notasEdit, setNotasEdit] = useState("");
     const [productoEdit, setProductoEdit] = useState<ProductoVinculado | null>(null);
@@ -87,6 +104,7 @@ export default function DetallePedido() {
         if (!pedido) return;
         setDescripcionEdit(pedido.descripcion);
         setPrecioEdit(String(Number(pedido.precio)));
+        setAbonoEdit(String(aNumero(pedido.abono)));
         setFechaEdit(fechaEntregaToDatetimeLocal(pedido.fechaEntrega));
         setNotasEdit(pedido.notas ?? "");
         setProductoEdit(pedido.producto ?? null);
@@ -107,12 +125,18 @@ export default function DetallePedido() {
             setErrorEdicion("La fecha de entrega es obligatoria");
             return;
         }
+        const abonoNum = abonoEdit === "" ? 0 : Number(abonoEdit);
+        if (Number.isNaN(abonoNum) || abonoNum < 0 || abonoNum > Number(precioEdit)) {
+            setErrorEdicion("El abono debe estar entre $0 y el precio");
+            return;
+        }
         setGuardandoPedido(true);
         setErrorEdicion(null);
         try {
             await api.patch(`/pedidos/${id}`, {
                 descripcion: descripcionEdit.trim(),
                 precio: Number(precioEdit),
+                abono: abonoNum,
                 fechaEntrega: new Date(fechaEdit).toISOString(),
                 notas: notasEdit.trim() || null,
                 productoId: productoEdit?.id ?? null,
@@ -171,6 +195,50 @@ export default function DetallePedido() {
         }
     };
 
+    const guardarAbono = async (nuevoAbono: number) => {
+        setGuardandoPago(true);
+        setErrorPago(null);
+        try {
+            await api.patch(`/pedidos/${id}`, { abono: nuevoAbono });
+            setAbonoAbierto(false);
+            setAbonoInput("");
+            await refetch();
+        } catch (err) {
+            setErrorPago(err instanceof Error ? err.message : "No se pudo guardar el pago");
+        } finally {
+            setGuardandoPago(false);
+        }
+    };
+
+    const registrarAbono = () => {
+        if (!pedido) return;
+        const monto = Number(abonoInput);
+        if (!abonoInput || Number.isNaN(monto) || monto <= 0) {
+            setErrorPago("Escribe cuánto abonó");
+            return;
+        }
+        const total = aNumero(pedido.abono) + monto;
+        if (total > aNumero(pedido.precio) + 0.001) {
+            setErrorPago(`Eso supera el precio. Lo que falta es ${formatoDinero(saldo(pedido.precio, pedido.abono))}`);
+            return;
+        }
+        guardarAbono(Math.round(total * 100) / 100);
+    };
+
+    const entregar = async (cobrarTodo: boolean) => {
+        if (!pedido) return;
+        if (cobrarTodo) {
+            try {
+                await api.patch(`/pedidos/${id}`, { abono: aNumero(pedido.precio) });
+            } catch (err) {
+                setErrorAccion(err instanceof Error ? err.message : "No se pudo registrar el pago");
+                return;
+            }
+        }
+        setConfirmandoEntrega(false);
+        await cambiarEstado("ENTREGADO");
+    };
+
     // --- Estados de carga y error ---
     if (loading) {
         return (
@@ -198,7 +266,7 @@ export default function DetallePedido() {
         return (
             <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-3">
                 <p className="text-red-600 text-sm">{error ?? "Pedido no encontrado"}</p>
-                <button onClick={() => navigate(-1)} className="text-sm text-gray-400 underline">
+                <button onClick={() => navigate(-1)} className="text-sm text-gray-500 underline">
                     Volver
                 </button>
             </div>
@@ -228,50 +296,50 @@ export default function DetallePedido() {
 
                 {/* Chip de estado */}
                 <div>
-                    <span className={`inline-block text-sm font-medium px-3 py-1.5 rounded-full ${config.bg} ${config.text}`}>
+                    <span className={`inline-block text-base font-semibold px-4 py-1.5 rounded-full ${config.bg} ${config.text}`}>
                         {config.label}
                     </span>
                 </div>
 
                 {/* Card: Cliente */}
                 <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-1">
-                    <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">Cliente</p>
-                    <p className="font-semibold text-gray-900">{pedido.cliente.nombre}</p>
-                    <p className="text-sm text-gray-500">{pedido.cliente.telefono}</p>
+                    <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Cliente</p>
+                    <p className="text-lg font-semibold text-gray-900">{pedido.cliente.nombre}</p>
+                    <p className="text-base text-gray-600">{pedido.cliente.telefono}</p>
                     {pedido.cliente.email && (
-                        <p className="text-sm text-gray-400">{pedido.cliente.email}</p>
+                        <p className="text-sm text-gray-500">{pedido.cliente.email}</p>
                     )}
                 </div>
 
                 {/* Card: Pedido */}
                 <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
-                    <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">Pedido</p>
+                    <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Pedido</p>
 
                     {!editandoPedido ? (
                         <>
-                            <p className="text-gray-900">{pedido.descripcion}</p>
+                            <p className="text-base text-gray-900">{pedido.descripcion}</p>
 
                             <div className="flex justify-between items-center pt-1 border-t border-gray-50">
-                                <span className="text-sm text-gray-500">Precio</span>
+                                <span className="text-base text-gray-600">Precio</span>
                                 <span className="font-bold text-gray-900 text-lg">
                                     ${Number(pedido.precio).toFixed(2)}
                                 </span>
                             </div>
 
                             <div className="flex justify-between items-start pt-1 border-t border-gray-50">
-                                <span className="text-sm text-gray-500">Entrega</span>
-                                <span className="text-sm text-gray-700 text-right capitalize">
+                                <span className="text-base text-gray-600">Entrega</span>
+                                <span className="text-base text-gray-700 text-right capitalize">
                                     {formatFecha(pedido.fechaEntrega)}
                                 </span>
                             </div>
 
                             <div className="pt-1 border-t border-gray-50">
-                                <p className="text-xs text-gray-400 mb-1">Notas</p>
-                                <p className="text-sm text-gray-600">{pedido.notas || "—"}</p>
+                                <p className="text-sm text-gray-500 mb-1">Notas</p>
+                                <p className="text-base text-gray-700">{pedido.notas || "—"}</p>
                             </div>
 
                             <div className="pt-1 border-t border-gray-50">
-                                <p className="text-xs text-gray-400 mb-1">Producto del catálogo</p>
+                                <p className="text-sm text-gray-500 mb-1">Producto del catálogo</p>
                                 <p className="text-sm text-gray-600">
                                     {pedido.producto
                                         ? `${pedido.producto.nombre} (${TIPO_PRODUCTO_LABEL[pedido.producto.tipo]})`
@@ -297,7 +365,7 @@ export default function DetallePedido() {
                                     Precio
                                 </label>
                                 <div className="relative mt-1">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
                                         $
                                     </span>
                                     <input
@@ -307,6 +375,24 @@ export default function DetallePedido() {
                                         value={precioEdit}
                                         onChange={(e) => setPrecioEdit(e.target.value)}
                                         className="w-full border border-gray-200 rounded-xl pl-7 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                    Abonado hasta ahora
+                                </label>
+                                <div className="relative mt-1">
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+                                        $
+                                    </span>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value={abonoEdit}
+                                        onChange={(e) => setAbonoEdit(e.target.value)}
+                                        className="w-full border border-gray-200 rounded-xl pl-7 pr-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                     />
                                 </div>
                             </div>
@@ -374,20 +460,112 @@ export default function DetallePedido() {
                         <button
                             type="button"
                             onClick={abrirEdicionPedido}
-                            className="text-sm font-medium text-pink-600"
+                            className="text-base font-semibold text-pink-700"
                         >
                             Editar detalles del pedido
                         </button>
                     )}
                 </div>
 
+                {/* Card: Pago */}
+                {muestraPago(pedido.estado) && (() => {
+                    const pago = estadoPago(pedido.precio, pedido.abono);
+                    const cfg = PAGO_CONFIG[pago];
+                    const falta = saldo(pedido.precio, pedido.abono);
+                    return (
+                        <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
+                            <div className="flex items-center justify-between">
+                                <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Pago</p>
+                                <span className={`text-base font-semibold px-3 py-1 rounded-full ${cfg.bg} ${cfg.text}`}>
+                                    {cfg.label}
+                                </span>
+                            </div>
+                            <div className="flex justify-between text-base">
+                                <span className="text-gray-600">Precio</span>
+                                <span className="font-semibold text-gray-900">{formatoDinero(pedido.precio)}</span>
+                            </div>
+                            <div className="flex justify-between text-base">
+                                <span className="text-gray-600">Abonado</span>
+                                <span className="font-semibold text-gray-900">{formatoDinero(pedido.abono)}</span>
+                            </div>
+                            {pago !== "PAGADO" && (
+                                <div className="flex justify-between text-lg border-t border-gray-100 pt-3">
+                                    <span className="font-medium text-gray-800">Falta cobrar</span>
+                                    <span className="font-bold text-amber-700">{formatoDinero(falta)}</span>
+                                </div>
+                            )}
+
+                            {pago !== "PAGADO" && !abonoAbierto && (
+                                <div className="grid grid-cols-2 gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        size="sm"
+                                        onClick={() => {
+                                            setAbonoAbierto(true);
+                                            setErrorPago(null);
+                                        }}
+                                    >
+                                        Registrar abono
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        loading={guardandoPago}
+                                        onClick={() => guardarAbono(aNumero(pedido.precio))}
+                                    >
+                                        Pagado completo
+                                    </Button>
+                                </div>
+                            )}
+
+                            {abonoAbierto && (
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-gray-700">¿Cuánto abonó ahora?</label>
+                                    <div className="relative">
+                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                                        <input
+                                            type="number"
+                                            inputMode="decimal"
+                                            min="0"
+                                            step="0.01"
+                                            autoFocus
+                                            value={abonoInput}
+                                            onChange={(e) => setAbonoInput(e.target.value)}
+                                            className="w-full border border-gray-300 rounded-xl pl-8 pr-3 py-3 focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            size="sm"
+                                            onClick={() => {
+                                                setAbonoAbierto(false);
+                                                setAbonoInput("");
+                                                setErrorPago(null);
+                                            }}
+                                        >
+                                            Cancelar
+                                        </Button>
+                                        <Button type="button" size="sm" loading={guardandoPago} onClick={registrarAbono}>
+                                            Guardar abono
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
+                            {errorPago && <p className="text-sm text-red-600">{errorPago}</p>}
+                        </div>
+                    );
+                })()}
+
                 {/* Card: Fotos de referencia */}
                 <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
                     <div>
-                        <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">
+                        <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">
                             Fotos de referencia
                         </p>
-                        <p className="text-xs text-gray-400 mt-0.5">
+                        <p className="text-xs text-gray-500 mt-0.5">
                             Uso interno del admin — nunca se muestran en el catálogo público.
                         </p>
                     </div>
@@ -416,7 +594,7 @@ export default function DetallePedido() {
                     ) : (
                         <div className="py-4 flex flex-col items-center gap-1.5">
                             <CakeIcon className="h-7 w-7 text-gray-300" />
-                            <p className="text-sm text-gray-400">Sin fotos todavía</p>
+                            <p className="text-sm text-gray-500">Sin fotos todavía</p>
                         </div>
                     )}
 
@@ -448,16 +626,83 @@ export default function DetallePedido() {
                 )}
 
                 {/* Botón de acción principal */}
-                {accion && (
+                {accion && !confirmandoEntrega && (
                     <Button
                         variant="custom"
                         fullWidth
                         loading={cambiando}
-                        onClick={() => cambiarEstado(accion.estado)}
-                        className={`${accion.color} text-white hover:brightness-95`}
+                        onClick={() => {
+                            if (
+                                accion.estado === "ENTREGADO" &&
+                                estadoPago(pedido.precio, pedido.abono) !== "PAGADO"
+                            ) {
+                                setConfirmandoEntrega(true);
+                            } else {
+                                cambiarEstado(accion.estado);
+                            }
+                        }}
+                        className={`${accion.color} text-white text-lg hover:brightness-95`}
                     >
                         {cambiando ? "Actualizando..." : accion.label}
                     </Button>
+                )}
+
+                {confirmandoEntrega && (
+                    <div className="rounded-2xl bg-amber-50 ring-1 ring-amber-200 p-4 space-y-3">
+                        <p className="text-base font-medium text-amber-900">
+                            Todavía falta cobrar {formatoDinero(saldo(pedido.precio, pedido.abono))}.
+                        </p>
+                        <Button type="button" fullWidth loading={cambiando} onClick={() => entregar(true)}>
+                            Cobrar todo y entregar
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            fullWidth
+                            size="sm"
+                            disabled={cambiando}
+                            onClick={() => entregar(false)}
+                        >
+                            Entregar sin cobrar
+                        </Button>
+                        <button
+                            type="button"
+                            onClick={() => setConfirmandoEntrega(false)}
+                            className="block w-full text-center text-sm text-gray-600 underline py-1"
+                        >
+                            Volver
+                        </button>
+                    </div>
+                )}
+
+                {pasosIntermedios[pedido.estado] && !confirmandoEntrega && (
+                    <div>
+                        <button
+                            type="button"
+                            onClick={() => setMasOpciones((v) => !v)}
+                            className="w-full text-center text-sm font-medium text-gray-600 py-2"
+                            aria-expanded={masOpciones}
+                        >
+                            {masOpciones ? "Ocultar opciones" : "Más opciones"}
+                        </button>
+                        {masOpciones && (
+                            <div className="space-y-2">
+                                {pasosIntermedios[pedido.estado]!.map((paso) => (
+                                    <Button
+                                        key={paso.estado}
+                                        type="button"
+                                        variant="secondary"
+                                        size="sm"
+                                        fullWidth
+                                        disabled={cambiando}
+                                        onClick={() => cambiarEstado(paso.estado)}
+                                    >
+                                        {paso.label}
+                                    </Button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 )}
 
                 {/* Botón cancelar — solo en estados donde tiene sentido */}
@@ -478,7 +723,7 @@ export default function DetallePedido() {
                 )}
 
                 {["ENTREGADO", "CANCELADO", "NO_RETIRADO"].includes(pedido.estado) && (
-                    <p className="text-center text-sm text-gray-400 py-1">
+                    <p className="text-center text-sm text-gray-500 py-1">
                         El estado del pedido ya no avanza desde aquí; puedes corregir descripción,
                         precio, fecha o notas con &quot;Editar detalles del pedido&quot; si hubo un
                         error al registrar.

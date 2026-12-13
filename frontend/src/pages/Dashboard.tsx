@@ -134,7 +134,7 @@ export default function Dashboard() {
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
                 <div className="max-w-lg mx-auto">
                     <div className="flex items-center justify-between">
-                        <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Pedidos</h1>
+                        <h1 className="text-2xl font-bold tracking-[-0.01em] text-gray-900">Pedidos</h1>
                         <div className="flex items-center gap-1">
                             {vista !== "calendario" && (
                                 <IconButton
@@ -154,32 +154,32 @@ export default function Dashboard() {
                         <button
                             type="button"
                             onClick={() => setVista("dia")}
-                            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
+                            className={`flex-1 py-3 text-base font-semibold rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
                                 vista === "dia"
                                     ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
-                                    : "text-gray-500"
+                                    : "text-gray-600"
                             }`}
                         >
-                            Por día
+                            Hoy
                         </button>
                         <button
                             type="button"
                             onClick={() => setVista("listado")}
-                            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
+                            className={`flex-1 py-3 text-base font-semibold rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
                                 vista === "listado"
                                     ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
-                                    : "text-gray-500"
+                                    : "text-gray-600"
                             }`}
                         >
-                            Listado
+                            Lista
                         </button>
                         <button
                             type="button"
                             onClick={() => setVista("calendario")}
-                            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
+                            className={`flex-1 py-3 text-base font-semibold rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
                                 vista === "calendario"
                                     ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
-                                    : "text-gray-500"
+                                    : "text-gray-600"
                             }`}
                         >
                             Calendario
@@ -207,7 +207,7 @@ export default function Dashboard() {
                                     <path d="M15 18l-6-6 6-6" />
                                 </svg>
                             </IconButton>
-                            <p className="min-w-0 flex-1 text-center text-sm font-medium text-gray-700">
+                            <p className="min-w-0 flex-1 text-center text-lg font-semibold text-gray-800">
                                 {formatFechaSelectorLabel(fechaKey)}
                             </p>
                             <IconButton
@@ -247,10 +247,10 @@ export default function Dashboard() {
                                         key={id}
                                         type="button"
                                         onClick={() => setListadoPeriodo(id)}
-                                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                                        className={`rounded-full px-4 py-2 text-sm font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                                             listadoPeriodo === id
-                                                ? "bg-pink-600 text-white"
-                                                : "bg-gray-100 text-gray-600"
+                                                ? "bg-pink-700 text-white"
+                                                : "bg-gray-100 text-gray-700"
                                         }`}
                                     >
                                         {label}
@@ -278,7 +278,7 @@ export default function Dashboard() {
                                         <path d="M15 18l-6-6 6-6" />
                                     </svg>
                                 </IconButton>
-                                <p className="min-w-0 flex-1 text-center text-sm font-medium text-gray-700 leading-snug px-1">
+                                <p className="min-w-0 flex-1 text-center text-base font-semibold text-gray-800 leading-snug px-1">
                                     {listadoLabel}
                                 </p>
                                 <IconButton
@@ -348,7 +348,7 @@ export default function Dashboard() {
                 {!loading && !error && vista === "listado" && (
                     <div className="flex justify-end mb-3">
                         <span
-                            className="inline-flex items-center rounded-full bg-pink-100 px-3 py-1 text-xs font-semibold text-pink-800"
+                            className="inline-flex items-center rounded-full bg-pink-100 px-3 py-1.5 text-sm font-semibold text-pink-800"
                             aria-live="polite"
                         >
                             {pedidos.length} pedido{pedidos.length !== 1 ? "s" : ""}
@@ -370,7 +370,7 @@ export default function Dashboard() {
                 {vista !== "calendario" && !loading && !error && pedidos.length > 0 && (
                     <div className="space-y-3">
                         {vista === "dia" && (
-                            <p className="text-xs text-gray-400 font-medium uppercase tracking-wide px-1">
+                            <p className="text-sm text-gray-500 font-medium uppercase tracking-wide px-1">
                                 {pedidos.length} pedido{pedidos.length !== 1 ? "s" : ""}
                             </p>
                         )}
@@ -390,7 +390,7 @@ export default function Dashboard() {
                                     type="button"
                                     onClick={listado.cargarMas}
                                     disabled={loading}
-                                    className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-pink-600 ring-1 ring-black/10 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.97] active:duration-100 disabled:opacity-50"
+                                    className="rounded-full bg-white px-5 py-2.5 text-base font-semibold text-pink-700 ring-1 ring-black/10 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.97] active:duration-100 disabled:opacity-50"
                                 >
                                     {loading ? "Cargando..." : "Cargar más"}
                                 </button>
