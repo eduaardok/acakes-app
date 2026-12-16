@@ -432,3 +432,60 @@ export function UsersIcon({ className = "h-5 w-5" }: IconProps) {
         </svg>
     );
 }
+
+function strokeSvg(className: string, children: React.ReactNode) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={className}
+            aria-hidden
+        >
+            {children}
+        </svg>
+    );
+}
+
+/** Candado — sección de contraseña. */
+export function LockIcon({ className = "h-5 w-5" }: IconProps) {
+    return strokeSvg(
+        className,
+        <>
+            <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+            <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+        </>,
+    );
+}
+
+/** Chevron hacia abajo — sección desplegable (se rota 180° al abrir). */
+export function ChevronDownIcon({ className = "h-5 w-5" }: IconProps) {
+    return strokeSvg(className, <path d="m6 9 6 6 6-6" />);
+}
+
+/** Ojo — mostrar la contraseña escrita. */
+export function EyeIcon({ className = "h-5 w-5" }: IconProps) {
+    return strokeSvg(
+        className,
+        <>
+            <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+            <circle cx="12" cy="12" r="3" />
+        </>,
+    );
+}
+
+/** Ojo tachado — ocultar la contraseña escrita. */
+export function EyeOffIcon({ className = "h-5 w-5" }: IconProps) {
+    return strokeSvg(
+        className,
+        <>
+            <path d="M10.6 5.6A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.4 6.4C3.9 8.1 2.5 12 2.5 12S6 18.5 12 18.5c1.9 0 3.6-.6 5-1.5" />
+            <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+            <path d="M3 3l18 18" />
+        </>,
+    );
+}
