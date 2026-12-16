@@ -2,12 +2,15 @@ import { Link } from "react-router-dom";
 import { GridIcon, MapPinIcon } from "../../components/icons";
 import { whatsappContactoUrl } from "../lib/whatsapp";
 import { UBICACION_MAPS_URL, UBICACION_TEXTO } from "../lib/ubicacion";
+import { GuirnaldaNavidad } from "../../components/Navidad";
+import { esTemporadaNavidad } from "../../lib/temporada";
 
 interface Props {
     children: React.ReactNode;
 }
 
 export function PublicLayout({ children }: Props) {
+    const navidad = esTemporadaNavidad();
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Chrome translúcido sin borde duro — el scroll-edge lo dibuja .material-chrome-top */}
@@ -42,6 +45,8 @@ export function PublicLayout({ children }: Props) {
                         </a>
                     </nav>
                 </div>
+                {/* Luces colgando bajo el header, solo en temporada (se apagan solas el 7 de enero) */}
+                {navidad && <GuirnaldaNavidad className="absolute inset-x-0 top-full" />}
             </header>
 
             <main>{children}</main>
