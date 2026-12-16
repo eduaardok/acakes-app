@@ -8,7 +8,7 @@ interface OpcionesRequest {
     /**
      * Por defecto un 401 cierra la sesión (token vencido o inválido). Para
      * endpoints donde 401 significa "la contraseña que escribiste no es la
-     * correcta" (PATCH /auth/me), pasar false: se muestra el error y la sesión
+     * correcta" (POST /auth/login, PATCH /auth/me), pasar false: se muestra el error y la sesión
      * sigue abierta.
      */
     cerrarSesionEn401?: boolean;
@@ -90,8 +90,8 @@ async function requestFormData<T>(
 
 export const api = {
     get: <T>(path: string) => request<T>(path),
-    post: <T>(path: string, body: unknown) =>
-        request<T>(path, { method: "POST", body: JSON.stringify(body) }),
+    post: <T>(path: string, body: unknown, opciones?: OpcionesRequest) =>
+        request<T>(path, { method: "POST", body: JSON.stringify(body) }, opciones),
     patch: <T>(path: string, body: unknown, opciones?: OpcionesRequest) =>
         request<T>(path, { method: "PATCH", body: JSON.stringify(body) }, opciones),
     del: <T>(path: string) => request<T>(path, { method: "DELETE" }),
