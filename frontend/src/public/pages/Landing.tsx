@@ -11,6 +11,8 @@ import { useInView } from "../../hooks/useInView";
 import type { ProductoResumen } from "../hooks/useCatalogo";
 import { CakeIcon, MapPinIcon, PaletteIcon } from "../../components/icons";
 import { imagenResponsive } from "../../lib/imagen";
+import { AvisoNavidad, NieveNavidad } from "../../components/Navidad";
+import { esTemporadaNavidad } from "../../lib/temporada";
 
 interface CatalogoResponse {
     productos: ProductoResumen[];
@@ -71,14 +73,21 @@ export default function Landing() {
     }, []);
 
     const heroProducto = destacados.find((p) => p.imagenes[0]);
+    const navidad = esTemporadaNavidad();
 
     return (
         <PublicLayout>
             {/* Hero — fondo blanco: el color de marca va en el tipo, los botones y la
                 foto, no en el fondo. La jerarquía la dan peso + tamaño + leading. */}
             <section className="relative overflow-hidden bg-white pb-10 sm:pb-12">
-                <div className="mx-auto grid max-w-6xl gap-12 px-4 pb-10 pt-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pt-20">
+                {navidad && <NieveNavidad />}
+                <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-10 pt-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pt-20">
                     <div className="animate-fade-left reduced-fade relative z-10">
+                        {navidad && (
+                            <div className="mb-5">
+                                <AvisoNavidad />
+                            </div>
+                        )}
                         <p className="font-script text-2xl leading-none text-brand-purple-700 sm:text-3xl">
                             ¡Tu momento dulce, a tu manera!
                         </p>

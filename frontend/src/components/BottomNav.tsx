@@ -1,6 +1,8 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { ShieldIcon } from "./icons";
 import { esSystemAdmin } from "../lib/authAdmin";
+import { GuirnaldaNavidad } from "./Navidad";
+import { esTemporadaNavidad } from "../lib/temporada";
 
 const iconWrap =
     "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] duration-200 ease-out";
@@ -138,6 +140,8 @@ export function BottomNav() {
 
     return (
         <nav className="material-chrome material-chrome-bottom fixed bottom-0 left-0 right-0 z-20 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            {/* Luces sobre el borde superior de la nav, solo en temporada (se apagan solas el 7 de enero) */}
+            {esTemporadaNavidad() && <GuirnaldaNavidad className="absolute inset-x-0 bottom-full" />}
             <div
                 className={`mx-auto grid w-full max-w-lg ${
                     items.length === 6 ? "grid-cols-6" : "grid-cols-5"

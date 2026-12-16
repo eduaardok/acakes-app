@@ -206,6 +206,27 @@
         animation: fade-right 640ms var(--ease-out-quint) both;
     }
 
+    /* Nieve de temporada (components/Navidad.tsx). Caída lineal y lenta con
+       una deriva lateral leve; copos gris-azulados porque el hero es blanco. */
+    @keyframes nieve-caer {
+        from {
+            transform: translate3d(0, -12px, 0);
+        }
+        to {
+            transform: translate3d(var(--deriva, 0px), 110vh, 0);
+        }
+    }
+    .nieve-copo {
+        position: absolute;
+        top: 0;
+        border-radius: 9999px;
+        background: rgb(186 200 222 / 0.7);
+        animation-name: nieve-caer;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+        will-change: transform;
+    }
+
 }
 
 /* Respeta la preferencia del sistema: sin movimiento salvo lo esencial.
@@ -221,6 +242,11 @@
             opacity: 1;
         }
     }
+    /* La nieve es pura decoración en movimiento: con reduced-motion no se muestra. */
+    .nieve {
+        display: none !important;
+    }
+
     .reduced-fade,
     .reduced-fade.is-visible {
         animation: reduced-fade 200ms ease-out both !important;
