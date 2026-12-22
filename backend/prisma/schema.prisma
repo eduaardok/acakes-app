@@ -275,3 +275,21 @@ model AuditLog {
   usuarioId Int?
   creadoEn  DateTime @default(now())
 }
+
+// Toques en "Cotizar" del sitio público, sumados por día y producto. Sin datos de quién.
+// productoId 0 = botón general (portada o encabezado). Sin FK a propósito: borrar un
+// producto no debe borrar cuántas cotizaciones generó.
+model ClicCotizar {
+  dia        String // YYYY-MM-DD, hora de Ecuador
+  productoId Int
+  cantidad   Int    @default(0)
+
+  @@id([dia, productoId])
+}
+
+// Días en que el negocio ya no recibe pedidos. Se marcan a mano desde el calendario del
+// panel y el sitio público los avisa al cotizar (viajan en catalogo.json).
+model FechaLlena {
+  dia      String   @id // YYYY-MM-DD, hora de Ecuador
+  creadoEn DateTime @default(now())
+}

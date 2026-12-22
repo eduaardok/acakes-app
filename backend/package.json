@@ -15,6 +15,7 @@
     "migrar-imagenes": "ts-node src/migrarImagenes.ts",
     "limpiar-originales": "ts-node src/limpiarOriginales.ts",
     "normalizar-telefonos": "ts-node src/normalizarTelefonos.ts",
+    "generar-previas": "ts-node src/generarPrevias.ts",
     "regenerar-catalogo": "ts-node src/regenerarCatalogo.ts",
     "migrar-bd": "ts-node src/migrarBd.ts",
     "migrar-storage": "ts-node src/migrarStorage.ts",

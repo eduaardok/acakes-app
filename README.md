@@ -135,6 +135,9 @@ frontend/src/
 - **JWT propio** — Control total sobre expiración, payload y manejo de 401 (redirección al login) sin dependencias "mágicas".
 - **Días en hora de Ecuador** — Los rangos de fechas se calculan con `backend/src/lib/fechas.ts`: el servidor corre en UTC y sin esa conversión las entregas de la noche caerían en el día siguiente. Pruebas: `npm test` en `backend`.
 - **Teléfonos en formato internacional** — Se guardan como `+593991234567`. Sin `+` se asume Ecuador; con `+` se detecta el país. Los registrados antes se convierten con `npm run normalizar-telefonos` en `backend` (simulacro por defecto; `-- --ejecutar` para aplicar).
+- **Vista previa al compartir** — Cada foto de producto se guarda también como `-og.jpg` (1200x630). Para las subidas antes: `npm run generar-previas` en `backend` (simulacro por defecto; `-- --ejecutar` para crearlas).
+- **Toques en "Cotizar"** — Contador por día y producto (`ClicCotizar`), sin datos personales. Se ve en Productos.
+- **Días llenos** — Se marcan en el calendario del panel y viajan en `catalogo.json`; el sitio los avisa al cotizar, sin bloquear.
 - **Respaldos** — Copia nocturna cifrada y probada con GitHub Actions. Configuración y restauración en `docs/respaldos.md`.
 - **Sin precios en el catálogo público** — Regla de negocio aplicada de forma consistente en todo el código público; la cotización siempre pasa por WhatsApp.
 
@@ -205,6 +208,7 @@ Arquitectura de deploy en producción:
 - **Netlify** — frontend (Vite) → [ainoascakes.netlify.app](https://ainoascakes.netlify.app/)
   - Variables (se incorporan al compilar): `VITE_API_URL` (backend en Render), `VITE_WHATSAPP_NUMBER` y `VITE_CATALOGO_URL`.
   - Build: `npm run build`, publish: `dist/`.
+  - `netlify/edge-functions/vista-previa.ts`: pone la foto y el nombre del producto en la vista previa al compartir `/producto/:id`. Solo corre para los robots de WhatsApp, Facebook y similares, y usa `VITE_CATALOGO_URL`. Si esa variable tiene ámbitos (scopes) limitados en Netlify, debe incluir Functions.
 
 ---
 

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import { Prisma } from '@prisma/client'
 import { prisma } from '../lib/prisma'
+import { invalidarCatalogo } from '../lib/publicCache'
 
 export type TipoCategoria = 'tematica' | 'ocasion'
 
@@ -66,6 +67,8 @@ export function actualizarCategoria(tipo: TipoCategoria) {
                 where: { id },
                 data: { nombre: nombre.trim() },
             })
+            // El nombre viaja dentro de cada producto del catálogo público.
+            invalidarCatalogo()
             res.json(categoria)
         } catch (err) {
             if (err instanceof Prisma.PrismaClientKnownRequestError) {

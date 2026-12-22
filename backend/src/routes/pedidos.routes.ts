@@ -15,6 +15,7 @@ import {
     getImagenesPedido,
     deleteImagenReferenciaPedido,
 } from '../controllers/pedidoImagenes.controller'
+import { getFechasLlenas, liberarFechaLlena, marcarFechaLlena } from '../controllers/fechasLlenas.controller'
 import { uploadImagen, manejarErrorUpload } from '../middleware/upload.middleware'
 
 const router = Router()
@@ -22,6 +23,9 @@ const router = Router()
 router.get('/hoy', getPedidosHoy)
 router.get('/proximos', getPedidosProximos)
 router.get('/por-cobrar', getPedidosPorCobrar)
+router.get('/fechas-llenas', getFechasLlenas)
+router.put('/fechas-llenas/:dia', marcarFechaLlena)
+router.delete('/fechas-llenas/:dia', liberarFechaLlena)
 router.get('/', getPedidos)
 router.get("/ingresos", getIngresos);
 router.get('/:id', getPedidoById)

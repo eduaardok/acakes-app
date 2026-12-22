@@ -10,6 +10,7 @@ import {
     separarImagenProducto,
     deleteProducto,
 } from '../controllers/producto.controller'
+import { getInteres } from '../controllers/cotizaciones.controller'
 import { uploadImagen, manejarErrorUpload } from '../middleware/upload.middleware'
 
 const router = Router()
@@ -17,6 +18,7 @@ const router = Router()
 const MAX_IMAGENES_POR_PRODUCTO = 8
 
 router.get('/', getProductos)
+router.get('/interes', getInteres)
 router.get('/:id', getProductoById)
 router.post('/', uploadImagen.array('imagenes', MAX_IMAGENES_POR_PRODUCTO), manejarErrorUpload, createProducto)
 router.patch('/:id', updateProducto)

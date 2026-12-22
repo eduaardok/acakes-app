@@ -3,6 +3,7 @@
 import crypto from 'crypto'
 import { prisma } from './prisma'
 import { includeCategorias, aplanarCategorias } from './categoriasProducto'
+import { claveDiaLocal, OFFSET_ECUADOR_MIN } from './fechas'
 import { subirJsonPublico } from './supabaseStorage'
 
 const RUTA = 'catalogo/catalogo.json'
@@ -17,7 +18,16 @@ let ultimoIntento = 0
 let ultimoHash = ''
 
 async function construir() {
-    const productos = await prisma.producto.findMany({
+    const hoy = claveDiaLocal(new Date(), OFFSET_ECUADOR_MIN)
+    const [productos, llenas] = await Promise.all([
+        buscarProductos(),
+        prisma.fechaLlena.findMany({ where: { dia: { gte: hoy } }, orderBy: { dia: 'asc' }, select: { dia: true } }),
+    ])
+    return { productos: productos.map(aplanarCategorias), fechasLlenas: llenas.map((f) => f.dia) }
+}
+
+function buscarProductos() {
+    return prisma.producto.findMany({
         orderBy: { createdAt: 'desc' },
         select: {
             id: true,
@@ -30,14 +40,13 @@ async function construir() {
             ...includeCategorias,
         },
     })
-    return productos.map(aplanarCategorias)
 }
 
 /** Construye el JSON y lo sube si cambió desde la última vez. Devuelve la URL pública o null si no hubo cambios. */
 export async function regenerarCatalogo(): Promise<string | null> {
     ultimoIntento = Date.now()
-    const productos = await construir()
-    const cuerpo = JSON.stringify(productos)
+    const { productos, fechasLlenas } = await construir()
+    const cuerpo = JSON.stringify({ productos, fechasLlenas })
     const hash = crypto.createHash('sha1').update(cuerpo).digest('hex')
     if (hash === ultimoHash) return null
 
@@ -45,6 +54,7 @@ export async function regenerarCatalogo(): Promise<string | null> {
         version: 1,
         generadoEn: new Date().toISOString(),
         total: productos.length,
+        fechasLlenas,
         productos,
     })
     const url = await subirJsonPublico(RUTA, json, CACHE_CONTROL_SEGUNDOS)

@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
 import sharp from 'sharp'
+import { crearVistaPrevia } from './vistaPrevia'
 
 const BUCKET = 'productos-imagenes'
 
@@ -22,6 +23,8 @@ const ANCHOS_PEDIDO = [1600] as const
 const ANCHO_PRINCIPAL = 1600
 const CACHE_CONTROL = '31536000' // 1 año: los nombres son únicos, el contenido nunca cambia
 const SUFIJO_PRINCIPAL = `-w${ANCHO_PRINCIPAL}.webp`
+// Imagen para compartir en WhatsApp/Facebook (ver vistaPrevia.ts). Solo fotos de productos.
+const SUFIJO_PREVIA = '-og.jpg'
 
 sharp.cache(false)
 sharp.concurrency(1) // Render free: 0.1 CPU / 512 MB, mejor una tarea a la vez
@@ -59,6 +62,7 @@ export async function subirImagen(
             }
             subidas.push(ruta)
         }
+        if (carpeta === 'productos') subidas.push(await subirPrevia(base, buffer))
     } catch (err) {
         // No dejar versiones huérfanas si falló a mitad de camino
         if (subidas.length > 0) {
@@ -69,6 +73,29 @@ export async function subirImagen(
 
     const { data } = supabase.storage.from(BUCKET).getPublicUrl(`${base}${SUFIJO_PRINCIPAL}`)
     return data.publicUrl
+}
+
+async function subirPrevia(base: string, foto: Buffer): Promise<string> {
+    const ruta = `${base}${SUFIJO_PREVIA}`
+    const { error } = await supabase.storage.from(BUCKET).upload(ruta, await crearVistaPrevia(foto), {
+        contentType: 'image/jpeg',
+        cacheControl: CACHE_CONTROL,
+        upsert: true,
+    })
+    if (error) throw new Error(`No se pudo subir la vista previa a Storage: ${error.message}`)
+    return ruta
+}
+
+/** URL de la imagen para compartir de una foto; null si la foto es de formato antiguo. */
+export function urlVistaPrevia(url: string): string | null {
+    return url.endsWith(SUFIJO_PRINCIPAL) ? url.replace(SUFIJO_PRINCIPAL, SUFIJO_PREVIA) : null
+}
+
+/** Crea la imagen para compartir de una foto que ya estaba subida. */
+export async function subirVistaPrevia(url: string, foto: Buffer): Promise<void> {
+    const ruta = rutaDesdeUrlPublica(url)
+    if (!ruta?.endsWith(SUFIJO_PRINCIPAL)) throw new Error('la foto no tiene el formato actual')
+    await subirPrevia(ruta.slice(0, -SUFIJO_PRINCIPAL.length), foto)
 }
 
 /** Sube (o reemplaza) un archivo JSON público en el bucket. `cacheControl` en segundos. */
@@ -90,7 +117,10 @@ export async function eliminarImagen(url: string): Promise<void> {
     if (!rutaArchivo) return
 
     const rutas = rutaArchivo.endsWith(SUFIJO_PRINCIPAL)
-        ? [400, 800, 1600].map((ancho) => rutaArchivo.replace(SUFIJO_PRINCIPAL, `-w${ancho}.webp`))
+        ? [
+              ...ANCHOS_PRODUCTO.map((ancho) => rutaArchivo.replace(SUFIJO_PRINCIPAL, `-w${ancho}.webp`)),
+              rutaArchivo.replace(SUFIJO_PRINCIPAL, SUFIJO_PREVIA),
+          ]
         : [rutaArchivo]
 
     // remove() ignora las rutas que no existen (p. ej. pedidos solo tiene la de 1600)

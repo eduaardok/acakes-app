@@ -20,6 +20,7 @@ a Render ni toca la BD.
   "version": 1,                       // sube solo si cambia la forma; el frontend ignora versiones que no conoce
   "generadoEn": "2026-12-13T18:00:00.000Z",
   "total": 3,
+  "fechasLlenas": ["2026-12-24"],     // días sin cupo, de hoy en adelante (hora de Ecuador); puede faltar en archivos antiguos
   "productos": [                      // ordenados por createdAt descendente (más nuevo primero)
     {
       "id": 7,
@@ -39,8 +40,9 @@ a Render ni toca la BD.
 ```
 
 Reglas:
+- `fechasLlenas` solo dice qué días están cerrados: nunca cuántos pedidos hay ni de quién.
 - Nunca contiene precios (no se exponen públicamente) ni datos de clientes, pedidos o reseñas.
-- `imagenes[].url` es la misma URL que guarda la BD; las variantes (`-w400`, `-w800`) se derivan
+- `imagenes[].url` es la misma URL que guarda la BD; las variantes (`-w400`, `-w800`, y `-og.jpg` para compartir) se derivan
   en el frontend (`frontend/src/lib/imagen.ts`).
 - Las facetas de filtro (temáticas y ocasiones disponibles) se derivan de los productos del
   propio JSON, igual que antes se derivaban del listado del API.
@@ -53,8 +55,9 @@ Reglas:
 1. Al arrancar el servidor (5 s después de levantar).
 2. Tras cualquier cambio de producto (crear, editar, borrar, fotos, duplicar) o de
    temáticas/ocasiones: se agrupan los cambios cercanos (espera 3 s) y se sube una sola vez.
-3. Como máximo cada hora, cuando alguien abre el detalle de un producto (refresca `vistas`).
-4. A mano: `npm run regenerar-catalogo` desde `backend/`.
+3. Al marcar o liberar un día lleno desde el calendario del panel.
+4. Como máximo cada hora, cuando alguien abre el detalle de un producto (refresca `vistas`).
+5. A mano: `npm run regenerar-catalogo` desde `backend/`.
 
 Si el contenido no cambió respecto a la última subida, no se vuelve a subir.
 Un fallo al regenerar se registra en el log y nunca rompe la operación que lo originó.
