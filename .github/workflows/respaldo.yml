@@ -1,0 +1,60 @@
+name: Respaldo de la base
+
+# Copia nocturna de la base de producción: la descarga, la restaura en un Postgres
+# vacío para comprobar que sirve y la guarda CIFRADA como artefacto. El repo es
+# público: nunca subir la copia sin cifrar ni imprimir datos en los logs.
+# Configuración y restauración: docs/respaldos.md
+
+on:
+  schedule:
+    - cron: "17 8 * * *" # 3:17 a. m. en Ecuador
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: respaldo
+
+jobs:
+  respaldo:
+    name: Copiar, probar y cifrar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # pg_dump debe ser igual o más nuevo que el servidor: se usa el de la imagen 18.
+      - name: Preparar herramientas de PostgreSQL 18
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          for h in pg_dump pg_restore psql; do
+            printf '#!/bin/sh\nexec docker run --rm -i --network host --user "$(id -u):$(id -g)" -e ORIGEN_URL -v "$PWD:$PWD" -w "$PWD" postgres:18 %s "$@"\n' "$h" > "$RUNNER_TEMP/bin/$h"
+            chmod +x "$RUNNER_TEMP/bin/$h"
+          done
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Copiar, restaurar de prueba y cifrar
+        env:
+          ORIGEN_URL: ${{ secrets.RESPALDO_DATABASE_URL }}
+          CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+          PRUEBA_URL: postgresql://postgres@127.0.0.1:5432/postgres
+        run: bash scripts/respaldo.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-${{ github.run_id }}
+          path: respaldo-*.dump.gpg
+          if-no-files-found: error
+          retention-days: 30

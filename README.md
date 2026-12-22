@@ -133,7 +133,8 @@ frontend/src/
 - **Debounce en el buscador de clientes** — Reduce carga de requests y mejora la UX en mobile; exige mínimo de caracteres para evitar ruido.
 - **Skeletons en cargas** — Mejor percepción de performance y layout estable vs. spinners genéricos.
 - **JWT propio** — Control total sobre expiración, payload y manejo de 401 (redirección al login) sin dependencias "mágicas".
-- **Fechas con `T00:00:00`** — Normalización al construir rangos (inicio/fin de día) para minimizar desfasajes por zona horaria al filtrar ingresos.
+- **Días en hora de Ecuador** — Los rangos de fechas se calculan con `backend/src/lib/fechas.ts`: el servidor corre en UTC y sin esa conversión las entregas de la noche caerían en el día siguiente. Pruebas: `npm test` en `backend`.
+- **Respaldos** — Copia nocturna cifrada y probada con GitHub Actions. Configuración y restauración en `docs/respaldos.md`.
 - **Sin precios en el catálogo público** — Regla de negocio aplicada de forma consistente en todo el código público; la cotización siempre pasa por WhatsApp.
 
 ## <img src="docs/icons/run.svg" width="20" height="20" valign="middle" /> Cómo correr localmente
