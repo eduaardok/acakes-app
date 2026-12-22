@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   backend:
-    name: Backend (tipos)
+    name: Backend (tipos y pruebas)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - run: npx prisma generate
       - run: npx tsc --noEmit
+      - run: npm test
 
   frontend:
     name: Frontend (build)

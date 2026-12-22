@@ -5,9 +5,11 @@ import { useClienteBusqueda } from "../hooks/useClienteBusqueda";
 import type { ClienteResumen } from "../hooks/useClienteBusqueda";
 interface Props {
     onClienteSeleccionado: (cliente: ClienteResumen) => void;
+    /** id del campo, para asociarlo a su <label>. */
+    id?: string;
 }
 
-export function BuscadorCliente({ onClienteSeleccionado }: Props) {
+export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
     const { query, setQuery, resultados, buscando } = useClienteBusqueda();
 
     // Estado para crear cliente nuevo inline
@@ -56,6 +58,7 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
             {/* Campo de búsqueda */}
             <div className="relative">
                 <input
+                    id={id}
                     type="text"
                     value={query}
                     onChange={(e) => {
@@ -115,6 +118,7 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
                         type="text"
                         value={nuevoNombre}
                         onChange={(e) => setNuevoNombre(e.target.value)}
+                        aria-label="Nombre completo"
                         placeholder="Nombre completo"
                         className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
@@ -122,6 +126,7 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
                         type="tel"
                         value={nuevoTelefono}
                         onChange={(e) => setNuevoTelefono(e.target.value)}
+                        aria-label="Teléfono"
                         placeholder="Teléfono"
                         className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
@@ -129,6 +134,7 @@ export function BuscadorCliente({ onClienteSeleccionado }: Props) {
                         type="email"
                         value={nuevoEmail}
                         onChange={(e) => setNuevoEmail(e.target.value)}
+                        aria-label="Email (opcional)"
                         placeholder="Email (opcional)"
                         className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />

@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { usePedido } from "../hooks/usePedido";
 import { usePedidoImagenes, type PedidoImagen } from "../hooks/usePedidoImagenes";
@@ -44,7 +44,15 @@ const pasosIntermedios: Partial<Record<EstadoPedido, { label: string; estado: Es
 };
 
 // Estados donde aún tiene sentido ofrecer cancelar
-const puedeCancel = new Set<EstadoPedido>(["BORRADOR", "CONFIRMADO", "EN_PROCESO"]);
+const puedeCancel = new Set<EstadoPedido>(["BORRADOR", "CONFIRMADO", "EN_PROCESO", "LISTO"]);
+
+// "No lo retiró" se ofrece solo cuando ya pasó la hora de entrega: antes no tiene
+// sentido y sería un botón más que se puede tocar por error.
+const puedeNoRetirado = new Set<EstadoPedido>(["CONFIRMADO", "EN_PROCESO", "LISTO"]);
+
+function yaPasoLaEntrega(fechaISO: string): boolean {
+    return new Date(fechaISO).getTime() < Date.now();
+}
 
 function formatFecha(fechaISO: string): string {
     return new Date(fechaISO).toLocaleDateString("es-EC", {
@@ -66,6 +74,13 @@ function fechaEntregaToDatetimeLocal(iso: string): string {
 export default function DetallePedido() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const location = useLocation();
+    // Aviso al llegar desde "Nuevo pedido". Se quita del historial para que no
+    // reaparezca al recargar o al volver a esta pantalla.
+    const [recienCreado] = useState(() => Boolean((location.state as { recienCreado?: boolean } | null)?.recienCreado));
+    useEffect(() => {
+        if (location.state) navigate(location.pathname, { replace: true, state: null });
+    }, [location.pathname, location.state, navigate]);
     const { pedido, loading, error, refetch } = usePedido(id!);
     const { imagenes, refetch: refetchImagenes } = usePedidoImagenes(id!);
     const [cambiando, setCambiando] = useState(false);
@@ -294,6 +309,17 @@ export default function DetallePedido() {
 
             <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
 
+                {recienCreado && (
+                    <div role="status" className="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
+                        <p className="text-base font-semibold text-emerald-900">Pedido guardado</p>
+                        {pedido.estado === "BORRADOR" && (
+                            <p className="mt-0.5 text-base text-emerald-900">
+                                Quedó como borrador. Cuando el cliente lo asegure, toca &quot;Confirmar pedido&quot;.
+                            </p>
+                        )}
+                    </div>
+                )}
+
                 {/* Chip de estado */}
                 <div>
                     <span className={`inline-block text-base font-semibold px-4 py-1.5 rounded-full ${config.bg} ${config.text}`}>
@@ -350,10 +376,11 @@ export default function DetallePedido() {
                     ) : (
                         <div className="space-y-3">
                             <div>
-                                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <label htmlFor="editar-descripcion" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                                     Descripción
                                 </label>
                                 <textarea
+                                    id="editar-descripcion"
                                     value={descripcionEdit}
                                     onChange={(e) => setDescripcionEdit(e.target.value)}
                                     rows={3}
@@ -361,7 +388,7 @@ export default function DetallePedido() {
                                 />
                             </div>
                             <div>
-                                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <label htmlFor="editar-precio" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                                     Precio
                                 </label>
                                 <div className="relative mt-1">
@@ -372,14 +399,15 @@ export default function DetallePedido() {
                                         type="number"
                                         min="0"
                                         step="0.01"
-                                        value={precioEdit}
+                                        id="editar-precio"
+                                    value={precioEdit}
                                         onChange={(e) => setPrecioEdit(e.target.value)}
                                         className="w-full border border-gray-200 rounded-xl pl-7 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                     />
                                 </div>
                             </div>
                             <div>
-                                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <label htmlFor="editar-abono" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                                     Abonado hasta ahora
                                 </label>
                                 <div className="relative mt-1">
@@ -390,36 +418,39 @@ export default function DetallePedido() {
                                         type="number"
                                         min="0"
                                         step="0.01"
-                                        value={abonoEdit}
+                                        id="editar-abono"
+                                    value={abonoEdit}
                                         onChange={(e) => setAbonoEdit(e.target.value)}
                                         className="w-full border border-gray-200 rounded-xl pl-7 pr-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                     />
                                 </div>
                             </div>
                             <div>
-                                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <label htmlFor="editar-fecha" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                                     Fecha y hora de entrega
                                 </label>
                                 <input
                                     type="datetime-local"
+                                    id="editar-fecha"
                                     value={fechaEdit}
                                     onChange={(e) => setFechaEdit(e.target.value)}
                                     className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                 />
                             </div>
                             <div>
-                                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <label htmlFor="editar-producto" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                                     Producto del catálogo (opcional)
                                 </label>
                                 <div className="mt-1">
-                                    <BuscadorProducto value={productoEdit} onChange={setProductoEdit} />
+                                    <BuscadorProducto id="editar-producto" value={productoEdit} onChange={setProductoEdit} />
                                 </div>
                             </div>
                             <div>
-                                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                                <label htmlFor="editar-notas" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                                     Notas (opcional)
                                 </label>
                                 <textarea
+                                    id="editar-notas"
                                     value={notasEdit}
                                     onChange={(e) => setNotasEdit(e.target.value)}
                                     rows={2}
@@ -521,7 +552,7 @@ export default function DetallePedido() {
 
                             {abonoAbierto && (
                                 <div className="space-y-2">
-                                    <label className="text-sm font-medium text-gray-700">¿Cuánto abonó ahora?</label>
+                                    <label htmlFor="abono-nuevo" className="text-sm font-medium text-gray-700">¿Cuánto abonó ahora?</label>
                                     <div className="relative">
                                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
                                         <input
@@ -530,6 +561,7 @@ export default function DetallePedido() {
                                             min="0"
                                             step="0.01"
                                             autoFocus
+                                            id="abono-nuevo"
                                             value={abonoInput}
                                             onChange={(e) => setAbonoInput(e.target.value)}
                                             className="w-full border border-gray-300 rounded-xl pl-8 pr-3 py-3 focus:outline-none focus:ring-2 focus:ring-pink-600/25"
@@ -602,6 +634,7 @@ export default function DetallePedido() {
                         type="text"
                         value={descripcionFoto}
                         onChange={(e) => setDescripcionFoto(e.target.value)}
+                        aria-label="Descripción de la foto (opcional)"
                         placeholder="Descripción (opcional)"
                         className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                     />
@@ -703,6 +736,26 @@ export default function DetallePedido() {
                             </div>
                         )}
                     </div>
+                )}
+
+                {puedeNoRetirado.has(pedido.estado) && !confirmandoEntrega && yaPasoLaEntrega(pedido.fechaEntrega) && (
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        fullWidth
+                        disabled={cambiando}
+                        onClick={() => {
+                            if (
+                                window.confirm(
+                                    "¿Marcar que el cliente no lo retiró? Quedará anotado en su ficha y no se puede deshacer."
+                                )
+                            ) {
+                                cambiarEstado("NO_RETIRADO");
+                            }
+                        }}
+                    >
+                        No lo retiró
+                    </Button>
                 )}
 
                 {/* Botón cancelar — solo en estados donde tiene sentido */}

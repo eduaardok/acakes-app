@@ -58,7 +58,7 @@ export default function NuevoPedido() {
         setGuardando(true);
 
         try {
-            await api.post("/pedidos", {
+            const creado = await api.post<{ id: number }>("/pedidos", {
                 clienteId: cliente.id,
                 productoId: producto?.id,
                 descripcion: descripcion.trim(),
@@ -68,7 +68,9 @@ export default function NuevoPedido() {
                 notas: notas.trim() || undefined,
                 // estado omitido → el backend asigna BORRADOR por defecto
             });
-            navigate("/panel");
+            // Al detalle, no a "Hoy": si la entrega es otro día, ahí no aparecería y
+            // parecería que no se guardó. replace: "Volver" no regresa al formulario.
+            navigate(`/panel/pedidos/${creado.id}`, { replace: true, state: { recienCreado: true } });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Error al guardar el pedido");
         } finally {
@@ -104,7 +106,7 @@ export default function NuevoPedido() {
 
                 {/* Sección: Cliente */}
                 <section className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
+                    <label htmlFor="pedido-cliente" className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
                         Cliente
                     </label>
 
@@ -124,16 +126,17 @@ export default function NuevoPedido() {
                             </button>
                         </div>
                     ) : (
-                        <BuscadorCliente onClienteSeleccionado={setCliente} />
+                        <BuscadorCliente id="pedido-cliente" onClienteSeleccionado={setCliente} />
                     )}
                 </section>
 
                 {/* Sección: Producto del catálogo (opcional) */}
                 <section className="space-y-2">
-                    <label className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
+                    <label htmlFor="pedido-producto" className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
                         Vincular a producto del catálogo (opcional)
                     </label>
                     <BuscadorProducto
+                        id="pedido-producto"
                         value={producto}
                         onChange={(p) => {
                             setProducto(p);
@@ -147,13 +150,14 @@ export default function NuevoPedido() {
 
                 {/* Sección: Datos del pedido */}
                 <section className="space-y-4">
-                    <label className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
+                    <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
                         Detalle del pedido
-                    </label>
+                    </h2>
 
                     <div>
-                        <label className="mb-1 block text-base font-medium text-gray-800">¿Qué pidió?</label>
+                        <label htmlFor="pedido-descripcion" className="mb-1 block text-base font-medium text-gray-800">¿Qué pidió?</label>
                         <textarea
+                            id="pedido-descripcion"
                             value={descripcion}
                             onChange={(e) => setDescripcion(e.target.value)}
                             placeholder="Ej: Torta de chocolate 3 pisos para 20 personas"
@@ -163,13 +167,14 @@ export default function NuevoPedido() {
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-base font-medium text-gray-800">Precio total</label>
+                        <label htmlFor="pedido-precio" className="mb-1 block text-base font-medium text-gray-800">Precio total</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
                             <input
                                 type="number"
                                 inputMode="decimal"
-                                value={precio}
+                                id="pedido-precio"
+                            value={precio}
                                 onChange={(e) => setPrecio(e.target.value)}
                                 placeholder="0.00"
                                 min="0"
@@ -180,13 +185,14 @@ export default function NuevoPedido() {
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-base font-medium text-gray-800">¿Cuánto abonó?</label>
+                        <label htmlFor="pedido-abono" className="mb-1 block text-base font-medium text-gray-800">¿Cuánto abonó?</label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
                             <input
                                 type="number"
                                 inputMode="decimal"
-                                value={abono}
+                                id="pedido-abono"
+                            value={abono}
                                 onChange={(e) => setAbono(e.target.value)}
                                 placeholder="0.00"
                                 min="0"
@@ -213,9 +219,10 @@ export default function NuevoPedido() {
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-base font-medium text-gray-800">Fecha y hora de entrega</label>
+                        <label htmlFor="pedido-fecha" className="mb-1 block text-base font-medium text-gray-800">Fecha y hora de entrega</label>
                         <input
                             type="datetime-local"
+                            id="pedido-fecha"
                             value={fechaEntrega}
                             onChange={(e) => setFechaEntrega(e.target.value)}
                             className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
@@ -226,6 +233,7 @@ export default function NuevoPedido() {
                         <textarea
                             value={notas}
                             onChange={(e) => setNotas(e.target.value)}
+                            aria-label="Notas adicionales (opcional)"
                             placeholder="Notas adicionales (opcional)"
                             rows={2}
                             className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
@@ -235,7 +243,7 @@ export default function NuevoPedido() {
 
                 {/* Error */}
                 {error && (
-                    <div className="bg-red-50 rounded-xl p-3 text-center">
+                    <div role="alert" className="bg-red-50 rounded-xl p-3 text-center">
                         <p className="text-sm text-red-600">{error}</p>
                     </div>
                 )}

@@ -2,42 +2,14 @@ import { Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
 import { Prisma, EstadoPedido, TipoProducto } from '@prisma/client'
 import { esTransicionValida } from '../lib/transiciones'
+import { formatearFechaEcuador, OFFSET_ECUADOR_MIN, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
+import { resumirCobros } from '../lib/cobros'
 
 const PAGE_SIZE_DEFAULT = 30
 const PAGE_SIZE_MAX = 100
 
 function getTzOffsetMinutes(req: Request): number | null {
-    const raw = req.header('X-TZ-Offset-Minutes')
-    if (!raw) return null
-    const n = Number(raw)
-    if (!Number.isFinite(n) || !Number.isInteger(n)) return null
-    // Zona horaria válida en minutos: [-14:00, +14:00]
-    if (n < -14 * 60 || n > 14 * 60) return null
-    return n
-}
-
-function parseDateKey(key: unknown): { y: number; m: number; d: number } | null {
-    if (typeof key !== 'string') return null
-    const m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-    if (!m) return null
-    const y = Number(m[1])
-    const mo = Number(m[2])
-    const d = Number(m[3])
-    if (!Number.isInteger(y) || !Number.isInteger(mo) || !Number.isInteger(d)) return null
-    if (mo < 1 || mo > 12) return null
-    if (d < 1 || d > 31) return null
-    return { y, m: mo, d }
-}
-
-function rangeForLocalDay(key: string, tzOffsetMinutes: number): { gte: Date; lte: Date } | null {
-    const parts = parseDateKey(key)
-    if (!parts) return null
-    const { y, m, d } = parts
-    // tzOffsetMinutes sigue la convención JS: minutos a sumar a local para obtener UTC.
-    const baseUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0)
-    const gteMs = baseUtcMs + tzOffsetMinutes * 60_000
-    const lteMs = gteMs + (24 * 60 * 60 * 1000 - 1000) // 23:59:59 local
-    return { gte: new Date(gteMs), lte: new Date(lteMs) }
+    return parseTzOffset(req.header('X-TZ-Offset-Minutes'))
 }
 
 // Estados que ya no cuentan como "pendientes" para el calendario de pedidos.
@@ -409,23 +381,30 @@ export async function updateEstadoPedido(req: Request, res: Response) {
         return
     }
 
-    const pedidoActualizado = await prisma.pedido.update({
+    const cambio = prisma.pedido.update({
         where: { id: Number(id) },
         data: { estado: estado as EstadoPedido },
         include: { cliente: true, producto: true }
     })
 
-    // Regla de negocio: NO_RETIRADO → crear observación automática
-    if (estado === 'NO_RETIRADO') {
-        await prisma.observacion.create({
+    if (estado !== 'NO_RETIRADO') {
+        res.json(await cambio)
+        return
+    }
+
+    // Regla de negocio: NO_RETIRADO → crear observación automática. Van juntos en una
+    // transacción: el pedido no puede quedar cerrado sin su aviso en el cliente.
+    const [pedidoActualizado] = await prisma.$transaction([
+        cambio,
+        prisma.observacion.create({
             data: {
                 clienteId: pedido.clienteId,
                 tipo: 'NO_RETIRO',
-                descripcion: `Pedido #${pedido.id} no fue retirado. Entrega programada: ${pedido.fechaEntrega.toLocaleDateString('es-PE')}`,
+                descripcion: `Pedido #${pedido.id} no fue retirado. Entrega programada: ${formatearFechaEcuador(pedido.fechaEntrega)}`,
                 autoGenerada: true
             }
         })
-    }
+    ])
 
     res.json(pedidoActualizado)
 }
@@ -441,10 +420,13 @@ export const getIngresos = async (req: Request, res: Response) => {
         return res.status(400).json({ error: "Parámetros 'desde' y 'hasta' requeridos (YYYY-MM-DD)" });
     }
 
-    const fechaDesde = new Date(`${desde}T00:00:00`);
-    const fechaHasta = new Date(`${hasta}T23:59:59`);
+    // Los días son los del negocio, no los del servidor (Render corre en UTC): sin
+    // esto, una entrega de las 8 p. m. se contaba en el día siguiente.
+    const tz = getTzOffsetMinutes(req) ?? OFFSET_ECUADOR_MIN;
+    const fechaDesde = rangeForLocalDay(String(desde), tz)?.gte;
+    const fechaHasta = rangeForLocalDay(String(hasta), tz)?.lte;
 
-    if (isNaN(fechaDesde.getTime()) || isNaN(fechaHasta.getTime())) {
+    if (!fechaDesde || !fechaHasta) {
         return res.status(400).json({ error: "Formato de fecha inválido" });
     }
 
@@ -463,7 +445,10 @@ export const getIngresos = async (req: Request, res: Response) => {
         orderBy: { fechaEntrega: "desc" },
     });
 
-    const total = pedidos.reduce((sum, p) => sum + p.precio.toNumber(), 0);
+    // total = vendido (precio de lo entregado); cobrado = lo que ya pagaron de esos pedidos.
+    const { total, cobrado, porCobrar } = resumirCobros(
+        pedidos.map((p) => ({ precio: p.precio.toNumber(), abono: p.abono.toNumber() }))
+    );
 
     // Desglose por tipo de producto — solo pedidos CON productoId vinculado.
     // Los pedidos sin vínculo (ej. encargos custom fuera del catálogo) no
@@ -481,10 +466,12 @@ export const getIngresos = async (req: Request, res: Response) => {
     }
 
     return res.json({
-        desde: fechaDesde.toISOString().split("T")[0],
-        hasta: fechaHasta.toISOString().split("T")[0],
+        desde: String(desde),
+        hasta: String(hasta),
         cantidad: pedidos.length,
         total,
+        cobrado,
+        porCobrar,
         desglosePorTipo,
         pedidos,
     });

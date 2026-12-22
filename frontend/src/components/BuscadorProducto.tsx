@@ -21,6 +21,8 @@ interface Props {
     onChange: (producto: ProductoVinculado | null) => void;
     /** Excluye un producto puntual de los resultados (ej. el producto origen al mover/separar una imagen). */
     excludeId?: number;
+    /** id del campo, para asociarlo a su <label>. */
+    id?: string;
 }
 
 /**
@@ -30,7 +32,7 @@ interface Props {
  * no existe un endpoint de búsqueda por texto en /productos, y el catálogo
  * de esta pastelería es chico, así que no se justifica agregar uno.
  */
-export function BuscadorProducto({ value, onChange, excludeId }: Props) {
+export function BuscadorProducto({ value, onChange, excludeId, id }: Props) {
     const [productos, setProductos] = useState<ProductoLista[]>([]);
     const [query, setQuery] = useState("");
     const [open, setOpen] = useState(false);
@@ -70,6 +72,8 @@ export function BuscadorProducto({ value, onChange, excludeId }: Props) {
     return (
         <div className="relative">
             <input
+                id={id}
+                aria-label={id ? undefined : "Buscar producto del catálogo"}
                 type="text"
                 value={query}
                 onFocus={() => setOpen(true)}

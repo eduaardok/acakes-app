@@ -1,0 +1,43 @@
+// Fechas del negocio. El servidor corre en UTC y la pastelería en Ecuador: un "día"
+// (YYYY-MM-DD) siempre se interpreta en la hora local de quien consulta.
+
+/** Ecuador continental: UTC-5 todo el año (sin horario de verano). */
+export const OFFSET_ECUADOR_MIN = 300
+
+const MS_DIA = 24 * 60 * 60 * 1000
+
+/** Offset del header X-TZ-Offset-Minutes (convención JS: minutos a sumar a local para obtener UTC). */
+export function parseTzOffset(raw: string | undefined): number | null {
+    if (!raw) return null
+    const n = Number(raw)
+    if (!Number.isInteger(n)) return null
+    // Zona horaria válida en minutos: [-14:00, +14:00]
+    if (n < -14 * 60 || n > 14 * 60) return null
+    return n
+}
+
+function parseDateKey(key: string): { y: number; m: number; d: number } | null {
+    const partes = key.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+    if (!partes) return null
+    const [y, m, d] = partes.slice(1).map(Number)
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null
+    return { y, m, d }
+}
+
+/** Inicio (00:00:00) y fin (23:59:59) del día local, en UTC. null si la fecha no es YYYY-MM-DD. */
+export function rangeForLocalDay(key: string, tzOffsetMinutes: number): { gte: Date; lte: Date } | null {
+    const partes = parseDateKey(key)
+    if (!partes) return null
+    const gteMs = Date.UTC(partes.y, partes.m - 1, partes.d) + tzOffsetMinutes * 60_000
+    return { gte: new Date(gteMs), lte: new Date(gteMs + MS_DIA - 1000) }
+}
+
+/** Fecha corta (dd/mm/aaaa) en hora de Ecuador, para textos que se guardan en la base. */
+export function formatearFechaEcuador(fecha: Date): string {
+    return fecha.toLocaleDateString('es-EC', {
+        timeZone: 'America/Guayaquil',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+    })
+}

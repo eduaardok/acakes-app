@@ -4,6 +4,8 @@ import { useIngresos, hoy, haceDias } from "../hooks/useIngresos";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { Skeleton } from "../components/Skeleton";
 import { CakeIcon } from "../components/icons";
+import { formatoDinero, saldo } from "../lib/pago";
+import { toLocalDateKey } from "../hooks/usePedidosHoy";
 import { TIPOS_PRODUCTO, TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON } from "../lib/tipoProducto";
 
 // Rangos rápidos predefinidos
@@ -16,7 +18,7 @@ const RANGOS = [
 
 function primerDiaMes(): string {
     const d = new Date();
-    return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split("T")[0];
+    return toLocalDateKey(new Date(d.getFullYear(), d.getMonth(), 1));
 }
 
 function formatFecha(fechaISO: string): string {
@@ -72,9 +74,10 @@ export default function Ingresos() {
                 {esCustom && (
                     <div className="animate-rise-in flex gap-3">
                         <div className="flex-1">
-                            <label className="text-sm text-gray-500 mb-1 block">Desde</label>
+                            <label htmlFor="ingresos-desde" className="text-sm text-gray-500 mb-1 block">Desde</label>
                             <input
                                 type="date"
+                                id="ingresos-desde"
                                 value={desdeCustom}
                                 max={hastaCustom || hoy()}
                                 onChange={(e) => setDesdeCustom(e.target.value)}
@@ -82,9 +85,10 @@ export default function Ingresos() {
                             />
                         </div>
                         <div className="flex-1">
-                            <label className="text-sm text-gray-500 mb-1 block">Hasta</label>
+                            <label htmlFor="ingresos-hasta" className="text-sm text-gray-500 mb-1 block">Hasta</label>
                             <input
                                 type="date"
+                                id="ingresos-hasta"
                                 value={hastaCustom}
                                 min={desdeCustom}
                                 max={hoy()}
@@ -114,7 +118,7 @@ export default function Ingresos() {
                         {/* Total destacado */}
                         <div className="animate-rise-in bg-white rounded-2xl ring-1 ring-black/5 p-5">
                             <p className="text-sm text-gray-500 uppercase tracking-wide font-medium mb-1">
-                                Total del período
+                                Vendido en el período
                             </p>
                             <p className="text-4xl font-bold tracking-[-0.02em] text-brand-purple-700 tabular-nums">
                                 ${Number(data.total).toFixed(2)}
@@ -122,6 +126,24 @@ export default function Ingresos() {
                             <p className="text-sm text-gray-500 mt-1">
                                 {data.cantidad} pedido{data.cantidad !== 1 ? "s" : ""} entregado{data.cantidad !== 1 ? "s" : ""}
                             </p>
+                            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
+                                <div>
+                                    <dt className="text-base text-gray-600">Cobrado</dt>
+                                    <dd className="text-2xl font-bold text-emerald-700 tabular-nums">
+                                        {formatoDinero(data.cobrado)}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-base text-gray-600">Por cobrar</dt>
+                                    <dd
+                                        className={`text-2xl font-bold tabular-nums ${
+                                            data.porCobrar > 0 ? "text-amber-700" : "text-gray-900"
+                                        }`}
+                                    >
+                                        {formatoDinero(data.porCobrar)}
+                                    </dd>
+                                </div>
+                            </dl>
                         </div>
 
                         {/* Desglose por tipo — solo pedidos con producto del catálogo vinculado */}
@@ -147,7 +169,7 @@ export default function Ingresos() {
                                         );
                                     })}
                                 </div>
-                                <p className="mt-3 text-sm text-gray-300 text-center">
+                                <p className="mt-3 text-sm text-gray-600 text-center">
                                     Solo pedidos vinculados a un producto del catálogo
                                 </p>
                             </div>
@@ -184,11 +206,18 @@ export default function Ingresos() {
                                                         {p.descripcion}
                                                     </p>
                                                 </div>
-                                                <p className="text-sm font-bold text-emerald-600 shrink-0">
-                                                    ${Number(p.precio).toFixed(2)}
-                                                </p>
+                                                <div className="shrink-0 text-right">
+                                                    <p className="text-sm font-bold text-gray-900">
+                                                        {formatoDinero(p.precio)}
+                                                    </p>
+                                                    {saldo(p.precio, p.abono) > 0 && (
+                                                        <p className="text-sm font-semibold text-amber-700">
+                                                            Debe {formatoDinero(saldo(p.precio, p.abono))}
+                                                        </p>
+                                                    )}
+                                                </div>
                                             </div>
-                                            <p className="text-sm text-gray-300 mt-1">
+                                            <p className="text-sm text-gray-600 mt-1">
                                                 Entrega programada {formatFecha(p.fechaEntrega)}
                                             </p>
                                         </button>
