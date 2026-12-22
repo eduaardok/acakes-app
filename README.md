@@ -134,6 +134,7 @@ frontend/src/
 - **Skeletons en cargas** — Mejor percepción de performance y layout estable vs. spinners genéricos.
 - **JWT propio** — Control total sobre expiración, payload y manejo de 401 (redirección al login) sin dependencias "mágicas".
 - **Días en hora de Ecuador** — Los rangos de fechas se calculan con `backend/src/lib/fechas.ts`: el servidor corre en UTC y sin esa conversión las entregas de la noche caerían en el día siguiente. Pruebas: `npm test` en `backend`.
+- **Teléfonos en formato internacional** — Se guardan como `+593991234567`. Sin `+` se asume Ecuador; con `+` se detecta el país. Los registrados antes se convierten con `npm run normalizar-telefonos` en `backend` (simulacro por defecto; `-- --ejecutar` para aplicar).
 - **Respaldos** — Copia nocturna cifrada y probada con GitHub Actions. Configuración y restauración en `docs/respaldos.md`.
 - **Sin precios en el catálogo público** — Regla de negocio aplicada de forma consistente en todo el código público; la cotización siempre pasa por WhatsApp.
 

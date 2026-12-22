@@ -1,9 +1,12 @@
 import { Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
 import { TipoObservacion } from '@prisma/client'
+import { busquedaTelefono, normalizarTelefono, variantesTelefono } from '../lib/telefono'
 
 const PAGE_SIZE_DEFAULT = 30
 const PAGE_SIZE_MAX = 100
+const MENSAJE_TELEFONO_INVALIDO =
+    'Teléfono inválido. Si es de otro país, escríbelo con + y el código (ej. +57 300 123 4567)'
 
 // GET /clientes?q=nombre_o_telefono&page=1&pageSize=30
 export async function getClientes(req: Request, res: Response) {
@@ -15,10 +18,13 @@ export async function getClientes(req: Request, res: Response) {
         Math.max(1, Number(req.query.pageSize) || PAGE_SIZE_DEFAULT)
     )
 
+    const telefonoBuscado = q ? busquedaTelefono(String(q)) : null
     const where = q ? {
         OR: [
             { nombre: { contains: String(q), mode: 'insensitive' as const } },
-            { telefono: { contains: String(q) } }
+            // El texto tal cual cubre teléfonos antiguos guardados con espacios o guiones.
+            { telefono: { contains: String(q) } },
+            ...(telefonoBuscado ? [{ telefono: { contains: telefonoBuscado } }] : [])
         ]
     } : undefined
 
@@ -70,14 +76,22 @@ export async function createCliente(req: Request, res: Response) {
         return
     }
 
-    const existe = await prisma.cliente.findUnique({ where: { telefono } })
+    const telefonoNormalizado = normalizarTelefono(telefono)
+    if (!telefonoNormalizado) {
+        res.status(400).json({ message: MENSAJE_TELEFONO_INVALIDO })
+        return
+    }
+
+    const existe = await prisma.cliente.findFirst({
+        where: { telefono: { in: variantesTelefono(telefonoNormalizado) } }
+    })
     if (existe) {
-        res.status(409).json({ message: 'Ya existe un cliente con ese teléfono' })
+        res.status(409).json({ message: `Ya existe un cliente con ese teléfono: ${existe.nombre}` })
         return
     }
 
     const cliente = await prisma.cliente.create({
-        data: { nombre, telefono, email }
+        data: { nombre, telefono: telefonoNormalizado, email }
     })
 
     res.status(201).json(cliente)
@@ -109,14 +123,23 @@ export async function updateCliente(req: Request, res: Response) {
             return
         }
         const t = telefono.trim()
+        // Sin cambios se deja como está: un teléfono antiguo que no se pueda normalizar
+        // no debe impedir corregir el nombre o el email.
         if (t !== existe.telefono) {
-            const duplicado = await prisma.cliente.findUnique({ where: { telefono: t } })
-            if (duplicado) {
-                res.status(409).json({ message: 'Ya existe un cliente con ese teléfono' })
+            const normalizado = normalizarTelefono(t)
+            if (!normalizado) {
+                res.status(400).json({ message: MENSAJE_TELEFONO_INVALIDO })
                 return
             }
+            const duplicado = await prisma.cliente.findFirst({
+                where: { telefono: { in: variantesTelefono(normalizado) }, NOT: { id: existe.id } }
+            })
+            if (duplicado) {
+                res.status(409).json({ message: `Ya existe un cliente con ese teléfono: ${duplicado.nombre}` })
+                return
+            }
+            data.telefono = normalizado
         }
-        data.telefono = t
     }
     if (email !== undefined) {
         if (email === null || email === '') {

@@ -2,7 +2,7 @@ import { Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
 import { Prisma, EstadoPedido, TipoProducto } from '@prisma/client'
 import { esTransicionValida } from '../lib/transiciones'
-import { formatearFechaEcuador, OFFSET_ECUADOR_MIN, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
+import { claveDiaLocal, formatearFechaEcuador, OFFSET_ECUADOR_MIN, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
 import { resumirCobros } from '../lib/cobros'
 
 const PAGE_SIZE_DEFAULT = 30
@@ -171,6 +171,52 @@ export async function getPedidosHoy(req: Request, res: Response) {
     res.json(pedidos)
 }
 
+// Días hacia adelante que muestra "Próximos", además de hoy.
+const DIAS_PROXIMOS = 7
+
+// GET /pedidos/proximos — pedidos sin cerrar: atrasados, hoy y los siguientes 7 días.
+// `despues` es cuántos hay más adelante, para avisar sin traerlos.
+export async function getPedidosProximos(req: Request, res: Response) {
+    const tz = getTzOffsetMinutes(req) ?? OFFSET_ECUADOR_MIN
+    const limite = rangeForLocalDay(claveDiaLocal(new Date(), tz, DIAS_PROXIMOS), tz)!.lte
+    const pendiente: Prisma.PedidoWhereInput = { estado: { notIn: ESTADOS_CERRADOS } }
+
+    const [pedidos, despues] = await Promise.all([
+        prisma.pedido.findMany({
+            where: { ...pendiente, fechaEntrega: { lte: limite } },
+            include: { cliente: true, producto: true },
+            orderBy: { fechaEntrega: 'asc' },
+        }),
+        prisma.pedido.count({ where: { ...pendiente, fechaEntrega: { gt: limite } } }),
+    ])
+
+    res.json({ pedidos, despues })
+}
+
+// GET /pedidos/por-cobrar — pedidos en firme con saldo. Quedan fuera los borradores (aún
+// no hay trato), los cancelados y los no retirados.
+export async function getPedidosPorCobrar(_req: Request, res: Response) {
+    const pedidos = await prisma.pedido.findMany({
+        where: {
+            estado: { in: ['CONFIRMADO', 'EN_PROCESO', 'LISTO', 'ENTREGADO'] },
+            abono: { lt: prisma.pedido.fields.precio },
+        },
+        include: { cliente: true, producto: true },
+        orderBy: { fechaEntrega: 'asc' },
+    })
+
+    const resumir = (lista: typeof pedidos) =>
+        resumirCobros(lista.map((p) => ({ precio: p.precio.toNumber(), abono: p.abono.toNumber() }))).porCobrar
+    const entregados = pedidos.filter((p) => p.estado === 'ENTREGADO')
+    const porEntregar = pedidos.filter((p) => p.estado !== 'ENTREGADO')
+
+    res.json({
+        total: resumir(pedidos),
+        entregados: { total: resumir(entregados), pedidos: entregados },
+        porEntregar: { total: resumir(porEntregar), pedidos: porEntregar },
+    })
+}
+
 // GET /pedidos/:id
 export async function getPedidoById(req: Request, res: Response) {
     const { id } = req.params
@@ -304,12 +350,33 @@ export async function createPedido(req: Request, res: Response) {
         res.status(400).json({ message: 'clienteId, descripcion, precio y fechaEntrega son requeridos' })
         return
     }
+    if (typeof descripcion !== 'string' || !descripcion.trim()) {
+        res.status(400).json({ message: 'La descripción no puede estar vacía' })
+        return
+    }
+    const precioValidado = Number(precio)
+    if (!Number.isFinite(precioValidado) || precioValidado <= 0) {
+        res.status(400).json({ message: 'Precio inválido' })
+        return
+    }
+    const fechaValidada = new Date(fechaEntrega)
+    if (Number.isNaN(fechaValidada.getTime())) {
+        res.status(400).json({ message: 'Fecha de entrega inválida' })
+        return
+    }
+    // Un pedido nace como borrador o ya confirmado; el resto se alcanza con /estado,
+    // que valida la transición.
+    const estadoInicial: EstadoPedido = estado ?? 'BORRADOR'
+    if (estadoInicial !== 'BORRADOR' && estadoInicial !== 'CONFIRMADO') {
+        res.status(400).json({ message: 'Un pedido nuevo solo puede ser BORRADOR o CONFIRMADO' })
+        return
+    }
 
     // abono es opcional al crear (0 por defecto); nunca mayor que el precio.
     let abonoValidado = 0
     if (abono !== undefined && abono !== null && abono !== '') {
         abonoValidado = Number(abono)
-        if (Number.isNaN(abonoValidado) || abonoValidado < 0 || abonoValidado > Number(precio)) {
+        if (Number.isNaN(abonoValidado) || abonoValidado < 0 || abonoValidado > precioValidado) {
             res.status(400).json({ message: 'Abono inválido (debe estar entre 0 y el precio)' })
             return
         }
@@ -332,12 +399,12 @@ export async function createPedido(req: Request, res: Response) {
             data: {
                 clienteId: Number(clienteId),
                 productoId: productoIdValidado,
-                descripcion,
-                precio: Number(precio),
+                descripcion: descripcion.trim(),
+                precio: precioValidado,
                 abono: abonoValidado,
-                fechaEntrega: new Date(fechaEntrega),
+                fechaEntrega: fechaValidada,
                 notas,
-                estado: estado ?? 'BORRADOR'
+                estado: estadoInicial
             },
             include: { cliente: true, producto: true }
         })

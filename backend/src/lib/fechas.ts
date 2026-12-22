@@ -32,6 +32,11 @@ export function rangeForLocalDay(key: string, tzOffsetMinutes: number): { gte: D
     return { gte: new Date(gteMs), lte: new Date(gteMs + MS_DIA - 1000) }
 }
 
+/** Día local (YYYY-MM-DD) de un instante, con `sumarDias` opcional. */
+export function claveDiaLocal(instante: Date, tzOffsetMinutes: number, sumarDias = 0): string {
+    return new Date(instante.getTime() - tzOffsetMinutes * 60_000 + sumarDias * MS_DIA).toISOString().slice(0, 10)
+}
+
 /** Fecha corta (dd/mm/aaaa) en hora de Ecuador, para textos que se guardan en la base. */
 export function formatearFechaEcuador(fecha: Date): string {
     return fecha.toLocaleDateString('es-EC', {

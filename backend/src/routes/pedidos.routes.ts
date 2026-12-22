@@ -2,6 +2,8 @@ import { Router } from 'express'
 import {
     getPedidos,
     getPedidosHoy,
+    getPedidosPorCobrar,
+    getPedidosProximos,
     getPedidoById,
     createPedido,
     updatePedido,
@@ -18,6 +20,8 @@ import { uploadImagen, manejarErrorUpload } from '../middleware/upload.middlewar
 const router = Router()
 
 router.get('/hoy', getPedidosHoy)
+router.get('/proximos', getPedidosProximos)
+router.get('/por-cobrar', getPedidosPorCobrar)
 router.get('/', getPedidos)
 router.get("/ingresos", getIngresos);
 router.get('/:id', getPedidoById)
