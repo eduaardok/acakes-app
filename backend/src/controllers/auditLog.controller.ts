@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import { Prisma } from '@prisma/client'
 import { prisma } from '../lib/prisma'
+import { OFFSET_ECUADOR_MIN, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
 
 // Fijo en el servidor a propósito: que el cliente pueda pedir pageSize=100000
 // convierte este endpoint en una descarga de toda la auditoría por accidente.
@@ -62,29 +63,27 @@ export async function listarAuditLog(req: Request, res: Response) {
     }
 
     // ─── Rango de fechas ─────────────────────────────
-    // Mismo criterio que getIngresos: el día se toma completo, de 00:00:00 a
-    // 23:59:59, interpretado en la zona del servidor.
+    // Mismo criterio que getIngresos: el día completo, en la hora local de quien consulta.
+    const tz = parseTzOffset(req.header('X-TZ-Offset-Minutes')) ?? OFFSET_ECUADOR_MIN
     const desdeFiltro = texto(desde)
     const hastaFiltro = texto(hasta)
     if (desdeFiltro || hastaFiltro) {
-        const rango: Prisma.DateTimeFilter = {}
+        const rango: { gte?: Date; lte?: Date } = {}
         if (desdeFiltro) {
-            const d = new Date(`${desdeFiltro}T00:00:00`)
-            if (isNaN(d.getTime())) {
+            rango.gte = rangeForLocalDay(desdeFiltro, tz)?.gte
+            if (!rango.gte) {
                 res.status(400).json({ message: 'Formato de "desde" inválido (YYYY-MM-DD)' })
                 return
             }
-            rango.gte = d
         }
         if (hastaFiltro) {
-            const h = new Date(`${hastaFiltro}T23:59:59.999`)
-            if (isNaN(h.getTime())) {
+            rango.lte = rangeForLocalDay(hastaFiltro, tz)?.lte
+            if (!rango.lte) {
                 res.status(400).json({ message: 'Formato de "hasta" inválido (YYYY-MM-DD)' })
                 return
             }
-            rango.lte = h
         }
-        if (rango.gte && rango.lte && (rango.gte as Date) > (rango.lte as Date)) {
+        if (rango.gte && rango.lte && rango.gte > rango.lte) {
             res.status(400).json({ message: '"desde" no puede ser mayor que "hasta"' })
             return
         }

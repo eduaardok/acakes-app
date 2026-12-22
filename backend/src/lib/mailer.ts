@@ -18,3 +18,8 @@ export async function enviarEmail(destinatario: string, asunto: string, html: st
         html,
     })
 }
+
+/** Para poner en el HTML del correo cualquier texto escrito por una persona. */
+export function escaparHtml(texto: string): string {
+    return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}

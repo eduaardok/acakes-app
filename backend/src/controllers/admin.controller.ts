@@ -2,8 +2,8 @@ import { Request, Response } from 'express'
 import bcrypt from 'bcryptjs'
 import { Prisma, RolUsuario } from '@prisma/client'
 import { prisma } from '../lib/prisma'
+import { MIN_PASSWORD_ADMIN, olvidarSesion } from '../lib/sesionAdmin'
 
-const MIN_PASSWORD_LEN = 4
 const BCRYPT_ROUNDS = 10
 
 // Nunca exponer passwordHash: estos selects son la única forma de leer
@@ -60,7 +60,7 @@ const asegurarQuedaAlgunSystemAdmin = async (
         throw new ReglaNegocio(
             400,
             `No se puede ${accion}: es el único SYSTEM_ADMIN del sistema. ` +
-            'Asigná ese rol a otro usuario antes de hacerlo.'
+            'Asigna ese rol a otro usuario antes de hacerlo.'
         )
     }
 }
@@ -87,7 +87,7 @@ const manejarError = (err: unknown, res: Response): void => {
         // Conflicto de serialización: dos operaciones sobre roles a la vez.
         if (err.code === 'P2034') {
             res.status(409).json({
-                message: 'Otra operación modificó los roles al mismo tiempo. Intentá de nuevo.',
+                message: 'Otra operación modificó los roles al mismo tiempo. Intenta de nuevo.',
             })
             return
         }
@@ -121,9 +121,9 @@ export async function crearUsuario(req: Request, res: Response) {
         return
     }
 
-    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LEN) {
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD_ADMIN) {
         res.status(400).json({
-            message: `La contraseña debe tener al menos ${MIN_PASSWORD_LEN} caracteres`,
+            message: `La contraseña debe tener al menos ${MIN_PASSWORD_ADMIN} caracteres`,
         })
         return
     }
@@ -175,7 +175,7 @@ export async function cambiarRoleUsuario(req: Request, res: Response) {
     // su propio rol se deja afuera de estos endpoints al instante.
     if (id === actorId && rol !== RolUsuario.SYSTEM_ADMIN) {
         res.status(400).json({
-            message: 'No podés quitarte a vos mismo el rol SYSTEM_ADMIN. Pedíselo a otro SYSTEM_ADMIN.',
+            message: 'No puedes quitarte tu propio rol SYSTEM_ADMIN. Pídeselo a otro SYSTEM_ADMIN.',
         })
         return
     }
@@ -201,6 +201,8 @@ export async function cambiarRoleUsuario(req: Request, res: Response) {
             })
         })
 
+        // El cambio de permisos vale desde la siguiente petición, sin esperar al token.
+        olvidarSesion(id)
         res.json(usuario)
     } catch (err) {
         manejarError(err, res)
@@ -219,7 +221,7 @@ export async function eliminarUsuario(req: Request, res: Response) {
 
     if (id === actorId) {
         res.status(400).json({
-            message: 'No podés eliminar tu propia cuenta. Pedíselo a otro SYSTEM_ADMIN.',
+            message: 'No puedes eliminar tu propia cuenta. Pídeselo a otro SYSTEM_ADMIN.',
         })
         return
     }
@@ -238,6 +240,7 @@ export async function eliminarUsuario(req: Request, res: Response) {
 
             await tx.usuario.delete({ where: { id } })
         })
+        olvidarSesion(id)
 
         res.status(204).send()
     } catch (err) {

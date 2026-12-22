@@ -3,9 +3,9 @@ import crypto from 'crypto'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { prisma } from '../lib/prisma'
-import { enviarEmail } from '../lib/mailer'
+import { enviarEmail, escaparHtml } from '../lib/mailer'
 
-const MIN_PASSWORD_LEN = 4
+const MIN_PASSWORD_LEN = 8
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000 // 1 hora
 const MENSAJE_OLVIDE_PASSWORD_GENERICO =
     'Si existe una cuenta con ese email, te enviamos un enlace para restablecer tu contraseña.'
@@ -115,7 +115,7 @@ export async function olvidePassword(req: Request, res: Response) {
                 usuario.email,
                 'Restablece tu contraseña — Ainoa\'s Cakes',
                 `
-                    <p>Hola ${usuario.nombre},</p>
+                    <p>Hola ${escaparHtml(usuario.nombre)},</p>
                     <p>Recibimos una solicitud para restablecer tu contraseña. Este enlace es válido por 1 hora:</p>
                     <p><a href="${resetUrl}">${resetUrl}</a></p>
                     <p>Si no fuiste tú, puedes ignorar este email.</p>

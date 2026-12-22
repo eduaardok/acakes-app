@@ -1,6 +1,6 @@
 import { Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
-import { subirImagen, eliminarImagen } from '../lib/supabaseStorage'
+import { ImagenInvalida, limpiarImagenes, subirImagen } from '../lib/supabaseStorage'
 
 // POST /pedidos/:id/imagenes — multipart, campo "imagen" (una foto por request) + descripcion? opcional
 export async function addImagenReferenciaPedido(req: Request, res: Response) {
@@ -35,9 +35,11 @@ export async function addImagenReferenciaPedido(req: Request, res: Response) {
         })
         res.status(201).json(imagen)
     } catch (err) {
-        res.status(500).json({
-            message: err instanceof Error ? err.message : 'Error al subir la imagen',
-        })
+        if (err instanceof ImagenInvalida) {
+            res.status(400).json({ message: err.message })
+            return
+        }
+        throw err
     }
 }
 
@@ -72,15 +74,7 @@ export async function deleteImagenReferenciaPedido(req: Request, res: Response) 
         return
     }
 
-    try {
-        await eliminarImagen(imagen.url)
-    } catch (err) {
-        res.status(500).json({
-            message: err instanceof Error ? err.message : 'Error al eliminar la imagen del almacenamiento',
-        })
-        return
-    }
-
     await prisma.pedidoImagen.delete({ where: { id: imagenId } })
+    await limpiarImagenes([imagen.url])
     res.status(204).send()
 }

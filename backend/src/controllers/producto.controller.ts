@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
 import { Prisma, TipoProducto } from '@prisma/client'
 import { prisma } from '../lib/prisma'
-import { subirImagen, eliminarImagen } from '../lib/supabaseStorage'
+import { ImagenInvalida, eliminarImagen, limpiarImagenes, subirImagen } from '../lib/supabaseStorage'
 import { includeCategorias, aplanarCategorias, parseIdsInput } from '../lib/categoriasProducto'
 import { invalidarCatalogo, invalidarProducto } from '../lib/publicCache'
 
@@ -153,9 +153,11 @@ export async function createProducto(req: Request, res: Response) {
             res.status(400).json({ message: 'Temática u ocasión inválida' })
             return
         }
-        res.status(500).json({
-            message: err instanceof Error ? err.message : 'Error al crear el producto',
-        })
+        if (err instanceof ImagenInvalida) {
+            res.status(400).json({ message: err.message })
+            return
+        }
+        throw err
     }
 }
 
@@ -299,9 +301,11 @@ export async function addImagenesProducto(req: Request, res: Response) {
         res.status(201).json(actualizado)
     } catch (err) {
         await Promise.allSettled(urlsSubidas.map((url) => eliminarImagen(url)))
-        res.status(500).json({
-            message: err instanceof Error ? err.message : 'Error al subir las imágenes',
-        })
+        if (err instanceof ImagenInvalida) {
+            res.status(400).json({ message: err.message })
+            return
+        }
+        throw err
     }
 }
 
@@ -320,16 +324,8 @@ export async function deleteImagenProducto(req: Request, res: Response) {
         return
     }
 
-    try {
-        await eliminarImagen(imagen.url)
-    } catch (err) {
-        res.status(500).json({
-            message: err instanceof Error ? err.message : 'Error al eliminar la imagen del almacenamiento',
-        })
-        return
-    }
-
     await prisma.productoImagen.delete({ where: { id: imagenId } })
+    await limpiarImagenes([imagen.url])
     invalidarCatalogo()
     invalidarProducto(id)
     res.status(204).send()
@@ -471,16 +467,8 @@ export async function deleteProducto(req: Request, res: Response) {
         return
     }
 
-    try {
-        await Promise.all(producto.imagenes.map((img) => eliminarImagen(img.url)))
-    } catch (err) {
-        res.status(500).json({
-            message: err instanceof Error ? err.message : 'Error al eliminar imágenes del almacenamiento',
-        })
-        return
-    }
-
     await prisma.producto.delete({ where: { id } })
+    await limpiarImagenes(producto.imagenes.map((img) => img.url))
     invalidarCatalogo()
     invalidarProducto(id)
     res.status(204).send()

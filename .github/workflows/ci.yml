@@ -16,6 +16,21 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    # Base desechable para las pruebas de la API; nunca la de producción.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
+      DIRECT_URL: postgresql://postgres@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,6 +42,9 @@ jobs:
       - run: npx prisma generate
       - run: npx tsc --noEmit
       - run: npm test
+      # Aplica todas las migraciones desde cero: detecta una rota antes de que llegue a Render.
+      - run: npx prisma migrate deploy
+      - run: npm run test:api
 
   frontend:
     name: Frontend (build)

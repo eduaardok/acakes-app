@@ -1,14 +1,6 @@
 import { Router } from 'express'
-import rateLimit from 'express-rate-limit'
+import { rateLimit } from 'express-rate-limit'
 import { getCatalogo, getProductoDetalle, getResenasProducto } from '../controllers/catalogo.controller'
-import { registroCliente, loginCliente, olvidePassword, restablecerPassword } from '../controllers/clienteAuth.controller'
-import {
-    crearResena,
-    misFavoritos,
-    crearFechaEspecial,
-    getFechasEspeciales,
-    deleteFechaEspecial,
-} from '../controllers/cliente.controller'
 import {
     getLikesProducto,
     likeProducto,
@@ -24,44 +16,43 @@ import {
     quitarCorazon,
 } from '../controllers/interacciones.controller'
 import { registrarClicCotizar } from '../controllers/cotizaciones.controller'
-import { authenticateClienteToken, optionalClienteToken } from '../middleware/auth.cliente.middleware'
+import { optionalClienteToken } from '../middleware/auth.cliente.middleware'
 
 const router = Router()
 
 // Tope holgado para personas; evita que alguien infle el contador de cotizaciones.
 const cotizarLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false })
 
+// Corazones y "me gusta": el visitante se identifica solo con un id que él mismo envía.
+const interaccionLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false })
+
 // ─── Públicas (sin auth) ────────────────────────────────
 router.get('/catalogo', getCatalogo)
 router.get('/producto/:id', getProductoDetalle)
 router.get('/producto/:id/resenas', getResenasProducto)
 router.post('/cotizar/:productoId', cotizarLimiter, registrarClicCotizar)
-router.post('/registro-cliente', registroCliente)
-router.post('/login-cliente', loginCliente)
-router.post('/olvide-password', olvidePassword)
-router.post('/restablecer-password', restablecerPassword)
 
-// ─── Protegidas por JWT de cliente ──────────────────────
-router.post('/producto/:id/resena', authenticateClienteToken, crearResena)
-router.get('/mis-favoritos', authenticateClienteToken, misFavoritos)
-router.post('/fechas-especiales', authenticateClienteToken, crearFechaEspecial)
-router.get('/fechas-especiales', authenticateClienteToken, getFechasEspeciales)
-router.delete('/fechas-especiales/:id', authenticateClienteToken, deleteFechaEspecial)
+// ─── Cuentas de clientes: DESACTIVADAS ──────────────────
+// Registro, login, recuperación de contraseña, reseñas, mis-favoritos y fechas especiales
+// no están montados: el sitio no tiene cuentas de clientes por ahora, y dejarlos abiertos
+// permitía crear cuentas y disparar correos sin límite. El código sigue en
+// clienteAuth.controller.ts y cliente.controller.ts. Al reactivarlo: rate limit en cada
+// ruta y contraseña mínima de 8 caracteres o más.
 
 // ─── Interacciones anónimas o autenticadas (actorId) ────
 router.get('/producto/:id/likes', optionalClienteToken, getLikesProducto)
-router.post('/producto/:id/like', optionalClienteToken, likeProducto)
-router.delete('/producto/:id/like', optionalClienteToken, unlikeProducto)
+router.post('/producto/:id/like', interaccionLimiter, optionalClienteToken, likeProducto)
+router.delete('/producto/:id/like', interaccionLimiter, optionalClienteToken, unlikeProducto)
 router.get('/resenas/likes', optionalClienteToken, getLikesResenas)
-router.post('/resena/:id/like', optionalClienteToken, likeResena)
-router.delete('/resena/:id/like', optionalClienteToken, unlikeResena)
+router.post('/resena/:id/like', interaccionLimiter, optionalClienteToken, likeResena)
+router.delete('/resena/:id/like', interaccionLimiter, optionalClienteToken, unlikeResena)
 // Corazón único (like + favorito en un gesto). Los endpoints /like y /favorito de
 // arriba se conservan por compatibilidad con versiones anteriores del frontend.
 router.get('/producto/:id/corazon', optionalClienteToken, getCorazonProducto)
-router.post('/producto/:id/corazon', optionalClienteToken, ponerCorazon)
-router.delete('/producto/:id/corazon', optionalClienteToken, quitarCorazon)
+router.post('/producto/:id/corazon', interaccionLimiter, optionalClienteToken, ponerCorazon)
+router.delete('/producto/:id/corazon', interaccionLimiter, optionalClienteToken, quitarCorazon)
 router.get('/producto/:id/favorito', optionalClienteToken, getFavoritoProducto)
-router.post('/producto/:id/favorito', optionalClienteToken, favoritoProducto)
-router.delete('/producto/:id/favorito', optionalClienteToken, unfavoritoProducto)
+router.post('/producto/:id/favorito', interaccionLimiter, optionalClienteToken, favoritoProducto)
+router.delete('/producto/:id/favorito', interaccionLimiter, optionalClienteToken, unfavoritoProducto)
 
 export default router

@@ -1,6 +1,6 @@
 import cron from 'node-cron'
 import { prisma } from '../lib/prisma'
-import { enviarEmail } from '../lib/mailer'
+import { enviarEmail, escaparHtml } from '../lib/mailer'
 
 const DIAS_ANTICIPACION = 7
 
@@ -15,8 +15,8 @@ function formatFecha(fecha: Date): string {
 
 function emailHtml(nombre: string, descripcion: string, fecha: Date): string {
     return `
-        <p>Hola ${nombre},</p>
-        <p>Te recordamos que tienes una fecha especial próxima: <strong>${descripcion}</strong>, el ${formatFecha(fecha)}.</p>
+        <p>Hola ${escaparHtml(nombre)},</p>
+        <p>Te recordamos que tienes una fecha especial próxima: <strong>${escaparHtml(descripcion)}</strong>, el ${formatFecha(fecha)}.</p>
         <p>¡Contáctanos si quieres reservar tu pastel a tiempo! 🎂</p>
         <p>— Ainoa's Cakes</p>
     `

@@ -1,0 +1,181 @@
+// Pruebas de la API completa contra un Postgres desechable (DATABASE_URL). Borran datos:
+// se niegan a correr si la base no es local.
+import assert from 'node:assert/strict'
+import type { AddressInfo } from 'node:net'
+import type { Server } from 'node:http'
+import { after, before, test } from 'node:test'
+import bcrypt from 'bcryptjs'
+import jwt from 'jsonwebtoken'
+
+process.env.JWT_SECRET ??= 'solo-para-pruebas'
+process.env.SUPABASE_URL ??= 'http://127.0.0.1:9'
+process.env.SUPABASE_SERVICE_ROLE_KEY ??= 'x'
+if (!/@(127\.0\.0\.1|localhost)[:/]/.test(process.env.DATABASE_URL ?? '')) {
+    throw new Error('test:api solo corre contra una base local (DATABASE_URL en 127.0.0.1)')
+}
+
+const CLAVE = 'clave-de-prueba-1'
+let servidor: Server
+let base = ''
+let prisma: typeof import('../../src/lib/prisma').prisma
+let token = ''
+
+async function pedir(metodo: string, ruta: string, cuerpo?: unknown, cabeceras: Record<string, string> = {}) {
+    const res = await fetch(base + ruta, {
+        method: metodo,
+        headers: {
+            'Content-Type': 'application/json',
+            'X-TZ-Offset-Minutes': '300',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...cabeceras,
+        },
+        body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    })
+    const texto = await res.text()
+    return { status: res.status, body: texto ? JSON.parse(texto) : null }
+}
+const entrar = async (password = CLAVE) => (await pedir('POST', '/auth/login', { email: 'prueba', password })).body.token as string
+
+before(async () => {
+    ;({ prisma } = await import('../../src/lib/prisma'))
+    const { app } = await import('../../src/app')
+    await prisma.auditLog.deleteMany()
+    await prisma.observacion.deleteMany()
+    await prisma.pedido.deleteMany()
+    await prisma.cliente.deleteMany()
+    await prisma.clicCotizar.deleteMany()
+    await prisma.fechaLlena.deleteMany()
+    await prisma.usuario.deleteMany()
+    await prisma.usuario.create({ data: { email: 'prueba', passwordHash: await bcrypt.hash(CLAVE, 4) } })
+    await new Promise<void>((ok) => {
+        servidor = app.listen(0, '127.0.0.1', () => ok())
+    })
+    base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`
+    token = await entrar()
+})
+
+after(async () => {
+    await new Promise((ok) => servidor.close(ok))
+    await prisma.$disconnect()
+})
+
+test('sin token no se entra al panel', async () => {
+    for (const ruta of ['/pedidos', '/clientes', '/productos', '/admin/usuarios']) {
+        assert.equal((await pedir('GET', ruta, undefined, { Authorization: '' })).status, 401, ruta)
+    }
+    const deCliente = jwt.sign({ usuarioId: 1, role: 'cliente' }, process.env.JWT_SECRET!)
+    assert.equal((await pedir('GET', '/pedidos', undefined, { Authorization: `Bearer ${deCliente}` })).status, 403)
+})
+
+test('un ADMIN no entra a la administración del sistema y el intento queda registrado', async () => {
+    assert.equal((await pedir('GET', '/admin/usuarios')).status, 403)
+    await new Promise((ok) => setTimeout(ok, 200))
+    assert.equal(await prisma.auditLog.count({ where: { ruta: '/admin/usuarios' } }), 1)
+})
+
+test('las cuentas de clientes están cerradas', async () => {
+    for (const ruta of ['registro-cliente', 'login-cliente', 'olvide-password', 'restablecer-password']) {
+        assert.equal((await pedir('POST', `/api/public/${ruta}`, {})).status, 404, ruta)
+    }
+})
+
+test('recorrido de un pedido: crear, cobrar, entregar y reportar', async () => {
+    const cliente = await pedir('POST', '/clientes', { nombre: 'Ana', telefono: '099 123 4567' })
+    assert.equal(cliente.body.telefono, '+593991234567')
+    assert.equal((await pedir('POST', '/clientes', { nombre: 'Otra', telefono: '+593991234567' })).status, 409)
+
+    const datos = { clienteId: cliente.body.id, descripcion: 'Pastel', fechaEntrega: '2026-12-31T20:00:00-05:00' }
+    assert.equal((await pedir('POST', '/pedidos', { ...datos, precio: -1 })).status, 400)
+    assert.equal((await pedir('POST', '/pedidos', { ...datos, precio: 10, abono: 11 })).status, 400)
+    assert.equal((await pedir('POST', '/pedidos', { ...datos, precio: 10, estado: 'ENTREGADO' })).status, 400)
+
+    const { body: pedido } = await pedir('POST', '/pedidos', { ...datos, precio: 40, abono: 20, estado: 'CONFIRMADO' })
+    assert.equal((await pedir('GET', '/pedidos/por-cobrar')).body.porEntregar.total, 20)
+    assert.equal((await pedir('PATCH', `/pedidos/${pedido.id}/estado`, { estado: 'ENTREGADO' })).status, 200)
+    assert.equal((await pedir('PATCH', `/pedidos/${pedido.id}/estado`, { estado: 'CONFIRMADO' })).status, 400)
+    assert.equal((await pedir('GET', '/pedidos/por-cobrar')).body.entregados.total, 20)
+
+    // Entrega de la noche del 31: cuenta en diciembre, no en enero.
+    const dic = (await pedir('GET', '/pedidos/ingresos?desde=2026-12-31&hasta=2026-12-31')).body
+    assert.deepEqual([dic.total, dic.cobrado, dic.porCobrar], [40, 20, 20])
+    assert.equal((await pedir('GET', '/pedidos/ingresos?desde=2027-01-01&hasta=2027-01-31')).body.total, 0)
+})
+
+test('no retirado deja su observación en la ficha del cliente', async () => {
+    const { body: c } = await pedir('POST', '/clientes', { nombre: 'Luis', telefono: '+57 300 123 4567' })
+    const { body: p } = await pedir('POST', '/pedidos', {
+        clienteId: c.id, descripcion: 'Pastel', precio: 10, estado: 'CONFIRMADO', fechaEntrega: '2026-12-01T20:00:00-05:00',
+    })
+    assert.equal((await pedir('PATCH', `/pedidos/${p.id}/estado`, { estado: 'NO_RETIRADO' })).status, 200)
+    const ficha = (await pedir('GET', `/clientes/${c.id}`)).body
+    assert.match(ficha.observaciones[0].descripcion, /01\/12\/2026/)
+})
+
+test('solo se auditan los cambios, no las lecturas', async () => {
+    await prisma.auditLog.deleteMany()
+    await pedir('GET', '/clientes')
+    await pedir('PUT', '/pedidos/fechas-llenas/2027-02-14', {})
+    await new Promise((ok) => setTimeout(ok, 200))
+    const filas = await prisma.auditLog.findMany()
+    assert.deepEqual(filas.map((f) => [f.metodo, f.ruta]), [['PUT', '/pedidos/fechas-llenas/2027-02-14']])
+    assert.ok(filas[0].usuarioId)
+    assert.deepEqual((await pedir('GET', '/pedidos/fechas-llenas')).body, ['2027-02-14'])
+})
+
+test('la limpieza borra solo la actividad de más de 90 días', async () => {
+    const { limpiarRegistros } = await import('../../src/jobs/limpiarRegistros')
+    await prisma.auditLog.deleteMany()
+    const hace = (dias: number) => new Date(Date.now() - dias * 86_400_000)
+    await prisma.auditLog.createMany({
+        data: [91, 89, 0].map((d) => ({ ruta: `/${d}`, metodo: 'POST', creadoEn: hace(d) })),
+    })
+    assert.equal(await limpiarRegistros(), 1)
+    assert.equal(await prisma.auditLog.count(), 2)
+})
+
+test('un archivo que no es foto se rechaza aunque diga serlo', async () => {
+    const form = new FormData()
+    form.set('nombre', 'Falso')
+    form.set('imagenes', new Blob(['<script>alert(1)</script>'], { type: 'image/png' }), 'a.png')
+    const res = await fetch(`${base}/productos`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form })
+    assert.equal(res.status, 400)
+    assert.equal(await prisma.producto.count({ where: { nombre: 'Falso' } }), 0)
+})
+
+test('un visitante con id inventado no se guarda', async () => {
+    const res = await pedir('POST', '/api/public/producto/1/corazon', undefined, { 'X-Visitante-Id': 'x'.repeat(500) })
+    assert.equal(res.status, 400)
+})
+
+test('cambiar la contraseña cierra las demás sesiones y conserva la propia', async () => {
+    const otroEquipo = await entrar()
+    // Token emitido antes de que existiera la versión: sigue valiendo hasta el cambio.
+    const { id } = await prisma.usuario.findFirstOrThrow()
+    const antiguo = jwt.sign({ usuarioId: id, email: 'prueba', role: 'admin' }, process.env.JWT_SECRET!)
+    assert.equal((await pedir('GET', '/auth/me', undefined, { Authorization: `Bearer ${antiguo}` })).status, 200)
+
+    assert.equal((await pedir('PATCH', '/auth/me', { passwordActual: CLAVE, passwordNueva: 'corta' })).status, 400)
+    const cambio = await pedir('PATCH', '/auth/me', { passwordActual: CLAVE, passwordNueva: 'otra-clave-larga' })
+    assert.equal(cambio.status, 200)
+    assert.deepEqual(Object.keys(cambio.body.usuario).sort(), ['creadoEn', 'email', 'id'])
+
+    for (const viejo of [otroEquipo, antiguo, token]) {
+        assert.equal((await pedir('GET', '/auth/me', undefined, { Authorization: `Bearer ${viejo}` })).status, 401)
+    }
+    token = cambio.body.token
+    assert.equal((await pedir('GET', '/auth/me')).status, 200)
+})
+
+test('un usuario eliminado pierde el acceso', async () => {
+    const { id } = await prisma.usuario.findFirstOrThrow()
+    const { olvidarSesion } = await import('../../src/lib/sesionAdmin')
+    await prisma.usuario.delete({ where: { id } })
+    olvidarSesion(id)
+    assert.equal((await pedir('GET', '/pedidos')).status, 401)
+})
+
+test('el login se bloquea tras 5 intentos fallidos', async () => {
+    const estados: number[] = []
+    for (let i = 0; i < 6; i++) estados.push((await pedir('POST', '/auth/login', { email: 'nadie', password: 'x' })).status)
+    assert.deepEqual(estados, [401, 401, 401, 401, 401, 429])
+})

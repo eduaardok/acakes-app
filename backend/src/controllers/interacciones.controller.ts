@@ -9,12 +9,16 @@ import { PAGE_SIZE_MAX, parseIdsCsv } from './catalogo.controller'
 // definir un límite nuevo y arbitrario.
 const RESENAS_LIKES_IDS_MAX = PAGE_SIZE_MAX
 
+const FORMATO_VISITANTE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
 // Resuelve actorId a partir del JWT de cliente opcional (req.usuarioCliente,
 // adjuntado por optionalClienteToken si vino y era válido) o del header
 // X-Visitante-Id. Responde 400 y devuelve null si no hay ninguno de los dos.
 function resolveActorId(req: Request, res: Response): string | null {
     const usuarioId = req.usuarioCliente?.usuarioId
-    const visitanteId = req.header('X-Visitante-Id') || undefined
+    // El frontend manda un UUID: cualquier otra cosa se ignora en vez de guardarse.
+    const crudo = req.header('X-Visitante-Id')
+    const visitanteId = crudo && FORMATO_VISITANTE.test(crudo) ? crudo : undefined
 
     try {
         return buildActorId(usuarioId, visitanteId)

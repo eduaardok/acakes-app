@@ -60,6 +60,8 @@ model Usuario {
   email        String     @unique
   passwordHash String
   role         RolUsuario @default(ADMIN)
+  // Va dentro del token: al subirlo (cambio de contraseña) dejan de servir los anteriores.
+  tokenVersion Int        @default(0)
   creadoEn     DateTime   @default(now())
 }
 
@@ -93,6 +95,10 @@ model Pedido {
   // borrar el producto no debe romper ni borrar el pedido histórico.
   producto      Producto?      @relation(fields: [productoId], references: [id], onDelete: SetNull)
   imagenes      PedidoImagen[]
+
+  @@index([fechaEntrega])
+  @@index([estado, fechaEntrega])
+  @@index([clienteId])
 }
 
 // Fotos de referencia/evidencia subidas por el admin (ej. al entregar el
@@ -274,6 +280,8 @@ model AuditLog {
   userAgent String?
   usuarioId Int?
   creadoEn  DateTime @default(now())
+
+  @@index([creadoEn])
 }
 
 // Toques en "Cotizar" del sitio público, sumados por día y producto. Sin datos de quién.

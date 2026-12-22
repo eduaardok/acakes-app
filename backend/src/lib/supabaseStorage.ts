@@ -26,6 +26,13 @@ const SUFIJO_PRINCIPAL = `-w${ANCHO_PRINCIPAL}.webp`
 // Imagen para compartir en WhatsApp/Facebook (ver vistaPrevia.ts). Solo fotos de productos.
 const SUFIJO_PREVIA = '-og.jpg'
 
+/** El archivo no es una foto JPEG, PNG o WebP, aunque lo diga su nombre. */
+export class ImagenInvalida extends Error {
+    constructor() {
+        super('Ese archivo no es una foto válida (JPEG, PNG o WebP)')
+    }
+}
+
 sharp.cache(false)
 sharp.concurrency(1) // Render free: 0.1 CPU / 512 MB, mejor una tarea a la vez
 
@@ -42,6 +49,10 @@ export async function subirImagen(
     const anchos = carpeta === 'productos' ? ANCHOS_PRODUCTO : ANCHOS_PEDIDO
     const base = `${carpeta}/${Date.now()}-${crypto.randomBytes(8).toString('hex')}`
     const subidas: string[] = []
+
+    // El tipo que declara el navegador se puede falsear: manda lo que sharp encuentra adentro.
+    const { format } = await sharp(buffer).metadata().catch(() => ({ format: undefined }))
+    if (!format || !['jpeg', 'png', 'webp'].includes(format)) throw new ImagenInvalida()
 
     try {
         const original = sharp(buffer, { failOn: 'none' }).rotate()
@@ -127,6 +138,17 @@ export async function eliminarImagen(url: string): Promise<void> {
     const { error } = await supabase.storage.from(BUCKET).remove(rutas)
     if (error) {
         throw new Error(`No se pudo eliminar la imagen de Storage: ${error.message}`)
+    }
+}
+
+/**
+ * Limpia archivos de filas que ya se borraron de la base. Va después de borrar la fila: si
+ * falla queda un archivo suelto (inofensivo), y no una foto rota a la vista.
+ */
+export async function limpiarImagenes(urls: string[]): Promise<void> {
+    const resultados = await Promise.allSettled(urls.map(eliminarImagen))
+    for (const r of resultados) {
+        if (r.status === 'rejected') console.error('[storage] archivo sin borrar:', r.reason)
     }
 }
 

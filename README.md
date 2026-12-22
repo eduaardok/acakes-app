@@ -138,6 +138,10 @@ frontend/src/
 - **Vista previa al compartir** — Cada foto de producto se guarda también como `-og.jpg` (1200x630). Para las subidas antes: `npm run generar-previas` en `backend` (simulacro por defecto; `-- --ejecutar` para crearlas).
 - **Toques en "Cotizar"** — Contador por día y producto (`ClicCotizar`), sin datos personales. Se ve en Productos.
 - **Días llenos** — Se marcan en el calendario del panel y viajan en `catalogo.json`; el sitio los avisa al cotizar, sin bloquear.
+- **Sesiones del panel** — El token dura 7 días, pero en cada petición se comprueba en la base (con un minuto de memoria) que el usuario exista, su rol y su `tokenVersion`. Cambiar la contraseña cierra las demás sesiones. Contraseña mínima: 10 caracteres.
+- **Auditoría** — Guarda los cambios y los intentos rechazados, no las lecturas; se borra a los 90 días.
+- **Cuentas de clientes desactivadas** — Sus rutas no están montadas (`backend/src/routes/public.routes.ts` explica cómo reactivarlas). El código se conserva.
+- **Pruebas** — En `backend`: `npm test` (sin base) y `npm run test:api` (recorre la API completa; exige un Postgres local y desechable en `DATABASE_URL`, porque borra datos). El CI corre ambas y aplica todas las migraciones desde cero.
 - **Respaldos** — Copia nocturna cifrada y probada con GitHub Actions. Configuración y restauración en `docs/respaldos.md`.
 - **Sin precios en el catálogo público** — Regla de negocio aplicada de forma consistente en todo el código público; la cotización siempre pasa por WhatsApp.
 
