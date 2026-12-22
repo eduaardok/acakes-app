@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
 import type { EstadoPedido } from "./usePedidosHoy";
 import type { TipoProducto } from "../lib/tipoProducto";
@@ -28,7 +28,7 @@ export function usePedido(id: string) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const fetchPedido = async () => {
+    const fetchPedido = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
@@ -39,11 +39,11 @@ export function usePedido(id: string) {
         } finally {
             setLoading(false);
         }
-    };
+    }, [id]);
 
     useEffect(() => {
-        fetchPedido();
-    }, [id]);
+        void fetchPedido();
+    }, [fetchPedido]);
 
     return { pedido, loading, error, refetch: fetchPedido };
 }

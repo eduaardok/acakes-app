@@ -5,6 +5,8 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import type { ProductoDetalle } from "../hooks/useProducto";
 import type { Categoria } from "../hooks/useCategorias";
 import { comprimirFotos } from "../lib/comprimirFoto";
+import { BotonSobreFoto } from "../components/BotonSobreFoto";
+import { BotonSubirFoto } from "../components/BotonSubirFoto";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 import { CategoriasPicker } from "../components/CategoriasPicker";
@@ -122,43 +124,29 @@ export default function NuevoProducto() {
                     </h2>
 
                     {previews.length > 0 && (
-                        <div className="grid grid-cols-4 gap-2">
+                        <div className="grid grid-cols-3 gap-2">
                             {previews.map((url, i) => (
                                 <div key={url} className="relative aspect-square rounded-xl overflow-hidden bg-gray-100">
                                     <img src={url} alt="" className="h-full w-full object-cover" />
-                                    <button
-                                        type="button"
-                                        onClick={() => quitarArchivo(i)}
-                                        className="absolute top-1 right-1 bg-black/60 text-white rounded-full h-6 w-6 flex items-center justify-center"
-                                        aria-label="Quitar foto"
-                                    >
-                                        <TrashIcon className="h-3.5 w-3.5" />
-                                    </button>
+                                    <BotonSobreFoto esquina="derecha" onClick={() => quitarArchivo(i)} aria-label="Quitar foto">
+                                        <TrashIcon className="h-4 w-4" />
+                                    </BotonSobreFoto>
                                 </div>
                             ))}
                         </div>
                     )}
 
                     {archivos.length < MAX_IMAGENES && (
-                        <label className="flex items-center justify-center gap-2 border-2 border-dashed border-gray-200 rounded-xl py-4 text-sm text-gray-500 cursor-pointer active:bg-gray-50">
-                            Agregar fotos
-                            <input
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp"
-                                multiple
-                                className="hidden"
-                                onChange={(e) => handleFiles(e.target.files)}
-                            />
-                        </label>
+                        <BotonSubirFoto texto="Agregar fotos" multiple onArchivos={handleFiles} />
                     )}
                     <p className="text-sm text-gray-500 px-0.5">
-                        Hasta {MAX_IMAGENES} imágenes, máximo 5MB cada una (JPEG, PNG o WEBP).
+                        Hasta {MAX_IMAGENES} fotos.
                     </p>
                 </section>
 
                 {error && (
                     <div className="bg-red-50 rounded-xl p-3 text-center">
-                        <p className="text-sm text-red-600">{error}</p>
+                        <p className="text-sm text-red-700">{error}</p>
                     </div>
                 )}
 

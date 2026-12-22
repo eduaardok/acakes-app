@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useConfirmar } from "../hooks/useConfirmar";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useCategorias, type Categoria, type TipoCategoria } from "../hooks/useCategorias";
 import { IconButton } from "../components/IconButton";
@@ -61,8 +62,15 @@ function CategoriaSection({
         }
     };
 
+    const confirmar = useConfirmar();
     const handleEliminar = async (categoria: Categoria) => {
-        if (!window.confirm(`¿Eliminar "${categoria.nombre}"?`)) return;
+        const si = await confirmar({
+            titulo: `¿Eliminar "${categoria.nombre}"?`,
+            texto: "Solo se puede si ningún producto la usa.",
+            confirmar: "Eliminar",
+            destructivo: true,
+        });
+        if (!si) return;
         setEliminandoId(categoria.id);
         setErrorAccion(null);
         try {
@@ -83,6 +91,7 @@ function CategoriaSection({
                     type="text"
                     value={nuevoNombre}
                     onChange={(e) => setNuevoNombre(e.target.value)}
+                    aria-label={`Nueva ${singular}`}
                     placeholder={`Nueva ${singular}`}
                     className="min-w-0 flex-1 border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                 />
@@ -97,7 +106,7 @@ function CategoriaSection({
                 </Button>
             </div>
 
-            {errorAccion && <p className="text-sm text-red-600">{errorAccion}</p>}
+            {errorAccion && <p className="text-sm text-red-700">{errorAccion}</p>}
 
             <div className="bg-white rounded-2xl ring-1 ring-black/5 divide-y divide-gray-100">
                 {loading && (
@@ -107,7 +116,7 @@ function CategoriaSection({
                     </div>
                 )}
 
-                {error && !loading && <p className="p-4 text-sm text-red-600">{error}</p>}
+                {error && !loading && <p className="p-4 text-sm text-red-700">{error}</p>}
 
                 {!loading && !error && categorias.length === 0 && (
                     <p className="p-4 text-sm text-gray-500">Sin categorías todavía.</p>
@@ -120,6 +129,7 @@ function CategoriaSection({
                                 <>
                                     <input
                                         type="text"
+                                        aria-label="Nombre de la categoría"
                                         value={nombreEdit}
                                         onChange={(e) => setNombreEdit(e.target.value)}
                                         className="min-w-0 flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
@@ -147,7 +157,7 @@ function CategoriaSection({
                                     <IconButton
                                         type="button"
                                         onClick={() => abrirEdicion(categoria)}
-                                        aria-label="Editar"
+                                        aria-label={`Editar ${categoria.nombre}`}
                                     >
                                         <PencilIcon />
                                     </IconButton>
@@ -156,7 +166,7 @@ function CategoriaSection({
                                         variant="danger"
                                         onClick={() => handleEliminar(categoria)}
                                         disabled={eliminandoId === categoria.id}
-                                        aria-label="Eliminar"
+                                        aria-label={`Eliminar ${categoria.nombre}`}
                                     >
                                         {eliminandoId === categoria.id ? <Spinner className="h-4 w-4" /> : <TrashIcon />}
                                     </IconButton>

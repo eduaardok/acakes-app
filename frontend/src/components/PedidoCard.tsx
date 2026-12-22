@@ -1,4 +1,5 @@
 import type { PedidoHoy } from "../hooks/usePedidosHoy";
+import { ESTADO_CONFIG } from "../lib/estadoPedido";
 import { estadoPago, formatoDinero, muestraPago, PAGO_CONFIG, saldo } from "../lib/pago";
 
 interface Props {
@@ -9,16 +10,6 @@ interface Props {
     /** Retraso opcional (ms) para escalonar la animación de entrada en una lista. */
     animationDelayMs?: number;
 }
-
-const estadoConfig = {
-    BORRADOR:    { label: "Borrador",    bg: "bg-gray-100",    text: "text-gray-600" },
-    CONFIRMADO:  { label: "Confirmado",  bg: "bg-blue-100",    text: "text-blue-700" },
-    EN_PROCESO:  { label: "En proceso",  bg: "bg-yellow-100",  text: "text-yellow-700" },
-    LISTO:       { label: "¡Listo!",     bg: "bg-green-100",   text: "text-green-700" },
-    ENTREGADO:   { label: "Entregado",   bg: "bg-emerald-100", text: "text-emerald-700" },
-    CANCELADO:   { label: "Cancelado",   bg: "bg-red-100",     text: "text-red-700" },
-    NO_RETIRADO: { label: "No retirado", bg: "bg-orange-100",  text: "text-orange-700" },
-} as const;
 
 function formatHora(fechaISO: string): string {
     const fecha = new Date(fechaISO);
@@ -42,7 +33,7 @@ function formatFechaEntregaLista(fechaISO: string): string {
 }
 
 export function PedidoCard({ pedido, onClick, mostrarFechaDeEntrega, animationDelayMs }: Props) {
-    const config = estadoConfig[pedido.estado];
+    const config = ESTADO_CONFIG[pedido.estado];
 
     return (
         <button

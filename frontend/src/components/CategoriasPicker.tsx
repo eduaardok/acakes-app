@@ -127,7 +127,7 @@ export function CategoriasPicker({ tematicas, ocasiones, onChangeTematicas, onCh
                     </button>
                 </div>
             )}
-            {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+            {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
         </div>
     );
 }

@@ -86,7 +86,7 @@ export default function RegistroCliente() {
                             </div>
 
                             {error && (
-                                <div className="animate-rise-in rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
+                                <div className="animate-rise-in rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
                                     {error}
                                 </div>
                             )}

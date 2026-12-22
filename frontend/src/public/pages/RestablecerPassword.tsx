@@ -46,7 +46,7 @@ export default function RestablecerPassword() {
                         <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] text-gray-900">Crea una nueva contraseña</h1>
 
                         {!token ? (
-                            <div className="mt-6 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
+                            <div className="mt-6 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
                                 Este enlace es inválido. Solicita uno nuevo desde{" "}
                                 <Link to="/olvide-password" className="font-medium underline">
                                     recuperar contraseña
@@ -90,7 +90,7 @@ export default function RestablecerPassword() {
                                 </div>
 
                                 {error && (
-                                    <div className="animate-rise-in rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
+                                    <div className="animate-rise-in rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">
                                         {error}
                                     </div>
                                 )}

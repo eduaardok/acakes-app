@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { MIN_PASSWORD_ADMIN } from "../lib/password";
 import { Button } from "../components/Button";
 import { Skeleton } from "../components/Skeleton";
 import { PasswordInput } from "../components/PasswordInput";
@@ -19,8 +20,6 @@ interface RespuestaUpdateMe {
     usuario: UsuarioMe;
 }
 
-// Mismo mínimo que el backend (MIN_PASSWORD_LEN en auth.controller.ts).
-const MIN_PASSWORD = 4;
 
 // El backend responde 401 cuando la contraseña actual no es correcta; sin esto
 // api.ts cerraba la sesión y mandaba al login por un simple error de tipeo.
@@ -137,8 +136,8 @@ export default function Cuenta() {
     // Errores por campo: se muestran después del primer intento de guardar,
     // salvo "no coinciden", que ayuda desde que se escribe la confirmación.
     const errorNueva =
-        intentoPassword && passwordNueva.length > 0 && passwordNueva.length < MIN_PASSWORD
-            ? `Usa al menos ${MIN_PASSWORD} caracteres`
+        intentoPassword && passwordNueva.length > 0 && passwordNueva.length < MIN_PASSWORD_ADMIN
+            ? `Usa al menos ${MIN_PASSWORD_ADMIN} caracteres`
             : intentoPassword && !passwordNueva
               ? "Escribe la nueva contraseña"
               : null;
@@ -165,7 +164,7 @@ export default function Cuenta() {
         setIntentoPassword(true);
         if (
             !passwordActual ||
-            passwordNueva.length < MIN_PASSWORD ||
+            passwordNueva.length < MIN_PASSWORD_ADMIN ||
             passwordNueva !== passwordNueva2
         ) {
             return;
@@ -216,7 +215,7 @@ export default function Cuenta() {
 
                 {!cargandoPerfil && !perfilCargado && errorPerfil && (
                     <div className="bg-red-50 rounded-xl p-4 text-center space-y-3">
-                        <p className="text-sm text-red-600">{errorPerfil}</p>
+                        <p className="text-sm text-red-700">{errorPerfil}</p>
                         <button
                             type="button"
                             onClick={() => {
@@ -286,7 +285,7 @@ export default function Cuenta() {
                                         ayuda="Para confirmar que eres tú."
                                     />
                                     {errorUsuario && (
-                                        <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-600">
+                                        <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
                                             {errorUsuario}
                                         </div>
                                     )}
@@ -368,7 +367,7 @@ export default function Cuenta() {
                                         value={passwordNueva}
                                         onChange={setPasswordNueva}
                                         autoComplete="new-password"
-                                        ayuda={`Al menos ${MIN_PASSWORD} caracteres.`}
+                                        ayuda={`Al menos ${MIN_PASSWORD_ADMIN} caracteres. Se cerrará la sesión en otros equipos.`}
                                         error={errorNueva}
                                     />
                                     <PasswordInput
@@ -379,7 +378,7 @@ export default function Cuenta() {
                                         error={errorConfirmacion}
                                     />
                                     {errorPassword && (
-                                        <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-600">
+                                        <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
                                             {errorPassword}
                                         </div>
                                     )}

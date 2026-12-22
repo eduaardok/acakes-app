@@ -80,7 +80,7 @@ export default function Login() {
                     />
 
                     {error && (
-                        <div className="animate-rise-in bg-red-50 text-red-600 text-sm rounded-xl px-4 py-3">
+                        <div className="animate-rise-in bg-red-50 text-red-700 text-sm rounded-xl px-4 py-3">
                             {error}
                         </div>
                     )}

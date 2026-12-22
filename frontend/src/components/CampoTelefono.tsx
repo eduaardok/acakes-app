@@ -45,7 +45,7 @@ export function CampoTelefono({ value, onChange, id, autoComplete = "off" }: Pro
                 id={idNota}
                 aria-live="polite"
                 className={`mt-1 min-h-10 px-0.5 text-sm ${
-                    detectado ? "font-medium text-emerald-700" : conError ? "text-red-600" : "text-gray-600"
+                    detectado ? "font-medium text-emerald-700" : conError ? "text-red-700" : "text-gray-600"
                 }`}
             >
                 {detectado

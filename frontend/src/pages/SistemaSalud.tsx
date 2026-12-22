@@ -18,7 +18,7 @@ const TEXTO_ESTADO: Record<Estado, string> = {
     ok: "text-green-700",
     atencion: "text-amber-700",
     falla: "text-red-700",
-    sinDato: "text-gray-400",
+    sinDato: "text-gray-600",
 };
 
 // Umbrales: Render (Virginia) <-> Supabase (São Paulo) ronda los 150-250 ms
@@ -86,7 +86,7 @@ function Indicador({
                 </p>
             </div>
             <p className={`mt-2 text-sm font-semibold ${TEXTO_ESTADO[estado]}`}>{resumen}</p>
-            {detalle && <div className="mt-1 space-y-0.5 text-xs text-gray-400">{detalle}</div>}
+            {detalle && <div className="mt-1 space-y-0.5 text-xs text-gray-600">{detalle}</div>}
         </div>
     );
 }
@@ -136,7 +136,7 @@ export default function SistemaSalud() {
                         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                             Salud del sistema
                         </h2>
-                        <p className="mt-1 text-xs text-gray-400">
+                        <p className="mt-1 text-xs text-gray-600">
                             Medido en este instante. No se actualiza solo: pulsa refrescar.
                         </p>
                     </div>
@@ -164,7 +164,7 @@ export default function SistemaSalud() {
 
                 {!loading && error && (
                     <div className="rounded-2xl bg-red-50 p-4 text-center">
-                        <p className="text-sm text-red-600">{error}</p>
+                        <p className="text-sm text-red-700">{error}</p>
                     </div>
                 )}
 
@@ -270,7 +270,7 @@ export default function SistemaSalud() {
                             );
                         })()}
 
-                        <p className="px-1 text-xs text-gray-300">
+                        <p className="px-1 text-xs text-gray-600">
                             Snapshot de{" "}
                             {new Date(data.generadoEn).toLocaleTimeString("es-EC", {
                                 hour: "2-digit",

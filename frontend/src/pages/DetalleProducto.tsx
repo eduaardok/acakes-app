@@ -3,13 +3,17 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useProducto, type ProductoDetalle } from "../hooks/useProducto";
 import type { Categoria } from "../hooks/useCategorias";
+import { useConfirmar } from "../hooks/useConfirmar";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { comprimirFotos } from "../lib/comprimirFoto";
+import { BotonSobreFoto } from "../components/BotonSobreFoto";
+import { BotonSubirFoto } from "../components/BotonSubirFoto";
+import { Dialogo } from "../components/Dialogo";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { Spinner } from "../components/Spinner";
-import { CakeIcon, TrashIcon, DotsVerticalIcon, XIcon } from "../components/icons";
+import { CakeIcon, TrashIcon, DotsVerticalIcon } from "../components/icons";
 import { CategoriasPicker } from "../components/CategoriasPicker";
 import { TipoProductoSelect } from "../components/TipoProductoSelect";
 import { BuscadorProducto, type ProductoVinculado } from "../components/BuscadorProducto";
@@ -85,6 +89,8 @@ export default function DetalleProducto() {
         }
     };
 
+    const confirmar = useConfirmar();
+
     const handleAgregarFotos = async (files: FileList | null) => {
         if (!files || files.length === 0 || !producto) return;
         const disponibles = MAX_IMAGENES - producto.imagenes.length;
@@ -106,7 +112,8 @@ export default function DetalleProducto() {
     };
 
     const handleEliminarImagen = async (imagenId: number) => {
-        if (!window.confirm("¿Eliminar esta foto? Esta acción no se puede deshacer.")) return;
+        const si = await confirmar({ titulo: "¿Eliminar esta foto?", texto: "No se puede deshacer.", confirmar: "Eliminar", destructivo: true });
+        if (!si) return;
         setEliminandoImagenId(imagenId);
         setErrorFotos(null);
         try {
@@ -167,7 +174,13 @@ export default function DetalleProducto() {
     };
 
     const handleEliminarProducto = async () => {
-        if (!window.confirm("¿Eliminar este producto y todas sus fotos? Esta acción no se puede deshacer.")) return;
+        const si = await confirmar({
+            titulo: "¿Eliminar este producto?",
+            texto: "Se borran también sus fotos y deja de verse en el sitio. No se puede deshacer.",
+            confirmar: "Eliminar",
+            destructivo: true,
+        });
+        if (!si) return;
         setEliminandoProducto(true);
         try {
             await api.del(`/productos/${id}`);
@@ -198,7 +211,7 @@ export default function DetalleProducto() {
     if (error || !producto) {
         return (
             <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-3">
-                <p className="text-red-600 text-sm">{error ?? "Producto no encontrado"}</p>
+                <p className="text-red-700 text-sm">{error ?? "Producto no encontrado"}</p>
                 <button onClick={() => navigate(-1)} className="text-sm text-gray-500 underline">
                     Volver
                 </button>
@@ -225,7 +238,7 @@ export default function DetalleProducto() {
                 {/* Fotos */}
                 <section className="space-y-2">
                     {producto.imagenes.length > 0 ? (
-                        <div className="grid grid-cols-4 gap-2">
+                        <div className="grid grid-cols-3 gap-2">
                             {producto.imagenes.map((img, i) => (
                                 <div
                                     key={img.id}
@@ -241,49 +254,43 @@ export default function DetalleProducto() {
                                     }}
                                 >
                                     <img src={urlVariante(img.url, 400)} alt="" className="h-full w-full rounded-xl object-cover" />
-                                    <button
-                                        type="button"
+                                    <BotonSobreFoto
+                                        esquina="izquierda"
                                         onClick={() => setMenuImagenId(menuImagenId === img.id ? null : img.id)}
-                                        className="absolute top-1 left-1 bg-black/60 text-white rounded-full h-6 w-6 flex items-center justify-center"
                                         aria-label="Más opciones de esta foto"
                                         aria-expanded={menuImagenId === img.id}
                                     >
-                                        <DotsVerticalIcon className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleEliminarImagen(img.id)}
-                                        disabled={eliminandoImagenId === img.id}
-                                        className="absolute top-1 right-1 bg-black/60 text-white rounded-full h-6 w-6 flex items-center justify-center disabled:opacity-50"
+                                        <DotsVerticalIcon className="h-4 w-4" />
+                                    </BotonSobreFoto>
+                                    <BotonSobreFoto
+                                        esquina="derecha"
+                                        cargando={eliminandoImagenId === img.id}
+                                        onClick={() => void handleEliminarImagen(img.id)}
                                         aria-label="Eliminar foto"
                                     >
-                                        {eliminandoImagenId === img.id ? (
-                                            <Spinner className="h-3.5 w-3.5" />
-                                        ) : (
-                                            <TrashIcon className="h-3.5 w-3.5" />
-                                        )}
-                                    </button>
+                                        <TrashIcon className="h-4 w-4" />
+                                    </BotonSobreFoto>
 
                                     {menuImagenId === img.id && (
                                         // El menú (w-36) es más ancho que la celda, así que en la
                                         // última columna se ancla a la derecha y abre hacia adentro;
                                         // si no, se sale de la pantalla.
                                         <div
-                                            className={`absolute top-8 z-20 w-36 overflow-hidden rounded-xl ring-1 ring-black/5 bg-white shadow-lg ${
-                                                i % 4 === 3 ? "right-1" : "left-1"
+                                            className={`absolute top-10 z-20 w-44 overflow-hidden rounded-xl ring-1 ring-black/5 bg-white shadow-lg ${
+                                                i % 3 === 2 ? "right-1" : "left-1"
                                             }`}
                                         >
                                             <button
                                                 type="button"
                                                 onClick={() => abrirSepararModal(img.id)}
-                                                className="block w-full px-3 py-2 text-left text-sm text-gray-700 hover:bg-pink-50"
+                                                className="block w-full px-3 py-3 text-left text-base text-gray-700 hover:bg-pink-50"
                                             >
                                                 Separar como producto nuevo
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => abrirMoverModal(img.id)}
-                                                className="block w-full border-t border-gray-100 px-3 py-2 text-left text-sm text-gray-700 hover:bg-pink-50"
+                                                className="block w-full border-t border-gray-100 px-3 py-3 text-left text-base text-gray-700 hover:bg-pink-50"
                                             >
                                                 Mover a otro producto
                                             </button>
@@ -300,19 +307,9 @@ export default function DetalleProducto() {
                     )}
 
                     {producto.imagenes.length < MAX_IMAGENES && (
-                        <label className="flex items-center justify-center gap-2 border-2 border-dashed border-gray-200 rounded-xl py-3 text-sm text-gray-500 cursor-pointer active:bg-gray-50">
-                            {subiendoFotos ? "Subiendo..." : "Agregar fotos"}
-                            <input
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp"
-                                multiple
-                                className="hidden"
-                                disabled={subiendoFotos}
-                                onChange={(e) => handleAgregarFotos(e.target.files)}
-                            />
-                        </label>
+                        <BotonSubirFoto texto="Agregar fotos" multiple subiendo={subiendoFotos} onArchivos={(f) => void handleAgregarFotos(f)} />
                     )}
-                    {errorFotos && <p className="text-sm text-red-600 px-0.5">{errorFotos}</p>}
+                    {errorFotos && <p className="text-sm text-red-700 px-0.5">{errorFotos}</p>}
                 </section>
 
                 {/* Card: datos */}
@@ -372,7 +369,7 @@ export default function DetalleProducto() {
                                 onChangeTematicas={setTematicasEdit}
                                 onChangeOcasiones={setOcasionesEdit}
                             />
-                            {errorEdicion && <p className="text-sm text-red-600">{errorEdicion}</p>}
+                            {errorEdicion && <p className="text-sm text-red-700">{errorEdicion}</p>}
                             <div className="flex gap-2">
                                 <Button
                                     type="button"
@@ -411,82 +408,54 @@ export default function DetalleProducto() {
             </main>
 
             {imagenASepararId !== null && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-4">
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm font-semibold text-gray-900">Separar como producto nuevo</p>
-                            <button
-                                type="button"
-                                onClick={() => setImagenASepararId(null)}
-                                disabled={separando}
-                                aria-label="Cerrar"
-                                className="text-gray-500 disabled:opacity-50"
-                            >
-                                <XIcon className="h-4 w-4" />
-                            </button>
-                        </div>
-                        <p className="text-sm text-gray-500">
-                            Se creará un producto nuevo con esta foto. Confirma o ajusta su tipo.
-                        </p>
-                        <TipoProductoSelect value={tipoSeparar} onChange={setTipoSeparar} />
-                        {errorSeparar && <p className="text-sm text-red-600">{errorSeparar}</p>}
-                        <div className="flex gap-2">
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                className="flex-1"
-                                disabled={separando}
-                                onClick={() => setImagenASepararId(null)}
-                            >
-                                Cancelar
-                            </Button>
-                            <Button
-                                type="button"
-                                size="sm"
-                                className="flex-1"
-                                loading={separando}
-                                onClick={confirmarSeparar}
-                            >
-                                {separando ? "Creando..." : "Crear producto"}
-                            </Button>
-                        </div>
+                <Dialogo titulo="Separar como producto nuevo" onCerrar={() => setImagenASepararId(null)} bloqueado={separando}>
+                    <p className="text-sm text-gray-500">
+                        Se creará un producto nuevo con esta foto. Confirma o ajusta su tipo.
+                    </p>
+                    <TipoProductoSelect value={tipoSeparar} onChange={setTipoSeparar} />
+                    {errorSeparar && <p className="text-sm text-red-700">{errorSeparar}</p>}
+                    <div className="flex gap-2">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            className="flex-1"
+                            disabled={separando}
+                            onClick={() => setImagenASepararId(null)}
+                        >
+                            Cancelar
+                        </Button>
+                        <Button
+                            type="button"
+                            size="sm"
+                            className="flex-1"
+                            loading={separando}
+                            onClick={confirmarSeparar}
+                        >
+                            {separando ? "Creando..." : "Crear producto"}
+                        </Button>
                     </div>
-                </div>
+                </Dialogo>
             )}
 
             {imagenAMoverId !== null && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div className="w-full max-w-sm space-y-3 rounded-2xl bg-white p-4">
-                        <div className="flex items-center justify-between">
-                            <p className="text-sm font-semibold text-gray-900">Mover a otro producto</p>
-                            <button
-                                type="button"
-                                onClick={() => setImagenAMoverId(null)}
-                                disabled={moviendo}
-                                aria-label="Cerrar"
-                                className="text-gray-500 disabled:opacity-50"
-                            >
-                                <XIcon className="h-4 w-4" />
-                            </button>
+                <Dialogo titulo="Mover a otro producto" onCerrar={() => setImagenAMoverId(null)} bloqueado={moviendo}>
+                    {moviendo ? (
+                        <div className="flex items-center justify-center gap-2 py-4 text-sm text-gray-500">
+                            <Spinner className="h-4 w-4" />
+                            Moviendo imagen...
                         </div>
-                        {moviendo ? (
-                            <div className="flex items-center justify-center gap-2 py-4 text-sm text-gray-500">
-                                <Spinner className="h-4 w-4" />
-                                Moviendo imagen...
-                            </div>
-                        ) : (
-                            <BuscadorProducto
-                                value={null}
-                                onChange={(destino) => {
-                                    if (destino) confirmarMover(destino);
-                                }}
-                                excludeId={producto.id}
-                            />
-                        )}
-                        {errorMover && <p className="text-sm text-red-600">{errorMover}</p>}
-                    </div>
-                </div>
+                    ) : (
+                        <BuscadorProducto
+                            value={null}
+                            onChange={(destino) => {
+                                if (destino) confirmarMover(destino);
+                            }}
+                            excludeId={producto.id}
+                        />
+                    )}
+                    {errorMover && <p className="text-sm text-red-700">{errorMover}</p>}
+                </Dialogo>
             )}
         </div>
     );

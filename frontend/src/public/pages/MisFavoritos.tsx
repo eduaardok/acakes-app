@@ -24,7 +24,7 @@ export default function MisFavoritos() {
                 </p>
 
                 {error && (
-                    <div className="mt-6 rounded-2xl bg-red-50 p-4 text-center text-sm text-red-600 space-y-2">
+                    <div className="mt-6 rounded-2xl bg-red-50 p-4 text-center text-sm text-red-700 space-y-2">
                         <p>{error}</p>
                         <button type="button" onClick={refetch} className="font-medium text-red-700 underline">
                             Reintentar

@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import PrivateRoute from "./components/PrivateRoute";
 import PrivateLayout from "./components/PrivateLayout";
 import { ScrollToTop } from "./components/ScrollToTop";
+import { ConfirmarProvider } from "./components/ConfirmarProvider";
 import { Spinner } from "./components/Spinner";
 import Catalogo from "./public/pages/Catalogo";
 import ProductoDetalle from "./public/pages/ProductoDetalle";
@@ -32,6 +33,7 @@ export default function App() {
     return (
         <BrowserRouter>
             <ScrollToTop />
+            <ConfirmarProvider>
             <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><Spinner className="h-6 w-6 text-gray-400" /></div>}>
                 <Routes>
                     {/* Admin — login */}
@@ -69,6 +71,7 @@ export default function App() {
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </Suspense>
+            </ConfirmarProvider>
         </BrowserRouter>
     );
 }

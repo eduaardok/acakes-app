@@ -48,12 +48,12 @@ function Autor({ fila }: { fila: AuditLogFila }) {
     }
     if (fila.usuarioId !== null) {
         return (
-            <span className="truncate italic text-gray-400">
+            <span className="truncate italic text-gray-600">
                 Usuario eliminado (#{fila.usuarioId})
             </span>
         );
     }
-    return <span className="truncate italic text-gray-400">Sin sesión</span>;
+    return <span className="truncate italic text-gray-600">Sin sesión</span>;
 }
 
 const formatoFechaHora = (iso: string) =>
@@ -103,8 +103,8 @@ export default function SistemaAuditLog() {
                         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                             Registro de auditoría
                         </h2>
-                        <p className="mt-1 text-xs text-gray-400">
-                            Qué se hizo en el panel, quién y cuándo. Solo lectura.
+                        <p className="mt-1 text-xs text-gray-600">
+                            Cambios hechos en el panel e intentos rechazados de los últimos 90 días.
                         </p>
                     </div>
                     <IconButton
@@ -212,7 +212,7 @@ export default function SistemaAuditLog() {
 
                 {/* ─── Resultados ─── */}
                 {!loading && !error && (
-                    <p className="px-1 text-xs text-gray-400">
+                    <p className="px-1 text-xs text-gray-600">
                         {total === 0
                             ? hayFiltros
                                 ? "Ningún registro coincide con esos filtros."
@@ -231,10 +231,10 @@ export default function SistemaAuditLog() {
                         </div>
                     )}
 
-                    {!loading && error && <p className="p-4 text-sm text-red-600">{error}</p>}
+                    {!loading && error && <p className="p-4 text-sm text-red-700">{error}</p>}
 
                     {!loading && !error && filas.length === 0 && (
-                        <p className="p-4 text-sm text-gray-400">Sin resultados.</p>
+                        <p className="p-4 text-sm text-gray-600">Sin resultados.</p>
                     )}
 
                     {!loading &&
@@ -250,7 +250,7 @@ export default function SistemaAuditLog() {
                                 <div className="flex min-w-0 items-center gap-2 text-xs">
                                     <Autor fila={fila} />
                                 </div>
-                                <div className="flex flex-wrap items-center gap-x-2 text-xs text-gray-400">
+                                <div className="flex flex-wrap items-center gap-x-2 text-xs text-gray-600">
                                     <span>{formatoFechaHora(fila.creadoEn)}</span>
                                     {fila.ip && (
                                         <>

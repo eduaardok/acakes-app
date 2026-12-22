@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { PublicLayout } from "../components/PublicLayout";
 import { ComoPedir } from "../components/ComoPedir";
+import { FotoAmpliada } from "../components/FotoAmpliada";
 import { CotizarDialogo } from "../components/CotizarDialogo";
 import { ProductosParecidos } from "../components/ProductosParecidos";
 import { useProductoDetalle, type ProductoDetalle as ProductoDetalleData } from "../hooks/useProductoDetalle";
@@ -9,7 +10,7 @@ import { publicApi, getClienteToken, getUsuarioClienteId } from "../lib/publicAp
 import { getVisitanteId } from "../lib/visitante";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { Button } from "../../components/Button";
-import { CakeIcon, StarIcon, HeartIcon, XIcon } from "../../components/icons";
+import { CakeIcon, StarIcon, HeartIcon } from "../../components/icons";
 import { TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON } from "../../lib/tipoProducto";
 import { imagenResponsive, urlVariante } from "../../lib/imagen";
 
@@ -117,26 +118,6 @@ export default function ProductoDetalle() {
             cancelado = true;
         };
     }, [id]);
-
-    // Lightbox: Escape para cerrar + bloqueo de scroll del body mientras está
-    // abierto (se restaura el valor previo, no simplemente "" — evita pisar un
-    // overflow ya seteado por otra parte del layout).
-    useEffect(() => {
-        if (!isLightboxOpen) return;
-
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setIsLightboxOpen(false);
-        };
-        document.addEventListener("keydown", onKeyDown);
-
-        const overflowPrevio = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-
-        return () => {
-            document.removeEventListener("keydown", onKeyDown);
-            document.body.style.overflow = overflowPrevio;
-        };
-    }, [isLightboxOpen]);
 
     const cargarMasResenas = async () => {
         if (!id || cargandoResenas) return;
@@ -258,7 +239,7 @@ export default function ProductoDetalle() {
         return (
             <PublicLayout>
                 <div className="mx-auto max-w-3xl px-4 py-6">
-                    <div className="rounded-2xl bg-red-50 p-4 text-center text-sm text-red-600 space-y-2">
+                    <div className="rounded-2xl bg-red-50 p-4 text-center text-sm text-red-700 space-y-2">
                         <p>{error ?? "Producto no encontrado."}</p>
                         {error && (
                             <button
@@ -284,15 +265,13 @@ export default function ProductoDetalle() {
         <PublicLayout>
             <div className="animate-rise-in mx-auto max-w-3xl px-4 py-6">
                 {/* Galería */}
-                <div
-                    className={`aspect-square w-full overflow-hidden rounded-3xl bg-gray-100 ring-1 ring-black/5 ${
-                        imagenes[imagenActiva] ? "cursor-zoom-in" : ""
-                    }`}
-                    onClick={() => {
-                        if (imagenes[imagenActiva]) setIsLightboxOpen(true);
-                    }}
-                >
-                    {imagenes[imagenActiva] ? (
+                {imagenes[imagenActiva] ? (
+                    <button
+                        type="button"
+                        onClick={() => setIsLightboxOpen(true)}
+                        aria-label={`Ampliar la foto de ${producto.nombre}`}
+                        className="block aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl bg-gray-100 ring-1 ring-black/5"
+                    >
                         <img
                             {...imagenResponsive(imagenes[imagenActiva].url, "(min-width: 1024px) 50vw, 100vw")}
                             alt={producto.nombre}
@@ -303,33 +282,19 @@ export default function ProductoDetalle() {
                             decoding="async"
                             className="h-full w-full object-contain"
                         />
-                    ) : (
-                        <div className="flex h-full w-full items-center justify-center text-gray-300">
-                            <CakeIcon className="h-16 w-16" />
-                        </div>
-                    )}
-                </div>
+                    </button>
+                ) : (
+                    <div className="flex aspect-square w-full items-center justify-center rounded-3xl bg-gray-100 text-gray-300 ring-1 ring-black/5">
+                        <CakeIcon className="h-16 w-16" />
+                    </div>
+                )}
 
                 {isLightboxOpen && imagenes[imagenActiva] && (
-                    <div
-                        className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
-                        onClick={() => setIsLightboxOpen(false)}
-                    >
-                        <button
-                            type="button"
-                            onClick={() => setIsLightboxOpen(false)}
-                            aria-label="Cerrar"
-                            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-[background-color,transform] duration-150 ease-out hover:bg-white/20 active:scale-90 active:duration-100"
-                        >
-                            <XIcon className="h-5 w-5" />
-                        </button>
-                        <img
-                            src={imagenes[imagenActiva].url}
-                            alt={producto.nombre}
-                            className="max-h-full max-w-full object-contain"
-                            onClick={(e) => e.stopPropagation()}
-                        />
-                    </div>
+                    <FotoAmpliada
+                        url={imagenes[imagenActiva].url}
+                        nombre={producto.nombre}
+                        onCerrar={() => setIsLightboxOpen(false)}
+                    />
                 )}
 
                 {imagenes.length > 1 && (
@@ -339,6 +304,8 @@ export default function ProductoDetalle() {
                                 key={img.id}
                                 type="button"
                                 onClick={() => setImagenActiva(i)}
+                                aria-label={`Ver foto ${i + 1} de ${imagenes.length}`}
+                                aria-pressed={i === imagenActiva}
                                 className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-2 transition-[box-shadow,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                                     i === imagenActiva ? "ring-pink-600" : "ring-transparent"
                                 }`}
@@ -446,7 +413,7 @@ export default function ProductoDetalle() {
                                         maxLength={1000}
                                         className="w-full resize-none rounded-xl border border-gray-200 p-3 text-sm text-gray-700 transition-shadow duration-150 ease-out placeholder:text-gray-500 focus:border-pink-600/50 focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                     />
-                                    {errorResena && <p className="text-sm text-red-600">{errorResena}</p>}
+                                    {errorResena && <p className="text-sm text-red-700">{errorResena}</p>}
                                     <Button type="submit" size="sm" shape="pill" loading={enviandoResena}>
                                         {enviandoResena ? "Enviando..." : "Publicar reseña"}
                                     </Button>

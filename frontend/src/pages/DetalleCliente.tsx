@@ -4,7 +4,7 @@ import { api } from "../lib/api";
 import { useCliente } from "../hooks/useCliente";
 import { usePageTitle } from "../hooks/usePageTitle";
 import type { TipoObservacion } from "../hooks/useCliente";
-import type { EstadoPedido } from "../hooks/usePedidosHoy";
+import { ESTADO_CONFIG } from "../lib/estadoPedido";
 import { CampoTelefono } from "../components/CampoTelefono";
 import { detectarTelefono, formatoTelefono, MENSAJE_TELEFONO_INVALIDO, whatsappClienteUrl } from "../lib/telefono";
 import { Button } from "../components/Button";
@@ -21,17 +21,6 @@ const obsConfig: Record<TipoObservacion, { label: string; bg: string; text: stri
     CANCELACION_TARDE: { label: "Canceló tarde",      bg: "bg-yellow-100", text: "text-yellow-700" },
     POSITIVA:          { label: "Positiva",           bg: "bg-green-100",  text: "text-green-700" },
     OTRO:              { label: "Otro",               bg: "bg-gray-100",   text: "text-gray-600" },
-};
-
-// Misma config que DetallePedido/PedidoCard — colores por estado
-const estadoConfig: Record<EstadoPedido, { label: string; bg: string; text: string }> = {
-    BORRADOR:    { label: "Borrador",    bg: "bg-gray-100",    text: "text-gray-600" },
-    CONFIRMADO:  { label: "Confirmado",  bg: "bg-blue-100",    text: "text-blue-700" },
-    EN_PROCESO:  { label: "En proceso",  bg: "bg-yellow-100",  text: "text-yellow-700" },
-    LISTO:       { label: "¡Listo!",     bg: "bg-green-100",   text: "text-green-700" },
-    ENTREGADO:   { label: "Entregado",   bg: "bg-emerald-100", text: "text-emerald-700" },
-    CANCELADO:   { label: "Cancelado",   bg: "bg-red-100",     text: "text-red-600" },
-    NO_RETIRADO: { label: "No retirado", bg: "bg-orange-100",  text: "text-orange-700" },
 };
 
 function formatFecha(fechaISO: string): string {
@@ -220,7 +209,7 @@ export default function DetalleCliente() {
                                         />
                                     </div>
                                     {errorCliente && (
-                                        <p className="text-sm text-red-600">{errorCliente}</p>
+                                        <p className="text-sm text-red-700">{errorCliente}</p>
                                     )}
                                     <div className="flex gap-2">
                                         <Button
@@ -319,8 +308,8 @@ export default function DetalleCliente() {
                                     </div>
                                     <div className="flex justify-between items-center mt-1">
                                         <p className="text-sm text-gray-500">{formatFecha(p.fechaEntrega)}</p>
-                                        <span className={`text-sm font-medium px-2 py-0.5 rounded-full ${estadoConfig[p.estado].bg} ${estadoConfig[p.estado].text}`}>
-                                            {estadoConfig[p.estado].label}
+                                        <span className={`text-sm font-medium px-2 py-0.5 rounded-full ${ESTADO_CONFIG[p.estado].bg} ${ESTADO_CONFIG[p.estado].text}`}>
+                                            {ESTADO_CONFIG[p.estado].label}
                                         </span>
                                     </div>
                                 </button>
@@ -368,7 +357,7 @@ export default function DetalleCliente() {
                                 rows={3}
                                 className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
                             />
-                            {errorForm && <p className="text-sm text-red-600">{errorForm}</p>}
+                            {errorForm && <p className="text-sm text-red-700">{errorForm}</p>}
                             <div className="flex gap-2">
                                 <Button
                                     type="button"

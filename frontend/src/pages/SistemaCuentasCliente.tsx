@@ -63,7 +63,7 @@ export default function SistemaCuentasCliente() {
                         </div>
                     )}
 
-                    {!loading && error && <p className="p-4 text-sm text-red-600">{error}</p>}
+                    {!loading && error && <p className="p-4 text-sm text-red-700">{error}</p>}
 
                     {!loading && !error && cuentas.length === 0 && (
                         <p className="p-4 text-sm text-gray-400">

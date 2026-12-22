@@ -154,7 +154,7 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
                         className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     {errorCrear && (
-                        <p role="alert" className="text-sm text-red-600">{errorCrear}</p>
+                        <p role="alert" className="text-sm text-red-700">{errorCrear}</p>
                     )}
                     <div className="flex gap-2">
                         <button

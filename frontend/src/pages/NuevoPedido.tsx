@@ -268,7 +268,7 @@ export default function NuevoPedido() {
                 {/* Error */}
                 {error && (
                     <div role="alert" className="bg-red-50 rounded-xl p-3 text-center">
-                        <p className="text-sm text-red-600">{error}</p>
+                        <p className="text-sm text-red-700">{error}</p>
                     </div>
                 )}
 

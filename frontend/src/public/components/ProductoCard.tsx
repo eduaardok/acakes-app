@@ -58,7 +58,10 @@ export function ProductoCard({ producto, animationDelayMs, accionExtra }: Props)
             </div>
             <div className="p-3">
                 <p className="line-clamp-2 min-h-[2.5rem] font-semibold leading-tight text-gray-900">{producto.nombre}</p>
-                <p className="mt-1 text-xs text-gray-500">{TIPO_PRODUCTO_LABEL[producto.tipo]}</p>
+                {/* Casi todo son pasteles: solo se aclara cuando no lo es. */}
+                {producto.tipo !== "PASTEL" && (
+                    <p className="mt-1 text-xs text-gray-600">{TIPO_PRODUCTO_LABEL[producto.tipo]}</p>
+                )}
                 {(producto.tematicas.length > 0 || producto.ocasiones.length > 0) && (
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {producto.tematicas.map((tematica) => (

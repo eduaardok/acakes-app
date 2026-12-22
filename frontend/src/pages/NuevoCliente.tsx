@@ -96,7 +96,7 @@ export default function NuevoCliente() {
 
                 {error && (
                     <div className="bg-red-50 rounded-xl p-3 text-center">
-                        <p className="text-sm text-red-600">{error}</p>
+                        <p className="text-sm text-red-700">{error}</p>
                     </div>
                 )}
 

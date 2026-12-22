@@ -96,7 +96,7 @@ const navItems = [
     },
     {
         path: "/panel/cuenta",
-        label: "Usuario",
+        label: "Mi cuenta",
         icon: (
             <svg
                 xmlns="http://www.w3.org/2000/svg"

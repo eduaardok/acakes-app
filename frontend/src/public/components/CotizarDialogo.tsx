@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useLayoutEffect, useId, useRef, useState } from "react";
 import { XIcon } from "../../components/icons";
 import { addDaysLocalKey, getTodayLocalKey } from "../../hooks/usePedidosHoy";
 import type { TipoProducto } from "../../lib/tipoProducto";
@@ -36,7 +36,8 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
     const [datos, setDatos] = useState<DatosCotizacion>({ fecha: "", cantidad: "", masa: MASAS[0], detalles: "" });
     const cambiar = (cambio: Partial<DatosCotizacion>) => setDatos((d) => ({ ...d, ...cambio }));
 
-    useEffect(() => {
+    // Layout: al desmontar se cierra antes de salir del DOM, y así el foco vuelve a su botón.
+    useLayoutEffect(() => {
         const dialogo = ref.current;
         dialogo?.showModal();
         const previo = document.body.style.overflow;

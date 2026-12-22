@@ -2,6 +2,7 @@ import { useState } from "react";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useUsuariosSistema, type UsuarioSistema } from "../hooks/useUsuariosSistema";
 import { SistemaLayout } from "../components/SistemaLayout";
+import { MIN_PASSWORD_ADMIN } from "../lib/password";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
@@ -9,7 +10,6 @@ import { Skeleton } from "../components/Skeleton";
 import { TrashIcon, RefreshIcon, AlertTriangleIcon } from "../components/icons";
 import { ROLES_USUARIO, ROL_LABEL, getRolAdmin, type RolUsuario } from "../lib/authAdmin";
 
-const MIN_PASSWORD_LEN = 4;
 
 const inputBase =
     "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25";
@@ -69,8 +69,8 @@ export default function SistemaUsuarios() {
             setErrorForm("El email es requerido");
             return;
         }
-        if (password.length < MIN_PASSWORD_LEN) {
-            setErrorForm(`La contraseña debe tener al menos ${MIN_PASSWORD_LEN} caracteres`);
+        if (password.length < MIN_PASSWORD_ADMIN) {
+            setErrorForm(`La contraseña debe tener al menos ${MIN_PASSWORD_ADMIN} caracteres`);
             return;
         }
 
@@ -139,7 +139,7 @@ export default function SistemaUsuarios() {
                         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                             Usuarios del panel
                         </h2>
-                        <p className="mt-1 text-xs text-gray-400">
+                        <p className="mt-1 text-xs text-gray-600">
                             Cuentas con acceso al panel de administración.
                         </p>
                     </div>
@@ -190,8 +190,8 @@ export default function SistemaUsuarios() {
                                 autoComplete="new-password"
                                 className={inputBase}
                             />
-                            <p className="mt-1 px-0.5 text-xs text-gray-400">
-                                Mínimo {MIN_PASSWORD_LEN} caracteres.
+                            <p className="mt-1 px-0.5 text-xs text-gray-600">
+                                Mínimo {MIN_PASSWORD_ADMIN} caracteres.
                             </p>
                         </div>
 
@@ -214,7 +214,7 @@ export default function SistemaUsuarios() {
                                     </option>
                                 ))}
                             </select>
-                            <p className="mt-1 px-0.5 text-xs text-gray-400">
+                            <p className="mt-1 px-0.5 text-xs text-gray-600">
                                 {rolNuevo === "SYSTEM_ADMIN"
                                     ? "Podrá gestionar usuarios y roles, además del negocio."
                                     : "Acceso al negocio (pedidos, clientes, productos)."}
@@ -222,7 +222,7 @@ export default function SistemaUsuarios() {
                         </div>
 
                         {errorForm && (
-                            <p className="rounded-xl bg-red-50 p-3 text-xs text-red-600">{errorForm}</p>
+                            <p className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{errorForm}</p>
                         )}
 
                         <Button type="button" fullWidth size="sm" loading={creando} onClick={handleCrear}>
@@ -244,10 +244,10 @@ export default function SistemaUsuarios() {
                         </div>
                     )}
 
-                    {!loading && error && <p className="p-4 text-sm text-red-600">{error}</p>}
+                    {!loading && error && <p className="p-4 text-sm text-red-700">{error}</p>}
 
                     {!loading && !error && usuarios.length === 0 && (
-                        <p className="p-4 text-sm text-gray-400">No hay usuarios todavía.</p>
+                        <p className="p-4 text-sm text-gray-600">No hay usuarios todavía.</p>
                     )}
 
                     {!loading &&
@@ -261,7 +261,7 @@ export default function SistemaUsuarios() {
                                         <p className="truncate text-sm font-medium text-gray-900">
                                             {usuario.email}
                                         </p>
-                                        <p className="mt-0.5 text-xs text-gray-400">
+                                        <p className="mt-0.5 text-xs text-gray-600">
                                             Creado el {formatoFecha(usuario.creadoEn)}
                                         </p>
                                         <div className="mt-1.5">
@@ -295,7 +295,7 @@ export default function SistemaUsuarios() {
                 </div>
 
                 {rolPropio === "SYSTEM_ADMIN" && (
-                    <p className="px-1 text-xs text-gray-400">
+                    <p className="px-1 text-xs text-gray-600">
                         No puedes quitarte tu propio rol de administrador del sistema ni eliminar tu
                         cuenta desde aquí, y el sistema siempre conserva al menos uno.
                     </p>

@@ -80,7 +80,7 @@ export function usePedidosListado(
         } finally {
             setLoading(false);
         }
-    }, [enabled, cacheKey, params, page]);
+    }, [enabled, params, page]);
 
     useEffect(() => {
         void load();

@@ -108,7 +108,7 @@ export function CalendarioPedidos() {
 
             {error && (
                 <div className="bg-red-50 rounded-2xl p-4 text-center">
-                    <p className="text-sm text-red-600">{error}</p>
+                    <p className="text-sm text-red-700">{error}</p>
                 </div>
             )}
 
@@ -187,7 +187,7 @@ export function CalendarioPedidos() {
                             >
                                 {llenas.has(diaSeleccionado) ? "Volver a recibir pedidos" : "Marcar día lleno"}
                             </Button>
-                            {errorLlenas && <p role="alert" className="text-sm text-red-600">{errorLlenas}</p>}
+                            {errorLlenas && <p role="alert" className="text-sm text-red-700">{errorLlenas}</p>}
                         </div>
                     )}
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-1">

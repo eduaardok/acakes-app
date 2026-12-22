@@ -80,7 +80,7 @@ export default function Productos() {
 
                 {error && !loading && (
                     <div className="bg-red-50 rounded-2xl p-4 text-center">
-                        <p className="text-sm text-red-600">{error}</p>
+                        <p className="text-sm text-red-700">{error}</p>
                     </div>
                 )}
 

@@ -19,9 +19,9 @@ function CardNumero({
 }) {
     return (
         <div className="animate-rise-in rounded-2xl ring-1 ring-black/5 bg-white p-4">
-            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-400">{label}</p>
+            <p className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-600">{label}</p>
             <p className="text-3xl font-bold tracking-[-0.02em] tabular-nums text-brand-purple-700">{valor}</p>
-            {nota && <p className="mt-1 text-xs text-gray-400">{nota}</p>}
+            {nota && <p className="mt-1 text-xs text-gray-600">{nota}</p>}
         </div>
     );
 }
@@ -115,7 +115,7 @@ export default function SistemaMetricas() {
                         <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                             Métricas
                         </h2>
-                        <p className="mt-1 text-xs text-gray-400">
+                        <p className="mt-1 text-xs text-gray-600">
                             Tamaño del sistema en este momento. Se recalcula en cada carga.
                         </p>
                     </div>
@@ -143,7 +143,7 @@ export default function SistemaMetricas() {
 
                 {!loading && error && (
                     <div className="rounded-2xl bg-red-50 p-4 text-center">
-                        <p className="text-sm text-red-600">{error}</p>
+                        <p className="text-sm text-red-700">{error}</p>
                     </div>
                 )}
 
@@ -168,17 +168,17 @@ export default function SistemaMetricas() {
 
                         <div className="animate-rise-in rounded-2xl ring-1 ring-black/5 bg-white p-4">
                             <div className="mb-3 flex items-baseline justify-between gap-2">
-                                <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
+                                <p className="text-xs font-medium uppercase tracking-wide text-gray-600">
                                     Registros de clientes por mes
                                 </p>
-                                <p className="text-xs text-gray-400">
+                                <p className="text-xs text-gray-600">
                                     {sumaVentana} en 6 meses
                                 </p>
                             </div>
                             <GraficoBarras datos={data.registrosClientesPorMes} />
                         </div>
 
-                        <p className="px-1 text-xs text-gray-300">
+                        <p className="px-1 text-xs text-gray-600">
                             Calculado{" "}
                             {new Date(data.generadoEn).toLocaleTimeString("es-EC", {
                                 hour: "2-digit",

@@ -89,7 +89,7 @@ export function CuentaPublicaVinculada({ clienteId }: Props) {
                     </div>
                 )}
 
-                {!loading && error && <p className="text-sm text-red-600">{error}</p>}
+                {!loading && error && <p className="text-sm text-red-700">{error}</p>}
 
                 {!loading && !error && usuario && (
                     <div className="flex items-center justify-between gap-3">
@@ -104,7 +104,7 @@ export function CuentaPublicaVinculada({ clienteId }: Props) {
                             type="button"
                             onClick={handleDesvincular}
                             disabled={desvinculando}
-                            className="shrink-0 text-sm font-medium text-red-600 disabled:opacity-50"
+                            className="shrink-0 text-sm font-medium text-red-700 disabled:opacity-50"
                         >
                             {desvinculando ? "Desvinculando..." : "Desvincular"}
                         </button>
@@ -137,7 +137,7 @@ export function CuentaPublicaVinculada({ clienteId }: Props) {
                             </Button>
                         </div>
 
-                        {errorAccion && <p className="text-xs text-red-600">{errorAccion}</p>}
+                        {errorAccion && <p className="text-xs text-red-700">{errorAccion}</p>}
 
                         {buscado && !buscando && resultados.length === 0 && !errorAccion && (
                             <p className="text-xs text-gray-500">

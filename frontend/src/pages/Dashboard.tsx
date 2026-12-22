@@ -294,7 +294,7 @@ export default function Dashboard() {
 
                 {vista !== "calendario" && error && !loading && (
                     <div className="bg-red-50 rounded-2xl p-4 text-center">
-                        <p className="text-sm text-red-600">{error}</p>
+                        <p className="text-sm text-red-700">{error}</p>
                         <button
                             onClick={refetch}
                             className="mt-3 text-sm font-medium text-red-700 underline"

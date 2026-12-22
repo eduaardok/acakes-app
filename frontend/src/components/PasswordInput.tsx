@@ -56,7 +56,7 @@ export function PasswordInput({ label, value, onChange, autoComplete, ayuda, err
                 </button>
             </div>
             {nota && (
-                <p id={idNota} className={`mt-1 px-0.5 text-sm ${error ? "text-red-600" : "text-gray-500"}`}>
+                <p id={idNota} className={`mt-1 px-0.5 text-sm ${error ? "text-red-700" : "text-gray-500"}`}>
                     {nota}
                 </p>
             )}
