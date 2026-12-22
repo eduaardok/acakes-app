@@ -112,7 +112,7 @@ export function CalendarioPedidos() {
             {!error && (
                 <div className="animate-rise-in grid grid-cols-7 gap-1">
                     {DIAS_SEMANA.map((d, i) => (
-                        <p key={i} className="text-center text-xs font-semibold text-gray-400 uppercase pb-1">
+                        <p key={i} className="text-center text-xs font-semibold text-gray-600 uppercase pb-1">
                             {d}
                         </p>
                     ))}
@@ -169,7 +169,7 @@ export function CalendarioPedidos() {
                     {pedidosDelDia.length === 0 ? (
                         <div className="text-center py-10">
                             <CakeIcon className="mx-auto h-10 w-10 text-gray-300" />
-                            <p className="text-gray-400 text-sm mt-2">
+                            <p className="text-gray-600 text-sm mt-2">
                                 {soloPendientes
                                     ? "Sin pedidos pendientes este día"
                                     : "Sin pedidos este día"}

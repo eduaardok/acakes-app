@@ -14,6 +14,7 @@ export interface ClienteLista {
 interface ClientesResponse {
     clientes: ClienteLista[];
     page: number;
+    total: number;
     totalPages: number;
 }
 
@@ -21,6 +22,7 @@ export function useClientes(q: string) {
     const [clientes, setClientes] = useState<ClienteLista[]>([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +45,7 @@ export function useClientes(q: string) {
                 if (cancelado) return;
                 setClientes((prev) => (page === 1 ? data.clientes : [...prev, ...data.clientes]));
                 setTotalPages(data.totalPages);
+                setTotal(data.total);
             } catch {
                 if (!cancelado) setError("No se pudieron cargar los clientes.");
             } finally {
@@ -59,6 +62,7 @@ export function useClientes(q: string) {
 
     return {
         clientes,
+        total,
         loading,
         error,
         hayMas: page < totalPages,

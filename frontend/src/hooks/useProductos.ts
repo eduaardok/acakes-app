@@ -25,6 +25,7 @@ export interface ProductoLista {
 interface ProductosResponse {
     productos: ProductoLista[];
     page: number;
+    total: number;
     totalPages: number;
 }
 
@@ -32,6 +33,7 @@ export function useProductos() {
     const [productos, setProductos] = useState<ProductoLista[]>([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
+    const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [recargarNonce, setRecargarNonce] = useState(0);
@@ -48,6 +50,7 @@ export function useProductos() {
                 if (cancelado) return;
                 setProductos((prev) => (page === 1 ? data.productos : [...prev, ...data.productos]));
                 setTotalPages(data.totalPages);
+                setTotal(data.total);
             } catch {
                 if (!cancelado) setError("No se pudieron cargar los productos.");
             } finally {
@@ -63,6 +66,7 @@ export function useProductos() {
 
     return {
         productos,
+        total,
         loading,
         error,
         hayMas: page < totalPages,

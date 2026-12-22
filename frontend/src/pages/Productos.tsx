@@ -10,7 +10,7 @@ import { urlVariante } from "../lib/imagen";
 export default function Productos() {
     usePageTitle("Productos");
     const navigate = useNavigate();
-    const { productos, loading, error, hayMas, cargarMas } = useProductos();
+    const { productos, total, loading, error, hayMas, cargarMas } = useProductos();
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -92,7 +92,7 @@ export default function Productos() {
                 {productos.length > 0 && (
                     <div className="space-y-3">
                         <p className="text-sm text-gray-500 font-medium uppercase tracking-wide px-1">
-                            {productos.length} producto{productos.length !== 1 ? "s" : ""}
+                            {total} producto{total !== 1 ? "s" : ""}
                         </p>
                         <div className="grid grid-cols-2 gap-3">
                             {productos.map((p) => (

@@ -58,10 +58,11 @@ export default function Login() {
                     solo está por el teclado del celular). */}
                 <form className="space-y-4" onSubmit={handleSubmit} noValidate>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                        <label htmlFor="login-usuario" className="block text-sm font-medium text-gray-700 mb-1.5">
                             Usuario
                         </label>
                         <input
+                            id="login-usuario"
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}

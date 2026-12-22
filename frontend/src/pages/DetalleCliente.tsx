@@ -173,41 +173,44 @@ export default function DetalleCliente() {
                                     {cliente.email ? (
                                         <p className="text-sm text-gray-500">{cliente.email}</p>
                                     ) : (
-                                        <p className="text-sm text-gray-300">Sin email</p>
+                                        <p className="text-sm text-gray-600">Sin email</p>
                                     )}
-                                    <p className="text-sm text-gray-300 mt-1">
+                                    <p className="text-sm text-gray-600 mt-1">
                                         Cliente desde {formatFecha(cliente.creadoEn)}
                                     </p>
                                 </>
                             ) : (
                                 <div className="space-y-3 pt-1">
                                     <div>
-                                        <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                                        <label htmlFor="cliente-nombre" className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                                             Nombre
                                         </label>
                                         <input
+                                            id="cliente-nombre"
                                             value={nombreEdit}
                                             onChange={(e) => setNombreEdit(e.target.value)}
                                             className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                                        <label htmlFor="cliente-telefono" className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                                             Teléfono
                                         </label>
                                         <input
                                             type="tel"
+                                            id="cliente-telefono"
                                             value={telefonoEdit}
                                             onChange={(e) => setTelefonoEdit(e.target.value)}
                                             className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         />
                                     </div>
                                     <div>
-                                        <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                                        <label htmlFor="cliente-email" className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                                             Email (opcional)
                                         </label>
                                         <input
                                             type="email"
+                                            id="cliente-email"
                                             value={emailEdit}
                                             onChange={(e) => setEmailEdit(e.target.value)}
                                             className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
@@ -255,7 +258,7 @@ export default function DetalleCliente() {
                         <button
                             type="button"
                             onClick={abrirEdicionCliente}
-                            className="text-sm font-medium text-pink-600"
+                            className="text-sm font-medium text-pink-700"
                         >
                             Editar datos del cliente
                         </button>
@@ -268,7 +271,7 @@ export default function DetalleCliente() {
                             <p className="text-sm text-gray-500">pedidos</p>
                         </div>
                         <div className="text-center">
-                            <p className="text-lg font-bold text-emerald-600">{pedidosEntregados}</p>
+                            <p className="text-lg font-bold text-emerald-700">{pedidosEntregados}</p>
                             <p className="text-sm text-gray-500">entregados</p>
                         </div>
                         <div className="text-center">
@@ -320,7 +323,7 @@ export default function DetalleCliente() {
                         {!mostrarForm && (
                             <button
                                 onClick={() => setMostrarForm(true)}
-                                className="text-sm font-medium text-pink-600"
+                                className="text-sm font-medium text-pink-700"
                             >
                                 + Agregar
                             </button>
@@ -331,6 +334,7 @@ export default function DetalleCliente() {
                     {mostrarForm && (
                         <div className="bg-pink-50 border border-pink-100 rounded-2xl p-4 space-y-3">
                             <select
+                                aria-label="Tipo de observación"
                                 value={tipo}
                                 onChange={(e) => setTipo(e.target.value as TipoObservacion)}
                                 className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-600/25"
@@ -344,6 +348,7 @@ export default function DetalleCliente() {
                             <textarea
                                 value={descripcion}
                                 onChange={(e) => setDescripcion(e.target.value)}
+                                aria-label="Descripción de la observación"
                                 placeholder="Descripción de la observación..."
                                 rows={3}
                                 className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
@@ -386,11 +391,11 @@ export default function DetalleCliente() {
                                                 {cfg.label}
                                             </span>
                                             {o.autoGenerada && (
-                                                <span className="text-sm text-gray-300">automática</span>
+                                                <span className="text-sm text-gray-600">automática</span>
                                             )}
                                         </div>
                                         <p className="text-sm text-gray-700">{o.descripcion}</p>
-                                        <p className="text-sm text-gray-300 mt-1">{formatFecha(o.fecha)}</p>
+                                        <p className="text-sm text-gray-600 mt-1">{formatFecha(o.fecha)}</p>
                                     </div>
                                 );
                             })}

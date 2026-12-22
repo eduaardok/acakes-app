@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { TIPOS_PRODUCTO, TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON, type TipoProducto } from "../lib/tipoProducto";
 
 interface Props {
@@ -10,10 +11,11 @@ interface Props {
  * crear/editar producto. Siempre tiene un valor (default visual PASTEL lo
  * fija el caller), así que no hace falta un estado "sin seleccionar". */
 export function TipoProductoSelect({ value, onChange, label = "Tipo" }: Props) {
+    const idTitulo = useId();
     return (
         <div>
-            <label className="mb-1 block text-base font-medium text-gray-800">{label}</label>
-            <div className="flex gap-2">
+            <p id={idTitulo} className="mb-1 block text-base font-medium text-gray-800">{label}</p>
+            <div className="flex gap-2" role="group" aria-labelledby={idTitulo}>
                 {TIPOS_PRODUCTO.map((tipo) => {
                     const Icon = TIPO_PRODUCTO_ICON[tipo];
                     const activo = value === tipo;

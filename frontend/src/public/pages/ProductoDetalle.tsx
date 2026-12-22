@@ -410,7 +410,7 @@ export default function ProductoDetalle() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Cotizar por WhatsApp"
-                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 py-3.5 text-base font-semibold text-white shadow-md shadow-emerald-600/20 transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-700 active:scale-[0.97] active:duration-100"
+                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 py-3.5 text-base font-semibold text-white shadow-md shadow-emerald-700/20 transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100"
                 >
                     <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
                     Cotizar

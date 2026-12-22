@@ -84,7 +84,7 @@ function CategoriaSection({
                     value={nuevoNombre}
                     onChange={(e) => setNuevoNombre(e.target.value)}
                     placeholder={`Nueva ${singular}`}
-                    className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                    className="min-w-0 flex-1 border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                 />
                 <Button
                     type="button"
@@ -122,7 +122,7 @@ function CategoriaSection({
                                         type="text"
                                         value={nombreEdit}
                                         onChange={(e) => setNombreEdit(e.target.value)}
-                                        className="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                        className="min-w-0 flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         autoFocus
                                     />
                                     <IconButton

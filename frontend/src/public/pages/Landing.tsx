@@ -21,7 +21,7 @@ interface CatalogoResponse {
 const VALORES = [
     { label: "Diseño 100% personalizado", Icon: PaletteIcon },
     { label: "Cada pastel a pedido", Icon: CakeIcon },
-    { label: "Entrega en El Empalme", Icon: MapPinIcon },
+    { label: "Retiro en El Empalme", Icon: MapPinIcon },
 ];
 
 // Feedback de botón según Apple HIG: la respuesta vive en el press (pointer-down),
@@ -32,9 +32,9 @@ const CTA_BASE =
 const CTA_PRIMARY = `${CTA_BASE} bg-pink-600 text-white shadow-md shadow-pink-600/20 hover:bg-pink-700`;
 // "Cotizar" siempre en verde de WhatsApp: todo el flujo de venta pasa por ahí
 // (sin pasarela de pago), así que el color es señal de conversión, no
-// decoración. emerald-600 y no 500: blanco encima pasa contraste para texto
-// grande (3.8:1); el 500 quedaba en 2.5:1.
-const CTA_WHATSAPP = `${CTA_BASE} bg-emerald-600 text-white shadow-md shadow-emerald-600/20 hover:bg-emerald-700`;
+// decoración. emerald-700, el mismo del encabezado: con texto blanco pasa el
+// contraste AA de texto normal (4.5:1); el 600 quedaba en 3.65:1.
+const CTA_WHATSAPP = `${CTA_BASE} bg-emerald-700 text-white shadow-md shadow-emerald-700/20 hover:bg-emerald-800`;
 
 export default function Landing() {
     usePageTitle("Inicio");

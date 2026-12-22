@@ -64,13 +64,14 @@ export default function NuevoCliente() {
 
             <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
                 <section className="space-y-3">
-                    <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                    <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                         Datos del cliente
-                    </label>
+                    </h2>
                     <input
                         type="text"
                         value={nombre}
                         onChange={(e) => setNombre(e.target.value)}
+                        aria-label="Nombre completo"
                         placeholder="Nombre completo"
                         autoComplete="name"
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
@@ -79,6 +80,7 @@ export default function NuevoCliente() {
                         type="tel"
                         value={telefono}
                         onChange={(e) => setTelefono(e.target.value)}
+                        aria-label="Teléfono"
                         placeholder="Teléfono"
                         autoComplete="tel"
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
@@ -87,6 +89,7 @@ export default function NuevoCliente() {
                         type="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
+                        aria-label="Email (opcional)"
                         placeholder="Email (opcional)"
                         autoComplete="email"
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"

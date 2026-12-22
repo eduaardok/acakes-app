@@ -10,7 +10,7 @@ export default function Clientes() {
     usePageTitle("Clientes");
     const navigate = useNavigate();
     const [q, setQ] = useState("");
-    const { clientes, loading, error, hayMas, cargarMas } = useClientes(q);
+    const { clientes, total, loading, error, hayMas, cargarMas } = useClientes(q);
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -43,6 +43,7 @@ export default function Clientes() {
                         type="text"
                         value={q}
                         onChange={(e) => setQ(e.target.value)}
+                        aria-label="Buscar cliente por nombre o teléfono"
                         placeholder="Buscar por nombre o teléfono..."
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-gray-50"
                     />
@@ -84,7 +85,7 @@ export default function Clientes() {
                 {clientes.length > 0 && (
                     <div className="space-y-3">
                         <p className="text-sm text-gray-500 font-medium uppercase tracking-wide px-1">
-                            {clientes.length} cliente{clientes.length !== 1 ? "s" : ""}
+                            {total} cliente{total !== 1 ? "s" : ""}
                         </p>
                         {clientes.map((c) => (
                             <button

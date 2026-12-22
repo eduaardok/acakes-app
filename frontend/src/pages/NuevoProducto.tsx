@@ -87,19 +87,21 @@ export default function NuevoProducto() {
 
             <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
                 <section className="space-y-3">
-                    <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                    <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                         Datos del producto
-                    </label>
+                    </h2>
                     <input
                         type="text"
                         value={nombre}
                         onChange={(e) => setNombre(e.target.value)}
+                        aria-label="Nombre del producto"
                         placeholder="Nombre"
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <textarea
                         value={descripcion}
                         onChange={(e) => setDescripcion(e.target.value)}
+                        aria-label="Descripción (opcional)"
                         placeholder="Descripción (opcional)"
                         rows={3}
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
@@ -114,9 +116,9 @@ export default function NuevoProducto() {
                 </section>
 
                 <section className="space-y-3">
-                    <label className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                    <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                         Fotos ({archivos.length}/{MAX_IMAGENES})
-                    </label>
+                    </h2>
 
                     {previews.length > 0 && (
                         <div className="grid grid-cols-4 gap-2">
