@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { PublicLayout } from "../components/PublicLayout";
+import { ComoPedir } from "../components/ComoPedir";
+import { CotizarDialogo } from "../components/CotizarDialogo";
+import { ProductosParecidos } from "../components/ProductosParecidos";
 import { useProductoDetalle, type ProductoDetalle as ProductoDetalleData } from "../hooks/useProductoDetalle";
 import { publicApi, getClienteToken, getUsuarioClienteId } from "../lib/publicApi";
 import { getVisitanteId } from "../lib/visitante";
-import { whatsappCotizarUrl } from "../lib/whatsapp";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { Button } from "../../components/Button";
 import { CakeIcon, StarIcon, HeartIcon, XIcon } from "../../components/icons";
@@ -70,6 +72,7 @@ export default function ProductoDetalle() {
     const [corazon, setCorazon] = useState(false);
     const [totalCorazones, setTotalCorazones] = useState(0);
     const [pendiente, setPendiente] = useState(false);
+    const [cotizando, setCotizando] = useState(false);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
     const [resenasExtra, setResenasExtra] = useState<Resena[]>([]);
@@ -405,16 +408,17 @@ export default function ProductoDetalle() {
 
                 {/* Cotizar por WhatsApp — único mecanismo de contacto, nunca precio. Verde de
                     WhatsApp a propósito (señal de conversión), igual que en la landing. */}
-                <a
-                    href={whatsappCotizarUrl(producto.nombre, producto.tipo, producto.id)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Cotizar por WhatsApp"
+                <button
+                    type="button"
+                    onClick={() => setCotizando(true)}
                     className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 py-3.5 text-base font-semibold text-white shadow-md shadow-emerald-700/20 transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100"
                 >
                     <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
                     Cotizar
-                </a>
+                </button>
+                {cotizando && <CotizarDialogo producto={producto} onCerrar={() => setCotizando(false)} />}
+
+                <ComoPedir className="mt-10" />
 
                 {/* Reseñas: solo si ya hay alguna o si el cliente tiene sesión para dejar la suya */}
                 {!parcial && (resenas.length > 0 || logueado) && (
@@ -477,6 +481,8 @@ export default function ProductoDetalle() {
                         )}
                     </section>
                 )}
+
+                <ProductosParecidos productoId={producto.id} />
             </div>
         </PublicLayout>
     );

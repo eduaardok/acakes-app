@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCalendarioPedidos } from "../hooks/useCalendarioPedidos";
-import { getTodayLocalKey } from "../hooks/usePedidosHoy";
+import { useFechasLlenas } from "../hooks/useFechasLlenas";
+import { formatFechaSelectorLabel, getTodayLocalKey } from "../hooks/usePedidosHoy";
 import { labelMesAncla } from "../lib/fechasPeriodo";
+import { Button } from "./Button";
 import { PedidoCard } from "./PedidoCard";
 import { IconButton } from "./IconButton";
 import { Skeleton } from "./Skeleton";
@@ -50,6 +52,7 @@ export function CalendarioPedidos() {
     const [diaSeleccionado, setDiaSeleccionado] = useState<string | null>(null);
 
     const { porDia, loading, error } = useCalendarioPedidos(ancla.y, ancla.m, soloPendientes);
+    const { llenas, alternar, guardando, error: errorLlenas } = useFechasLlenas();
     const grid = useMemo(() => construirGrid(ancla.y, ancla.m), [ancla.y, ancla.m]);
 
     const cambiarMes = (delta: number) => {
@@ -71,7 +74,7 @@ export function CalendarioPedidos() {
                         <path d="M15 18l-6-6 6-6" />
                     </svg>
                 </IconButton>
-                <p className="min-w-0 flex-1 text-center text-sm font-medium text-gray-700 capitalize">
+                <p className="min-w-0 flex-1 text-center text-base font-semibold text-gray-800">
                     {labelMesAncla(ancla.y, ancla.m)}
                 </p>
                 <IconButton onClick={() => cambiarMes(1)} aria-label="Mes siguiente">
@@ -125,11 +128,14 @@ export function CalendarioPedidos() {
                             if (!celda) return <div key={i} />;
                             const pedidosDia = porDia.get(celda.fechaKey) ?? [];
                             const esHoy = celda.fechaKey === hoyKey;
+                            const llena = llenas.has(celda.fechaKey);
                             const seleccionado = celda.fechaKey === diaSeleccionado;
 
                             return (
                                 <button
                                     key={celda.fechaKey}
+                                    aria-pressed={seleccionado}
+                                    aria-label={`${formatFechaSelectorLabel(celda.fechaKey)}, ${pedidosDia.length} pedido${pedidosDia.length !== 1 ? "s" : ""}${llena ? ", lleno" : ""}`}
                                     type="button"
                                     onClick={() =>
                                         setDiaSeleccionado((actual) =>
@@ -147,6 +153,7 @@ export function CalendarioPedidos() {
                                     <span className={`text-sm ${esHoy ? "font-bold text-pink-600" : "text-gray-700"}`}>
                                         {celda.dia}
                                     </span>
+                                    {llena && <span className="text-[11px] font-semibold leading-none text-red-700">Lleno</span>}
                                     {pedidosDia.length > 0 && (
                                         <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-pink-600 px-1 text-[10px] font-semibold text-white">
                                             {pedidosDia.length}
@@ -160,6 +167,29 @@ export function CalendarioPedidos() {
 
             {diaSeleccionado && (
                 <section className="animate-rise-in space-y-2">
+                    <h2 className="px-1 text-xl font-bold tracking-[-0.01em] text-gray-900">
+                        {formatFechaSelectorLabel(diaSeleccionado)}
+                    </h2>
+                    {diaSeleccionado >= hoyKey && (
+                        <div className="space-y-2 rounded-2xl bg-white p-4 ring-1 ring-black/5">
+                            <p className="text-base text-gray-700">
+                                {llenas.has(diaSeleccionado)
+                                    ? "Este día está lleno. El sitio avisa a quien quiera cotizar para esa fecha."
+                                    : "¿Ya no te alcanza para más pedidos este día? Márcalo y el sitio lo avisará."}
+                            </p>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                fullWidth
+                                loading={guardando}
+                                onClick={() => void alternar(diaSeleccionado)}
+                            >
+                                {llenas.has(diaSeleccionado) ? "Volver a recibir pedidos" : "Marcar día lleno"}
+                            </Button>
+                            {errorLlenas && <p role="alert" className="text-sm text-red-600">{errorLlenas}</p>}
+                        </div>
+                    )}
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-1">
                         {pedidosDelDia.length} pedido{pedidosDelDia.length !== 1 ? "s" : ""}{" "}
                         {soloPendientes ? "pendiente" : ""}

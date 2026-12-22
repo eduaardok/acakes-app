@@ -4,6 +4,8 @@ import { PublicLayout } from "../components/PublicLayout";
 import { ProductoCard } from "../components/ProductoCard";
 import { publicApi } from "../lib/publicApi";
 import { aResumen, cargarCatalogoEstatico } from "../lib/catalogoEstatico";
+import { ComoPedir } from "../components/ComoPedir";
+import { registrarCotizar } from "../lib/cotizar";
 import { whatsappContactoUrl } from "../lib/whatsapp";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { Skeleton } from "../../components/Skeleton";
@@ -115,6 +117,7 @@ export default function Landing() {
                             </Link>
                             <a
                                 href={whatsappContactoUrl()}
+                                onClick={() => registrarCotizar()}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="Cotizar por WhatsApp"
@@ -211,7 +214,7 @@ export default function Landing() {
                             </div>
                             <Link
                                 to="/catalogo"
-                                className="shrink-0 whitespace-nowrap text-sm font-semibold text-pink-600 transition-colors duration-150 ease-out hover:text-pink-700"
+                                className="shrink-0 whitespace-nowrap text-sm font-semibold text-pink-700 transition-colors duration-150 ease-out hover:text-pink-800"
                             >
                                 Ver todo →
                             </Link>
@@ -228,6 +231,8 @@ export default function Landing() {
                 </section>
             )}
 
+            <ComoPedir className="mx-auto max-w-2xl px-4 py-16 lg:py-24" />
+
             {/* CTA final — el único bloque sólido de morado de marca: "dim to focus".
                 Sobre fondo oscuro el botón se invierte (blanco + texto de marca) en
                 lugar de sumar un segundo color saturado encima. */}
@@ -240,11 +245,12 @@ export default function Landing() {
                         ¿Para cuándo es tu celebración?
                     </h2>
                     <p className="mx-auto mt-4 max-w-sm leading-7 text-white/75">
-                        Los pasteles personalizados se preparan a pedido — escríbenos hoy y aseguramos tu fecha, sin
-                        compromiso.
+                        Los pasteles personalizados se preparan a pedido — escríbenos y te confirmamos si tu fecha está
+                        disponible.
                     </p>
                     <a
                         href={whatsappContactoUrl()}
+                        onClick={() => registrarCotizar()}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={`${CTA_WHATSAPP} mt-8`}

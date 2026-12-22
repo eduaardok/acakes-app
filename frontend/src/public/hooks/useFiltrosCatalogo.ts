@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { publicApi } from "../lib/publicApi";
+import { TIPOS_PRODUCTO, type TipoProducto } from "../../lib/tipoProducto";
 import { cargarCatalogoEstatico, type CategoriaFiltro } from "../lib/catalogoEstatico";
 
 export type { CategoriaFiltro };
 
 interface ProductoFiltro {
+    tipo: TipoProducto;
     tematicas: CategoriaFiltro[];
     ocasiones: CategoriaFiltro[];
 }
@@ -21,6 +23,8 @@ interface CatalogoResponse {
 export function useFiltrosCatalogo() {
     const [tematicas, setTematicas] = useState<CategoriaFiltro[]>([]);
     const [ocasiones, setOcasiones] = useState<CategoriaFiltro[]>([]);
+    const [tipos, setTipos] = useState<TipoProducto[]>([]);
+    const [listos, setListos] = useState(false);
 
     useEffect(() => {
         let cancelado = false;
@@ -35,6 +39,8 @@ export function useFiltrosCatalogo() {
             }
             setTematicas([...t.values()].sort((a, b) => a.nombre.localeCompare(b.nombre)));
             setOcasiones([...o.values()].sort((a, b) => a.nombre.localeCompare(b.nombre)));
+            // Solo los tipos que existen: un filtro que lleva a "no hay productos" estorba.
+            setTipos(TIPOS_PRODUCTO.filter((tipo) => productos.some((p) => p.tipo === tipo)));
         };
 
         cargarCatalogoEstatico()
@@ -48,6 +54,9 @@ export function useFiltrosCatalogo() {
             .catch(() => {
                 // Sin filtros disponibles no es un error bloqueante: el catálogo
                 // sigue funcionando sin ellos.
+            })
+            .finally(() => {
+                if (!cancelado) setListos(true);
             });
 
         return () => {
@@ -55,5 +64,5 @@ export function useFiltrosCatalogo() {
         };
     }, []);
 
-    return { tematicas, ocasiones };
+    return { tematicas, ocasiones, tipos, listos };
 }

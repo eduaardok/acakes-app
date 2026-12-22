@@ -5,11 +5,11 @@ const NUMERO = import.meta.env.VITE_WHATSAPP_NUMBER || "";
 // Único mecanismo de contacto/cotización de la UI pública: nunca se muestra
 // precio, todo se negocia por WhatsApp. tipo es opcional y, cuando viene, se
 // menciona en español — nunca se asume "pastel" para un producto que no lo es.
-export function whatsappCotizarUrl(nombreProducto: string, tipo?: TipoProducto, productoId?: number): string {
+export function whatsappCotizarUrl(nombreProducto: string, tipo?: TipoProducto, productoId?: number, extra = ""): string {
     const etiquetaTipo = tipo ? ` (${TIPO_PRODUCTO_LABEL[tipo]})` : "";
     // Enlace corto a la página del producto (en vez de la URL larga de la foto): ahí se ven todas las fotos.
     const lineaEnlace = productoId ? `\n${window.location.origin}/producto/${productoId}` : "";
-    const mensaje = `Hola, me interesa cotizar: ${nombreProducto}${etiquetaTipo}${lineaEnlace}`;
+    const mensaje = `Hola, me interesa cotizar: ${nombreProducto}${etiquetaTipo}${lineaEnlace}${extra ? `\n\n${extra}` : ""}`;
     return `https://wa.me/${NUMERO}?text=${encodeURIComponent(mensaje)}`;
 }
 

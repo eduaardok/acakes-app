@@ -1,0 +1,189 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { XIcon } from "../../components/icons";
+import { addDaysLocalKey, getTodayLocalKey } from "../../hooks/usePedidosHoy";
+import type { TipoProducto } from "../../lib/tipoProducto";
+import { fechasLlenas } from "../lib/catalogoEstatico";
+import { MASAS, registrarCotizar, urlCotizacion, type DatosCotizacion } from "../lib/cotizar";
+import { whatsappCotizarUrl } from "../lib/whatsapp";
+
+interface Props {
+    producto: { id: number; nombre: string; tipo: TipoProducto };
+    onCerrar: () => void;
+}
+
+const CAMPO =
+    "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 focus:border-pink-600/50 focus:outline-none focus:ring-2 focus:ring-pink-600/25";
+
+/** Aviso según la fecha elegida. Nunca bloquea: la última palabra la da el negocio por WhatsApp. */
+function avisoFecha(fecha: string): { texto: string; alerta: boolean } {
+    if (!fecha) return { texto: "Mientras antes nos escribas, mejor: las fechas se llenan.", alerta: false };
+    if (fechasLlenas().includes(fecha)) {
+        return { texto: "Ese día ya está lleno. Prueba con otra fecha, o escríbenos por si se libera.", alerta: true };
+    }
+    if (fecha <= addDaysLocalKey(getTodayLocalKey(), 1)) {
+        return { texto: "Es muy pronto y no siempre alcanzamos. Escríbenos y te confirmamos.", alerta: true };
+    }
+    return { texto: "Te confirmamos por WhatsApp si la fecha está disponible.", alerta: false };
+}
+
+/**
+ * Cotización guiada: arma el mensaje de WhatsApp con lo que el negocio siempre pregunta.
+ * Todo es opcional y se puede saltar. <dialog> nativo: retiene el foco y cierra con Escape.
+ */
+export function CotizarDialogo({ producto, onCerrar }: Props) {
+    const ref = useRef<HTMLDialogElement>(null);
+    const id = useId();
+    const [datos, setDatos] = useState<DatosCotizacion>({ fecha: "", cantidad: "", masa: MASAS[0], detalles: "" });
+    const cambiar = (cambio: Partial<DatosCotizacion>) => setDatos((d) => ({ ...d, ...cambio }));
+
+    useEffect(() => {
+        const dialogo = ref.current;
+        dialogo?.showModal();
+        const previo = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = previo;
+            dialogo?.close();
+        };
+    }, []);
+
+    const aviso = avisoFecha(datos.fecha);
+    const alIr = () => {
+        registrarCotizar(producto.id);
+        onCerrar();
+    };
+
+    return (
+        <dialog
+            ref={ref}
+            aria-labelledby={`${id}-titulo`}
+            onCancel={(e) => {
+                e.preventDefault();
+                onCerrar();
+            }}
+            // Toque en el fondo oscuro: el <dialog> recibe el clic solo fuera del panel.
+            onClick={(e) => {
+                if (e.target === e.currentTarget) onCerrar();
+            }}
+            className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-white p-0 shadow-2xl backdrop:bg-black/50 sm:m-auto sm:max-w-md sm:rounded-3xl"
+        >
+            <div className="space-y-5 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+                <div className="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 id={`${id}-titulo`} className="text-xl font-semibold tracking-[-0.02em] text-gray-900">
+                            Cotizar {producto.nombre}
+                        </h2>
+                        <p className="mt-1 text-base text-gray-600">Llena lo que sepas; lo demás lo vemos por WhatsApp.</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onCerrar}
+                        aria-label="Cerrar"
+                        className="-mr-1 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-600 active:bg-gray-100"
+                    >
+                        <XIcon className="h-5 w-5" />
+                    </button>
+                </div>
+
+                <div>
+                    <label htmlFor={`${id}-fecha`} className="mb-1 block text-base font-medium text-gray-800">
+                        ¿Para cuándo?
+                    </label>
+                    <input
+                        id={`${id}-fecha`}
+                        type="date"
+                        min={getTodayLocalKey()}
+                        value={datos.fecha}
+                        onChange={(e) => cambiar({ fecha: e.target.value })}
+                        aria-describedby={`${id}-aviso`}
+                        className={CAMPO}
+                    />
+                    <p
+                        id={`${id}-aviso`}
+                        aria-live="polite"
+                        className={`mt-1 min-h-10 text-sm ${aviso.alerta ? "font-medium text-amber-800" : "text-gray-600"}`}
+                    >
+                        {aviso.texto}
+                    </p>
+                </div>
+
+                <div>
+                    <label htmlFor={`${id}-cantidad`} className="mb-1 block text-base font-medium text-gray-800">
+                        {producto.tipo === "PASTEL" ? "¿Para cuántas personas?" : "¿Cuántos quieres?"}
+                    </label>
+                    <input
+                        id={`${id}-cantidad`}
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={20}
+                        value={datos.cantidad}
+                        onChange={(e) => cambiar({ cantidad: e.target.value })}
+                        placeholder="Ej: 20"
+                        className={CAMPO}
+                    />
+                </div>
+
+                {producto.tipo !== "OTRO" && (
+                    <fieldset>
+                        <legend className="mb-1 text-base font-medium text-gray-800">Sabor de la masa</legend>
+                        <div className="grid grid-cols-3 gap-2">
+                            {MASAS.map((m) => (
+                                <label
+                                    key={m}
+                                    className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-1 text-center text-base font-medium text-gray-700 ring-1 ring-black/15 has-checked:bg-gray-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pink-600"
+                                >
+                                    <input
+                                        type="radio"
+                                        name={`${id}-masa`}
+                                        checked={datos.masa === m}
+                                        onChange={() => cambiar({ masa: m })}
+                                        className="sr-only"
+                                    />
+                                    {m}
+                                </label>
+                            ))}
+                        </div>
+                        <p className="mt-1 text-sm text-gray-600">Marmoleada: chocolate y vainilla juntas.</p>
+                    </fieldset>
+                )}
+
+                <div>
+                    <label htmlFor={`${id}-detalles`} className="mb-1 block text-base font-medium text-gray-800">
+                        Nombre, edad, colores…
+                    </label>
+                    <textarea
+                        id={`${id}-detalles`}
+                        rows={2}
+                        maxLength={400}
+                        value={datos.detalles}
+                        onChange={(e) => cambiar({ detalles: e.target.value })}
+                        className={`${CAMPO} resize-none`}
+                    />
+                    <p className="mt-1 text-sm text-gray-600">¿Tienes una foto de idea? Envíala en el chat.</p>
+                </div>
+
+                <div className="space-y-1">
+                    <a
+                        href={urlCotizacion(producto, datos)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={alIr}
+                        className="flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-emerald-700 py-3.5 text-base font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100"
+                    >
+                        <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
+                        Continuar en WhatsApp
+                    </a>
+                    <a
+                        href={whatsappCotizarUrl(producto.nombre, producto.tipo, producto.id)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={alIr}
+                        className="flex min-h-11 items-center justify-center text-base font-medium text-gray-600 underline underline-offset-2"
+                    >
+                        Escribir sin llenar esto
+                    </a>
+                </div>
+            </div>
+        </dialog>
+    );
+}

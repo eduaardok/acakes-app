@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { PublicLayout } from "../components/PublicLayout";
 import { ProductoCard } from "../components/ProductoCard";
 import { useCatalogo } from "../hooks/useCatalogo";
 import { useFiltrosCatalogo, type CategoriaFiltro } from "../hooks/useFiltrosCatalogo";
+import { idsDeSlugs, leerSlugs, leerTipo, slug } from "../lib/filtrosUrl";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { CakeIcon } from "../../components/icons";
-import { TIPOS_PRODUCTO, TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON, type TipoProducto } from "../../lib/tipoProducto";
+import { TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON, type TipoProducto } from "../../lib/tipoProducto";
 
 // Checkboxes múltiples por filtro (temática/ocasión): el catálogo filtra en AND
 // entre las seleccionadas, cada chip se puede activar/desactivar independiente.
@@ -38,7 +39,7 @@ function FiltroCategorias({
     if (tematicas.length === 0 && ocasiones.length === 0) return null;
     const ninguna = tematicaIds.length === 0 && ocasionIds.length === 0;
     const base =
-        "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100";
+        "shrink-0 rounded-full min-h-11 px-4 py-2 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100";
     const inactivo = "bg-white text-gray-700 ring-1 ring-black/10";
 
     return (
@@ -46,6 +47,7 @@ function FiltroCategorias({
             <button
                 type="button"
                 onClick={onLimpiar}
+                aria-pressed={ninguna}
                 className={`${base} ${ninguna ? "bg-gray-800 text-white" : inactivo}`}
             >
                 Todas
@@ -80,9 +82,11 @@ function FiltroCategorias({
 // así que el filtro es de selección única — gris, no pink/purple, para que
 // no se confunda con la semántica AND de los otros dos filtros.
 function FiltroTipoChips({
+    tipos,
     activo,
     onSeleccionar,
 }: {
+    tipos: TipoProducto[];
     activo: TipoProducto | null;
     onSeleccionar: (tipo: TipoProducto | null) => void;
 }) {
@@ -91,13 +95,14 @@ function FiltroTipoChips({
             <button
                 type="button"
                 onClick={() => onSeleccionar(null)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                aria-pressed={activo === null}
+                className={`shrink-0 rounded-full min-h-11 px-4 py-2 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                     activo === null ? "bg-gray-800 text-white" : "bg-white text-gray-700 ring-1 ring-black/10"
                 }`}
             >
                 Todos
             </button>
-            {TIPOS_PRODUCTO.map((tipo) => {
+            {tipos.map((tipo) => {
                 const Icon = TIPO_PRODUCTO_ICON[tipo];
                 return (
                     <button
@@ -105,7 +110,7 @@ function FiltroTipoChips({
                         type="button"
                         onClick={() => onSeleccionar(activo === tipo ? null : tipo)}
                         aria-pressed={activo === tipo}
-                        className={`flex shrink-0 items-center gap-1 rounded-full px-3.5 py-1.5 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                        className={`flex shrink-0 items-center gap-1 rounded-full min-h-11 px-4 py-2 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                             activo === tipo ? "bg-gray-800 text-white" : "bg-white text-gray-700 ring-1 ring-black/10"
                         }`}
                     >
@@ -120,15 +125,39 @@ function FiltroTipoChips({
 
 export default function Catalogo() {
     usePageTitle("Catálogo");
-    const [tematicaIds, setTematicaIds] = useState<string[]>([]);
-    const [ocasionIds, setOcasionIds] = useState<string[]>([]);
-    const [tipo, setTipo] = useState<TipoProducto | null>(null);
+    const [params, setParams] = useSearchParams();
+    const { tematicas, ocasiones, tipos, listos } = useFiltrosCatalogo();
 
-    const toggleId = (setter: typeof setTematicaIds) => (id: string) =>
-        setter((prev) => (prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id]));
+    const tematicaIds = idsDeSlugs(leerSlugs(params, "tema"), tematicas);
+    const ocasionIds = idsDeSlugs(leerSlugs(params, "ocasion"), ocasiones);
+    const tipo = leerTipo(params);
+    // Llegó con filtros en el enlace pero aún no se sabe a qué categorías corresponden:
+    // mostrar todo un instante y luego filtrar se vería como un error.
+    const esperandoFiltros = !listos && (params.has("tema") || params.has("ocasion"));
 
-    const { tematicas, ocasiones } = useFiltrosCatalogo();
-    const { productos, loading, error, hayMas, cargarMas, refetch } = useCatalogo(tematicaIds, ocasionIds, tipo);
+    // replace: cada chip no debe sumar un paso al botón "Atrás".
+    const cambiar = (cambios: Record<string, string | null>) =>
+        setParams(
+            (previos) => {
+                const nuevos = new URLSearchParams(previos);
+                for (const [clave, valor] of Object.entries(cambios)) {
+                    if (valor) nuevos.set(clave, valor);
+                    else nuevos.delete(clave);
+                }
+                return nuevos;
+            },
+            { replace: true }
+        );
+    const alternar = (clave: "tema" | "ocasion", categorias: CategoriaFiltro[], activas: string[]) => (id: string) => {
+        const ids = activas.includes(id) ? activas.filter((v) => v !== id) : [...activas, id];
+        cambiar({ [clave]: categorias.filter((c) => ids.includes(c.id)).map((c) => slug(c.nombre)).join(",") });
+    };
+
+    const catalogo = useCatalogo(tematicaIds, ocasionIds, tipo);
+    const { error, cargarMas, refetch } = catalogo;
+    const loading = catalogo.loading || esperandoFiltros;
+    const hayMas = catalogo.hayMas && !esperandoFiltros;
+    const productos = esperandoFiltros ? [] : catalogo.productos;
 
     return (
         <PublicLayout>
@@ -139,18 +168,22 @@ export default function Catalogo() {
                 </p>
 
                 <div className="mt-4 space-y-2">
-                    <FiltroTipoChips activo={tipo} onSeleccionar={setTipo} />
+                    {/* Con un solo tipo de producto no hay nada que filtrar. */}
+                    {tipos.length > 1 && (
+                        <FiltroTipoChips
+                            tipos={tipos}
+                            activo={tipo}
+                            onSeleccionar={(t) => cambiar({ tipo: t?.toLowerCase() ?? null })}
+                        />
+                    )}
                     <FiltroCategorias
                         tematicas={tematicas}
                         ocasiones={ocasiones}
                         tematicaIds={tematicaIds}
                         ocasionIds={ocasionIds}
-                        onToggleTematica={toggleId(setTematicaIds)}
-                        onToggleOcasion={toggleId(setOcasionIds)}
-                        onLimpiar={() => {
-                            setTematicaIds([]);
-                            setOcasionIds([]);
-                        }}
+                        onToggleTematica={alternar("tema", tematicas, tematicaIds)}
+                        onToggleOcasion={alternar("ocasion", ocasiones, ocasionIds)}
+                        onLimpiar={() => cambiar({ tema: null, ocasion: null })}
                     />
                 </div>
 

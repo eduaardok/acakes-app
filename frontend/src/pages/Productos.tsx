@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useProductos } from "../hooks/useProductos";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { IconButton } from "../components/IconButton";
+import { InteresCatalogo } from "../components/InteresCatalogo";
 import { Skeleton } from "../components/Skeleton";
 import { PhotoCountBadge } from "../components/PhotoCountBadge";
 import { CakeIcon } from "../components/icons";
@@ -62,6 +63,7 @@ export default function Productos() {
             </header>
 
             <main className="px-4 py-4 max-w-lg mx-auto">
+                <InteresCatalogo />
                 {loading && productos.length === 0 && (
                     <div className="grid grid-cols-2 gap-3">
                         {[1, 2, 3, 4].map((i) => (

@@ -1,5 +1,13 @@
 const HORA: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit", hour12: true };
 
+/** "martes 22 de diciembre", a partir de YYYY-MM-DD. */
+export function fechaDiaLarga(dia: string): string {
+    const [y, m, d] = dia.split("-").map(Number);
+    return new Date(y, m - 1, d)
+        .toLocaleDateString("es-EC", { weekday: "long", day: "numeric", month: "long" })
+        .replace(",", "");
+}
+
 /** "martes 22 de diciembre, 1:00 p. m." */
 export function fechaEntregaLarga(iso: string): string {
     const f = new Date(iso);
