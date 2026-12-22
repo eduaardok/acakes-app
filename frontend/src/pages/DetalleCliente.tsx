@@ -5,6 +5,8 @@ import { useCliente } from "../hooks/useCliente";
 import { usePageTitle } from "../hooks/usePageTitle";
 import type { TipoObservacion } from "../hooks/useCliente";
 import type { EstadoPedido } from "../hooks/usePedidosHoy";
+import { CampoTelefono } from "../components/CampoTelefono";
+import { detectarTelefono, formatoTelefono, MENSAJE_TELEFONO_INVALIDO, whatsappClienteUrl } from "../lib/telefono";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
@@ -63,7 +65,7 @@ export default function DetalleCliente() {
     const abrirEdicionCliente = () => {
         if (!cliente) return;
         setNombreEdit(cliente.nombre);
-        setTelefonoEdit(cliente.telefono);
+        setTelefonoEdit(formatoTelefono(cliente.telefono));
         setEmailEdit(cliente.email ?? "");
         setErrorCliente(null);
         setEditandoCliente(true);
@@ -72,6 +74,11 @@ export default function DetalleCliente() {
     const handleGuardarCliente = async () => {
         if (!nombreEdit.trim() || !telefonoEdit.trim()) {
             setErrorCliente("Nombre y teléfono son obligatorios");
+            return;
+        }
+        // Un teléfono antiguo que no se entiende no debe impedir corregir el nombre.
+        if (!detectarTelefono(telefonoEdit) && telefonoEdit.trim() !== cliente?.telefono) {
+            setErrorCliente(MENSAJE_TELEFONO_INVALIDO);
             return;
         }
         setGuardandoCliente(true);
@@ -169,7 +176,7 @@ export default function DetalleCliente() {
                             {!editandoCliente ? (
                                 <>
                                     <p className="font-semibold text-gray-900 text-lg">{cliente.nombre}</p>
-                                    <p className="text-sm text-gray-500">{cliente.telefono}</p>
+                                    <p className="text-sm text-gray-500">{formatoTelefono(cliente.telefono)}</p>
                                     {cliente.email ? (
                                         <p className="text-sm text-gray-500">{cliente.email}</p>
                                     ) : (
@@ -196,13 +203,9 @@ export default function DetalleCliente() {
                                         <label htmlFor="cliente-telefono" className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                                             Teléfono
                                         </label>
-                                        <input
-                                            type="tel"
-                                            id="cliente-telefono"
-                                            value={telefonoEdit}
-                                            onChange={(e) => setTelefonoEdit(e.target.value)}
-                                            className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
-                                        />
+                                        <div className="mt-1">
+                                            <CampoTelefono id="cliente-telefono" value={telefonoEdit} onChange={setTelefonoEdit} />
+                                        </div>
                                     </div>
                                     <div>
                                         <label htmlFor="cliente-email" className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
@@ -262,6 +265,18 @@ export default function DetalleCliente() {
                         >
                             Editar datos del cliente
                         </button>
+                    )}
+
+                    {!editandoCliente && whatsappClienteUrl(cliente.telefono) && (
+                        <a
+                            href={whatsappClienteUrl(cliente.telefono)!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-base font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100"
+                        >
+                            <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
+                            Escribir por WhatsApp
+                        </a>
                     )}
 
                     {/* Resumen rápido */}

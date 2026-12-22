@@ -1,12 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-    usePedidosDelDia,
-    getTodayLocalKey,
-    addDaysLocalKey,
-    formatFechaSelectorLabel,
-    compareFechaKeyToHoy,
-} from "../hooks/usePedidosHoy";
+import { getTodayLocalKey, addDaysLocalKey, formatFechaSelectorLabel } from "../hooks/usePedidosHoy";
+import { usePedidosProximos } from "../hooks/usePedidosProximos";
 import { usePedidosListado, type ListadoParams } from "../hooks/usePedidosListado";
 import {
     mondayKeyFromAnyDay,
@@ -17,29 +12,23 @@ import {
     labelMesAncla,
 } from "../lib/fechasPeriodo";
 import { PedidoCard } from "../components/PedidoCard";
+import { ProximosPedidos } from "../components/ProximosPedidos";
 import { CalendarioPedidos } from "../components/CalendarioPedidos";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { CakeIcon, RefreshIcon } from "../components/icons";
 
-type VistaPrincipal = "dia" | "listado" | "calendario";
-type ListadoPeriodo = "semana" | "mes" | "año" | "todos";
-
-function mensajeListaVaciaDia(fechaKey: string): string {
-    const when = compareFechaKeyToHoy(fechaKey);
-    if (when === "today") return "No hay pedidos para hoy";
-    if (when === "past") return "No hubo pedidos con entrega este día";
-    return "No hay pedidos programados para este día";
-}
+type VistaPrincipal = "proximos" | "listado" | "calendario";
+type ListadoPeriodo = "día" | "semana" | "mes" | "año" | "todos";
 
 export default function Dashboard() {
     usePageTitle("Pedidos");
     const navigate = useNavigate();
-    const [vista, setVista] = useState<VistaPrincipal>("dia");
-    const [fechaKey, setFechaKey] = useState(getTodayLocalKey);
+    const [vista, setVista] = useState<VistaPrincipal>("proximos");
 
     const [listadoPeriodo, setListadoPeriodo] = useState<ListadoPeriodo>("semana");
+    const [diaKey, setDiaKey] = useState(getTodayLocalKey);
     const [semanaRefKey, setSemanaRefKey] = useState(getTodayLocalKey);
     const [mesAncla, setMesAncla] = useState(() => {
         const t = new Date();
@@ -52,6 +41,8 @@ export default function Dashboard() {
         switch (listadoPeriodo) {
             case "todos":
                 return { tipo: "todos" };
+            case "día":
+                return { tipo: "rango", desde: diaKey, hasta: diaKey };
             case "semana": {
                 const mon = mondayKeyFromAnyDay(semanaRefKey);
                 const sun = sundayFromMonday(mon);
@@ -66,23 +57,26 @@ export default function Dashboard() {
                 return { tipo: "rango", desde, hasta };
             }
         }
-    }, [vista, listadoPeriodo, semanaRefKey, mesAncla.y, mesAncla.m, añoAncla]);
+    }, [vista, listadoPeriodo, diaKey, semanaRefKey, mesAncla.y, mesAncla.m, añoAncla]);
 
-    const dia = usePedidosDelDia(fechaKey);
+    const proximos = usePedidosProximos(vista === "proximos");
     const listado = usePedidosListado(vista === "listado", listParams);
 
-    // La vista "calendario" administra su propia carga/refetch dentro de
-    // CalendarioPedidos — estos valores solo aplican a "dia"/"listado".
-    const loading = vista === "dia" ? dia.loading : vista === "listado" ? listado.loading : false;
-    const error = vista === "dia" ? dia.error : vista === "listado" ? listado.error : null;
-    const pedidos = vista === "dia" ? dia.pedidos : vista === "listado" ? listado.pedidos : [];
-    const refetch = () => (vista === "dia" ? dia.refetch() : vista === "listado" ? listado.refetch() : undefined);
+    // El calendario administra su propia carga dentro de CalendarioPedidos: estos
+    // valores solo aplican a "proximos"/"listado".
+    const activa = vista === "proximos" ? proximos : vista === "listado" ? listado : null;
+    const loading = activa?.loading ?? false;
+    const error = activa?.error ?? null;
+    const pedidos = listado.pedidos;
+    const refetch = () => void activa?.refetch();
 
     const listadoLabel = useMemo(() => {
         if (vista !== "listado") return "";
         switch (listadoPeriodo) {
             case "todos":
                 return "Todos los pedidos";
+            case "día":
+                return formatFechaSelectorLabel(diaKey);
             case "semana": {
                 const mon = mondayKeyFromAnyDay(semanaRefKey);
                 const sun = sundayFromMonday(mon);
@@ -93,12 +87,15 @@ export default function Dashboard() {
             case "año":
                 return String(añoAncla);
         }
-    }, [vista, listadoPeriodo, semanaRefKey, mesAncla.y, mesAncla.m, añoAncla]);
+    }, [vista, listadoPeriodo, diaKey, semanaRefKey, mesAncla.y, mesAncla.m, añoAncla]);
 
     const canPrevNextListado = listadoPeriodo !== "todos";
 
     const goPrevListado = () => {
         switch (listadoPeriodo) {
+            case "día":
+                setDiaKey((k) => addDaysLocalKey(k, -1));
+                break;
             case "semana":
                 setSemanaRefKey((k) => addDaysLocalKey(k, -7));
                 break;
@@ -115,6 +112,9 @@ export default function Dashboard() {
 
     const goNextListado = () => {
         switch (listadoPeriodo) {
+            case "día":
+                setDiaKey((k) => addDaysLocalKey(k, 1));
+                break;
             case "semana":
                 setSemanaRefKey((k) => addDaysLocalKey(k, 7));
                 break;
@@ -153,18 +153,20 @@ export default function Dashboard() {
                     <div className="mt-3 flex rounded-xl bg-gray-100 p-1">
                         <button
                             type="button"
-                            onClick={() => setVista("dia")}
+                            onClick={() => setVista("proximos")}
+                            aria-pressed={vista === "proximos"}
                             className={`flex-1 py-3 text-base font-semibold rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
-                                vista === "dia"
+                                vista === "proximos"
                                     ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
                                     : "text-gray-600"
                             }`}
                         >
-                            Hoy
+                            Próximos
                         </button>
                         <button
                             type="button"
                             onClick={() => setVista("listado")}
+                            aria-pressed={vista === "listado"}
                             className={`flex-1 py-3 text-base font-semibold rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
                                 vista === "listado"
                                     ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
@@ -176,6 +178,7 @@ export default function Dashboard() {
                         <button
                             type="button"
                             onClick={() => setVista("calendario")}
+                            aria-pressed={vista === "calendario"}
                             className={`flex-1 py-3 text-base font-semibold rounded-lg transition-[color,background-color,box-shadow] duration-200 ease-out ${
                                 vista === "calendario"
                                     ? "bg-white text-gray-900 shadow-sm ring-1 ring-black/5"
@@ -186,57 +189,12 @@ export default function Dashboard() {
                         </button>
                     </div>
 
-                    {vista === "dia" && (
-                        <div className="mt-3 flex items-center gap-1">
-                            <IconButton
-                                className="shrink-0"
-                                onClick={() => setFechaKey((k) => addDaysLocalKey(k, -1))}
-                                aria-label="Día anterior"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M15 18l-6-6 6-6" />
-                                </svg>
-                            </IconButton>
-                            <p className="min-w-0 flex-1 text-center text-base font-semibold text-gray-800">
-                                {formatFechaSelectorLabel(fechaKey)}
-                            </p>
-                            <IconButton
-                                className="shrink-0"
-                                onClick={() => setFechaKey((k) => addDaysLocalKey(k, 1))}
-                                aria-label="Día siguiente"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M9 18l6-6-6-6" />
-                                </svg>
-                            </IconButton>
-                        </div>
-                    )}
-
                     {vista === "listado" && (
                         <div className="mt-3 space-y-3">
                             <div className="flex flex-wrap gap-1.5">
                                 {(
                                     [
+                                        ["día", "Día"],
                                         ["semana", "Semana"],
                                         ["mes", "Mes"],
                                         ["año", "Año"],
@@ -247,6 +205,7 @@ export default function Dashboard() {
                                         key={id}
                                         type="button"
                                         onClick={() => setListadoPeriodo(id)}
+                                        aria-pressed={listadoPeriodo === id}
                                         className={`rounded-full px-4 py-2 text-sm font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
                                             listadoPeriodo === id
                                                 ? "bg-pink-700 text-white"
@@ -345,6 +304,14 @@ export default function Dashboard() {
                     </div>
                 )}
 
+                {vista === "proximos" && !loading && !error && (
+                    <ProximosPedidos
+                        pedidos={proximos.pedidos}
+                        despues={proximos.despues}
+                        onVerCalendario={() => setVista("calendario")}
+                    />
+                )}
+
                 {!loading && !error && vista === "listado" && (
                     <div className="flex justify-end mb-3">
                         <span
@@ -356,35 +323,28 @@ export default function Dashboard() {
                     </div>
                 )}
 
-                {vista !== "calendario" && !loading && !error && pedidos.length === 0 && (
+                {vista === "listado" && !loading && !error && pedidos.length === 0 && (
                     <div className="text-center py-16">
                         <CakeIcon className="mx-auto h-10 w-10 text-gray-300" />
                         <p className="text-gray-500 mt-3">
-                            {vista === "dia"
-                                ? mensajeListaVaciaDia(fechaKey)
-                                : "No hay pedidos en este periodo"}
+                            {listadoPeriodo === "día" ? "No hay pedidos para este día" : "No hay pedidos en este periodo"}
                         </p>
                     </div>
                 )}
 
-                {vista !== "calendario" && !loading && !error && pedidos.length > 0 && (
+                {vista === "listado" && !loading && !error && pedidos.length > 0 && (
                     <div className="space-y-3">
-                        {vista === "dia" && (
-                            <p className="text-sm text-gray-500 font-medium uppercase tracking-wide px-1">
-                                {pedidos.length} pedido{pedidos.length !== 1 ? "s" : ""}
-                            </p>
-                        )}
                         {pedidos.map((pedido, i) => (
                             <PedidoCard
                                 key={pedido.id}
                                 pedido={pedido}
                                 onClick={() => navigate(`/panel/pedidos/${pedido.id}`)}
-                                mostrarFechaDeEntrega={vista === "listado"}
+                                mostrarFechaDeEntrega={listadoPeriodo !== "día"}
                                 animationDelayMs={Math.min(i, 8) * 35}
                             />
                         ))}
 
-                        {vista === "listado" && listado.hayMas && (
+                        {listado.hayMas && (
                             <div className="pt-1 flex justify-center">
                                 <button
                                     type="button"

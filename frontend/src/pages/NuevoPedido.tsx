@@ -6,6 +6,7 @@ import { BuscadorCliente } from "../components/BuscadorCliente";
 import { BuscadorProducto, type ProductoVinculado } from "../components/BuscadorProducto";
 import type { ClienteResumen } from "../hooks/useClienteBusqueda";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { formatoTelefono } from "../lib/telefono";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 
@@ -27,6 +28,7 @@ export default function NuevoPedido() {
     const [notas, setNotas] = useState("");
 
     // UI
+    const [masDetalles, setMasDetalles] = useState(false);
     const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -66,7 +68,8 @@ export default function NuevoPedido() {
                 abono: abonoNum,
                 fechaEntrega: new Date(fechaEntrega).toISOString(),
                 notas: notas.trim() || undefined,
-                // estado omitido → el backend asigna BORRADOR por defecto
+                // Si ya abonó, el trato está hecho: se ahorra el paso de confirmarlo.
+                estado: abonoNum > 0 ? "CONFIRMADO" : "BORRADOR",
             });
             // Al detalle, no a "Hoy": si la entrega es otro día, ahí no aparecería y
             // parecería que no se guardó. replace: "Volver" no regresa al formulario.
@@ -115,7 +118,7 @@ export default function NuevoPedido() {
                         <div className="bg-pink-50 border border-pink-200 rounded-xl px-4 py-3 flex items-center justify-between">
                             <div>
                                 <p className="text-base font-medium text-gray-900">{cliente.nombre}</p>
-                                <p className="text-sm text-gray-500">{cliente.telefono}</p>
+                                <p className="text-sm text-gray-500">{formatoTelefono(cliente.telefono)}</p>
                             </div>
                             <button
                                 type="button"
@@ -128,24 +131,6 @@ export default function NuevoPedido() {
                     ) : (
                         <BuscadorCliente id="pedido-cliente" onClienteSeleccionado={setCliente} />
                     )}
-                </section>
-
-                {/* Sección: Producto del catálogo (opcional) */}
-                <section className="space-y-2">
-                    <label htmlFor="pedido-producto" className="text-sm font-semibold text-gray-600 uppercase tracking-wide">
-                        Vincular a producto del catálogo (opcional)
-                    </label>
-                    <BuscadorProducto
-                        id="pedido-producto"
-                        value={producto}
-                        onChange={(p) => {
-                            setProducto(p);
-                            // Sugerencia útil, no reemplazo: solo autocompleta si la
-                            // descripción sigue vacía — el admin la puede editar o
-                            // borrar libremente después.
-                            if (p && !descripcion.trim()) setDescripcion(p.nombre);
-                        }}
-                    />
                 </section>
 
                 {/* Sección: Datos del pedido */}
@@ -163,6 +148,17 @@ export default function NuevoPedido() {
                             placeholder="Ej: Torta de chocolate 3 pisos para 20 personas"
                             rows={3}
                             className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
+                        />
+                    </div>
+
+                    <div>
+                        <label htmlFor="pedido-fecha" className="mb-1 block text-base font-medium text-gray-800">Fecha y hora de entrega</label>
+                        <input
+                            type="datetime-local"
+                            id="pedido-fecha"
+                            value={fechaEntrega}
+                            onChange={(e) => setFechaEntrega(e.target.value)}
+                            className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                         />
                     </div>
 
@@ -200,6 +196,11 @@ export default function NuevoPedido() {
                                 className="w-full border border-gray-300 rounded-xl pl-9 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                             />
                         </div>
+                        <p className="mt-1 px-0.5 text-sm text-gray-600">
+                            {Number(abono) > 0
+                                ? "Con abono, el pedido queda confirmado."
+                                : "Sin abono, queda como borrador hasta que lo confirmes."}
+                        </p>
                         <div className="mt-2 flex flex-wrap gap-2">
                             {[
                                 { label: "Sin abono", valor: () => "" },
@@ -217,28 +218,51 @@ export default function NuevoPedido() {
                             ))}
                         </div>
                     </div>
+                </section>
 
-                    <div>
-                        <label htmlFor="pedido-fecha" className="mb-1 block text-base font-medium text-gray-800">Fecha y hora de entrega</label>
-                        <input
-                            type="datetime-local"
-                            id="pedido-fecha"
-                            value={fechaEntrega}
-                            onChange={(e) => setFechaEntrega(e.target.value)}
-                            className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
-                        />
-                    </div>
-
-                    <div>
-                        <textarea
-                            value={notas}
-                            onChange={(e) => setNotas(e.target.value)}
-                            aria-label="Notas adicionales (opcional)"
-                            placeholder="Notas adicionales (opcional)"
-                            rows={2}
-                            className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
-                        />
-                    </div>
+                {/* Lo opcional va plegado: el pedido del día a día se llena sin verlo. */}
+                <section className="space-y-4">
+                    <button
+                        type="button"
+                        onClick={() => setMasDetalles((v) => !v)}
+                        aria-expanded={masDetalles}
+                        className="min-h-11 text-base font-semibold text-pink-700"
+                    >
+                        {masDetalles ? "Menos detalles" : "Más detalles (notas, producto del catálogo)"}
+                    </button>
+                    {masDetalles && (
+                        <>
+                            <div>
+                                <label htmlFor="pedido-notas" className="mb-1 block text-base font-medium text-gray-800">
+                                    Notas (opcional)
+                                </label>
+                                <textarea
+                                    id="pedido-notas"
+                                    value={notas}
+                                    onChange={(e) => setNotas(e.target.value)}
+                                    placeholder="Ej: sin nueces, vela dorada"
+                                    rows={2}
+                                    className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white resize-none"
+                                />
+                            </div>
+                            <div>
+                                <label htmlFor="pedido-producto" className="mb-1 block text-base font-medium text-gray-800">
+                                    Producto del catálogo (opcional)
+                                </label>
+                                <BuscadorProducto
+                                    id="pedido-producto"
+                                    value={producto}
+                                    onChange={(p) => {
+                                        setProducto(p);
+                                        // Sugerencia útil, no reemplazo: solo autocompleta si la
+                                        // descripción sigue vacía — el admin la puede editar o
+                                        // borrar libremente después.
+                                        if (p && !descripcion.trim()) setDescripcion(p.nombre);
+                                    }}
+                                />
+                            </div>
+                        </>
+                    )}
                 </section>
 
                 {/* Error */}

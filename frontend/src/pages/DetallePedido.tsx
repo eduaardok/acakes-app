@@ -12,6 +12,11 @@ import { Spinner } from "../components/Spinner";
 import { CakeIcon, TrashIcon } from "../components/icons";
 import { BuscadorProducto, type ProductoVinculado } from "../components/BuscadorProducto";
 import { TIPO_PRODUCTO_LABEL } from "../lib/tipoProducto";
+import { comprimirFoto } from "../lib/comprimirFoto";
+import { fechaEntregaCorta } from "../lib/fechaPedido";
+import { mensajeConfirmado } from "../lib/mensajesPedido";
+import { formatoTelefono, whatsappClienteUrl } from "../lib/telefono";
+import { WhatsAppPedido } from "../components/WhatsAppPedido";
 import { aNumero, estadoPago, formatoDinero, muestraPago, PAGO_CONFIG, saldo } from "../lib/pago";
 
 // Misma config que PedidoCard — colores por estado
@@ -52,17 +57,6 @@ const puedeNoRetirado = new Set<EstadoPedido>(["CONFIRMADO", "EN_PROCESO", "LIST
 
 function yaPasoLaEntrega(fechaISO: string): boolean {
     return new Date(fechaISO).getTime() < Date.now();
-}
-
-function formatFecha(fechaISO: string): string {
-    return new Date(fechaISO).toLocaleDateString("es-EC", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-    });
 }
 
 function fechaEntregaToDatetimeLocal(iso: string): string {
@@ -171,7 +165,7 @@ export default function DetallePedido() {
         setErrorFoto(null);
         try {
             const formData = new FormData();
-            formData.set("imagen", file);
+            formData.set("imagen", await comprimirFoto(file));
             if (descripcionFoto.trim()) formData.set("descripcion", descripcionFoto.trim());
             await api.postForm<PedidoImagen>(`/pedidos/${id}/imagenes`, formData);
             setDescripcionFoto("");
@@ -290,6 +284,7 @@ export default function DetallePedido() {
 
     const config = estadoConfig[pedido.estado];
     const accion = siguienteAccion[pedido.estado];
+    const urlConfirmacion = whatsappClienteUrl(pedido.cliente.telefono, mensajeConfirmado(pedido));
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -317,6 +312,16 @@ export default function DetallePedido() {
                                 Quedó como borrador. Cuando el cliente lo asegure, toca &quot;Confirmar pedido&quot;.
                             </p>
                         )}
+                        {pedido.estado === "CONFIRMADO" && urlConfirmacion && (
+                            <a
+                                href={urlConfirmacion}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-emerald-800 underline"
+                            >
+                                Enviar confirmación por WhatsApp
+                            </a>
+                        )}
                     </div>
                 )}
 
@@ -331,10 +336,13 @@ export default function DetallePedido() {
                 <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-1">
                     <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Cliente</p>
                     <p className="text-lg font-semibold text-gray-900">{pedido.cliente.nombre}</p>
-                    <p className="text-base text-gray-600">{pedido.cliente.telefono}</p>
+                    <p className="text-base text-gray-600">{formatoTelefono(pedido.cliente.telefono)}</p>
                     {pedido.cliente.email && (
                         <p className="text-sm text-gray-500">{pedido.cliente.email}</p>
                     )}
+                    <div className="pt-2">
+                        <WhatsAppPedido pedido={pedido} />
+                    </div>
                 </div>
 
                 {/* Card: Pedido */}
@@ -354,8 +362,8 @@ export default function DetallePedido() {
 
                             <div className="flex justify-between items-start pt-1 border-t border-gray-50">
                                 <span className="text-base text-gray-600">Entrega</span>
-                                <span className="text-base text-gray-700 text-right capitalize">
-                                    {formatFecha(pedido.fechaEntrega)}
+                                <span className="text-base text-gray-700 text-right">
+                                    {fechaEntregaCorta(pedido.fechaEntrega)}
                                 </span>
                             </div>
 

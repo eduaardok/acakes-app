@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import type { ClienteResumen } from "../hooks/useClienteBusqueda";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { CampoTelefono } from "../components/CampoTelefono";
+import { detectarTelefono, MENSAJE_TELEFONO_INVALIDO } from "../lib/telefono";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 
@@ -19,6 +21,10 @@ export default function NuevoCliente() {
     const handleSubmit = async () => {
         if (!nombre.trim() || !telefono.trim()) {
             setError("Nombre y teléfono son obligatorios");
+            return;
+        }
+        if (!detectarTelefono(telefono)) {
+            setError(MENSAJE_TELEFONO_INVALIDO);
             return;
         }
 
@@ -76,15 +82,7 @@ export default function NuevoCliente() {
                         autoComplete="name"
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
-                    <input
-                        type="tel"
-                        value={telefono}
-                        onChange={(e) => setTelefono(e.target.value)}
-                        aria-label="Teléfono"
-                        placeholder="Teléfono"
-                        autoComplete="tel"
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
-                    />
+                    <CampoTelefono value={telefono} onChange={setTelefono} />
                     <input
                         type="email"
                         value={email}

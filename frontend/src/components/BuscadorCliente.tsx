@@ -3,6 +3,9 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import { useClienteBusqueda } from "../hooks/useClienteBusqueda";
 import type { ClienteResumen } from "../hooks/useClienteBusqueda";
+import { CampoTelefono } from "./CampoTelefono";
+import { detectarTelefono, formatoTelefono, MENSAJE_TELEFONO_INVALIDO } from "../lib/telefono";
+
 interface Props {
     onClienteSeleccionado: (cliente: ClienteResumen) => void;
     /** id del campo, para asociarlo a su <label>. */
@@ -25,9 +28,22 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
         setQuery("");
     };
 
+    // Lo que ya escribió al buscar no se vuelve a pedir.
+    const abrirFormNuevo = () => {
+        const texto = query.trim();
+        if (/^[\d\s()+.-]+$/.test(texto)) setNuevoTelefono(texto);
+        else setNuevoNombre(texto);
+        setErrorCrear(null);
+        setMostrarFormNuevo(true);
+    };
+
     const handleCrearCliente = async () => {
         if (!nuevoNombre.trim() || !nuevoTelefono.trim()) {
             setErrorCrear("Nombre y teléfono son obligatorios");
+            return;
+        }
+        if (!detectarTelefono(nuevoTelefono)) {
+            setErrorCrear(MENSAJE_TELEFONO_INVALIDO);
             return;
         }
 
@@ -86,7 +102,7 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
                                 className="w-full text-left px-4 py-3 hover:bg-pink-50 active:bg-pink-100 transition-colors"
                             >
                                 <p className="text-base font-medium text-gray-900">{c.nombre}</p>
-                                <p className="text-sm text-gray-500">{c.telefono}</p>
+                                <p className="text-sm text-gray-500">{formatoTelefono(c.telefono)}</p>
                             </button>
                         </li>
                     ))}
@@ -97,8 +113,8 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
             {query.trim().length >= 2 && !buscando && !mostrarFormNuevo && (
                 <button
                     type="button"
-                    onClick={() => setMostrarFormNuevo(true)}
-                    className="text-sm font-medium text-pink-600 underline px-1"
+                    onClick={abrirFormNuevo}
+                    className="min-h-11 px-1 text-base font-semibold text-pink-700 underline"
                 >
                     + Crear cliente nuevo
                 </button>
@@ -122,13 +138,12 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
                         placeholder="Nombre completo"
                         className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
-                    <input
-                        type="tel"
+                    <CampoTelefono
                         value={nuevoTelefono}
-                        onChange={(e) => setNuevoTelefono(e.target.value)}
-                        aria-label="Teléfono"
-                        placeholder="Teléfono"
-                        className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
+                        onChange={(v) => {
+                            setNuevoTelefono(v);
+                            setErrorCrear(null);
+                        }}
                     />
                     <input
                         type="email"
@@ -139,7 +154,7 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
                         className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     {errorCrear && (
-                        <p className="text-xs text-red-600">{errorCrear}</p>
+                        <p role="alert" className="text-sm text-red-600">{errorCrear}</p>
                     )}
                     <div className="flex gap-2">
                         <button

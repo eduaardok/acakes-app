@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import { usePageTitle } from "../hooks/usePageTitle";
 import type { ProductoDetalle } from "../hooks/useProducto";
 import type { Categoria } from "../hooks/useCategorias";
+import { comprimirFotos } from "../lib/comprimirFoto";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 import { CategoriasPicker } from "../components/CategoriasPicker";
@@ -59,7 +60,7 @@ export default function NuevoProducto() {
             if (descripcion.trim()) formData.set("descripcion", descripcion.trim());
             if (tematicas.length > 0) formData.set("tematicaIds", JSON.stringify(tematicas.map((c) => c.id)));
             if (ocasiones.length > 0) formData.set("ocasionIds", JSON.stringify(ocasiones.map((c) => c.id)));
-            archivos.forEach((f) => formData.append("imagenes", f));
+            (await comprimirFotos(archivos)).forEach((f) => formData.append("imagenes", f));
 
             const producto = await api.postForm<ProductoDetalle>("/productos", formData);
             navigate(`/panel/productos/${producto.id}`, { replace: true });

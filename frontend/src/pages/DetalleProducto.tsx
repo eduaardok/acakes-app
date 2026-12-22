@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import { useProducto, type ProductoDetalle } from "../hooks/useProducto";
 import type { Categoria } from "../hooks/useCategorias";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { comprimirFotos } from "../lib/comprimirFoto";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
@@ -93,9 +94,8 @@ export default function DetalleProducto() {
         setErrorFotos(null);
         try {
             const formData = new FormData();
-            Array.from(files)
-                .slice(0, disponibles)
-                .forEach((f) => formData.append("imagenes", f));
+            const fotos = await comprimirFotos(Array.from(files).slice(0, disponibles));
+            fotos.forEach((f) => formData.append("imagenes", f));
             await api.postForm<ProductoDetalle>(`/productos/${id}/imagenes`, formData);
             await refetch();
         } catch (err) {
