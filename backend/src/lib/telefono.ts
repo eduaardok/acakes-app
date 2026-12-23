@@ -1,10 +1,11 @@
-import { parsePhoneNumberFromString } from 'libphonenumber-js'
+import { getCountryCallingCode, parsePhoneNumberFromString } from 'libphonenumber-js'
+import { NEGOCIO_PAIS } from './negocio'
 
-const PAIS_POR_DEFECTO = 'EC'
+const PREFIJO = `+${getCountryCallingCode(NEGOCIO_PAIS)}`
 
 /**
  * Deja un teléfono en formato internacional único (E.164, "+593991234567"), que es como
- * se guarda. Sin "+" se asume Ecuador (0991234567, 991234567, 593991234567); con "+" o
+ * se guarda. Sin "+" se asume el país del negocio (en Ecuador: 0991234567, 991234567, 593991234567); con "+" o
  * "00" se detecta el país. Un número de otro país sin "+" también se acepta si, leído con
  * su código, es válido (573001234567). null si no es un teléfono válido.
  * Misma regla que frontend/src/lib/telefono.ts.
@@ -14,7 +15,7 @@ export function normalizarTelefono(crudo: unknown): string | null {
     const texto = crudo.trim()
     if (!texto) return null
 
-    const local = parsePhoneNumberFromString(texto, PAIS_POR_DEFECTO)
+    const local = parsePhoneNumberFromString(texto, NEGOCIO_PAIS)
     if (local?.isValid()) return local.number
 
     const digitos = texto.replace(/\D/g, '')
@@ -31,7 +32,10 @@ export function normalizarTelefono(crudo: unknown): string | null {
  */
 export function variantesTelefono(e164: string): string[] {
     const variantes = [e164, e164.slice(1)]
-    if (e164.startsWith('+593')) variantes.push(`0${e164.slice(4)}`, e164.slice(4))
+    if (e164.startsWith(PREFIJO)) {
+        const local = e164.slice(PREFIJO.length)
+        variantes.push(`0${local}`, local)
+    }
     return variantes
 }
 

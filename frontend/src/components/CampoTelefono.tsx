@@ -10,7 +10,7 @@ interface Props {
 }
 
 /**
- * Teléfono con detección de país: sin "+" se entiende Ecuador y con "+" cualquier otro.
+ * Teléfono con detección de país: sin "+" se entiende el país del negocio y con "+" cualquier otro.
  * Debajo muestra qué se detectó, para confirmarlo antes de guardar.
  */
 export function CampoTelefono({ value, onChange, id, autoComplete = "off" }: Props) {

@@ -6,9 +6,10 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { TrashIcon, AlertTriangleIcon } from "../components/icons";
+import { LOCALE } from "../negocio";
 
 const formatoFecha = (iso: string) =>
-    new Date(iso).toLocaleDateString("es-EC", {
+    new Date(iso).toLocaleDateString(LOCALE, {
         day: "numeric",
         month: "short",
         year: "numeric",

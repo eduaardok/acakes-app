@@ -5,6 +5,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { Button } from "../components/Button";
 import { PasswordInput } from "../components/PasswordInput";
 import { esSystemAdmin } from "../lib/authAdmin";
+import { NEGOCIO_NOMBRE } from "../negocio";
 
 export default function Login() {
     usePageTitle("Iniciar sesión");
@@ -44,12 +45,12 @@ export default function Login() {
                 <div className="text-center mb-8">
                     <img
                         src="/logo-252.webp"
-                        alt="Ainoa's Cakes"
+                        alt={NEGOCIO_NOMBRE}
                         width={126}
                         height={66}
                         className="mx-auto mb-3 h-24 w-auto max-w-full object-contain"
                     />
-                    <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">Ainoa's Cakes</h1>
+                    <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">{NEGOCIO_NOMBRE}</h1>
                     <p className="text-gray-500 text-sm mt-1">Ingresa para continuar</p>
                 </div>
 

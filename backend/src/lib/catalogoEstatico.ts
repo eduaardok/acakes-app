@@ -3,7 +3,7 @@
 import crypto from 'crypto'
 import { prisma } from './prisma'
 import { includeCategorias, aplanarCategorias } from './categoriasProducto'
-import { claveDiaLocal, OFFSET_ECUADOR_MIN } from './fechas'
+import { claveDiaLocal, offsetNegocioMin } from './fechas'
 import { subirJsonPublico } from './supabaseStorage'
 
 const RUTA = 'catalogo/catalogo.json'
@@ -18,7 +18,7 @@ let ultimoIntento = 0
 let ultimoHash = ''
 
 async function construir() {
-    const hoy = claveDiaLocal(new Date(), OFFSET_ECUADOR_MIN)
+    const hoy = claveDiaLocal(new Date(), offsetNegocioMin())
     const [productos, llenas] = await Promise.all([
         buscarProductos(),
         prisma.fechaLlena.findMany({ where: { dia: { gte: hoy } }, orderBy: { dia: 'asc' }, select: { dia: true } }),

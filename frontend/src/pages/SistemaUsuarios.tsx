@@ -9,6 +9,7 @@ import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { TrashIcon, RefreshIcon, AlertTriangleIcon } from "../components/icons";
 import { ROLES_USUARIO, ROL_LABEL, getRolAdmin, type RolUsuario } from "../lib/authAdmin";
+import { LOCALE } from "../negocio";
 
 
 const inputBase =
@@ -31,7 +32,7 @@ function RoleBadge({ role }: { role: RolUsuario }) {
 }
 
 const formatoFecha = (iso: string) =>
-    new Date(iso).toLocaleDateString("es-EC", {
+    new Date(iso).toLocaleDateString(LOCALE, {
         day: "numeric",
         month: "short",
         year: "numeric",

@@ -12,6 +12,7 @@ import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { RefreshIcon } from "../components/icons";
+import { LOCALE } from "../negocio";
 
 const inputBase =
     "w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25";
@@ -57,7 +58,7 @@ function Autor({ fila }: { fila: AuditLogFila }) {
 }
 
 const formatoFechaHora = (iso: string) =>
-    new Date(iso).toLocaleString("es-EC", {
+    new Date(iso).toLocaleString(LOCALE, {
         day: "2-digit",
         month: "short",
         year: "numeric",

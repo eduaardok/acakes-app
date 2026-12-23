@@ -1,8 +1,21 @@
-// Fechas del negocio. El servidor corre en UTC y la pastelería en Ecuador: un "día"
+import { LOCALE, NEGOCIO_ZONA_HORARIA } from './negocio'
+
+// Fechas del negocio. El servidor corre en UTC y el negocio en su zona horaria: un "día"
 // (YYYY-MM-DD) siempre se interpreta en la hora local de quien consulta.
 
-/** Ecuador continental: UTC-5 todo el año (sin horario de verano). */
-export const OFFSET_ECUADOR_MIN = 300
+/**
+ * Minutos que hay que sumar a la hora de `zona` para llegar a UTC (Ecuador: 300). Se calcula
+ * para un instante porque en países con horario de verano cambia durante el año.
+ */
+export function offsetNegocioMin(instante: Date = new Date(), zona: string = NEGOCIO_ZONA_HORARIA): number {
+    const partes = new Intl.DateTimeFormat('en-US', {
+        timeZone: zona, hourCycle: 'h23',
+        year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+    }).formatToParts(instante)
+    const n = (tipo: string) => Number(partes.find((p) => p.type === tipo)?.value)
+    const local = Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'))
+    return Math.round((Math.floor(instante.getTime() / 60_000) * 60_000 - local) / 60_000)
+}
 
 const MS_DIA = 24 * 60 * 60 * 1000
 
@@ -37,10 +50,10 @@ export function claveDiaLocal(instante: Date, tzOffsetMinutes: number, sumarDias
     return new Date(instante.getTime() - tzOffsetMinutes * 60_000 + sumarDias * MS_DIA).toISOString().slice(0, 10)
 }
 
-/** Fecha corta (dd/mm/aaaa) en hora de Ecuador, para textos que se guardan en la base. */
-export function formatearFechaEcuador(fecha: Date): string {
-    return fecha.toLocaleDateString('es-EC', {
-        timeZone: 'America/Guayaquil',
+/** Fecha corta (dd/mm/aaaa) en hora del negocio, para textos que se guardan en la base. */
+export function formatearFechaNegocio(fecha: Date): string {
+    return fecha.toLocaleDateString(LOCALE, {
+        timeZone: NEGOCIO_ZONA_HORARIA,
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',

@@ -10,6 +10,13 @@ if (!process.env.JWT_SECRET) {
     process.exit(1)
 }
 
+// Sin el dominio del sitio, el navegador bloquearía todas las peticiones del panel. Si falla
+// aquí, Render deja en línea la versión anterior.
+if (process.env.NODE_ENV === 'production' && !process.env.CORS_ORIGINS?.trim() && !process.env.FRONTEND_URL?.trim()) {
+    console.error('Falta CORS_ORIGINS o FRONTEND_URL en las variables de entorno')
+    process.exit(1)
+}
+
 const PORT = Number(process.env.PORT) || 3000
 
 app.listen(PORT, '0.0.0.0', () => {

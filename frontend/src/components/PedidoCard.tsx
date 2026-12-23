@@ -1,6 +1,7 @@
 import type { PedidoHoy } from "../hooks/usePedidosHoy";
 import { ESTADO_CONFIG } from "../lib/estadoPedido";
 import { estadoPago, formatoDinero, muestraPago, PAGO_CONFIG, saldo } from "../lib/pago";
+import { LOCALE } from "../negocio";
 
 interface Props {
     pedido: PedidoHoy;
@@ -13,7 +14,7 @@ interface Props {
 
 function formatHora(fechaISO: string): string {
     const fecha = new Date(fechaISO);
-    return fecha.toLocaleTimeString("es-EC", {
+    return fecha.toLocaleTimeString(LOCALE, {
         hour: "2-digit",
         minute: "2-digit",
         hour12: true,
@@ -23,7 +24,7 @@ function formatHora(fechaISO: string): string {
 function formatFechaEntregaLista(fechaISO: string): string {
     const fecha = new Date(fechaISO);
     return fecha
-        .toLocaleDateString("es-EC", {
+        .toLocaleDateString(LOCALE, {
             weekday: "short",
             day: "numeric",
             month: "short",

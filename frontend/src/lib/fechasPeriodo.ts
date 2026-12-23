@@ -1,4 +1,5 @@
 import { toLocalDateKey, addDaysLocalKey } from "../hooks/usePedidosHoy";
+import { LOCALE } from "../negocio";
 
 function parseLocalDateKey(key: string): Date {
     const [y, m, d] = key.split("-").map(Number);
@@ -32,8 +33,8 @@ export function yearRange(year: number): { desde: string; hasta: string } {
 export function labelRangoSemana(mondayKey: string, sundayKey: string): string {
     const a = parseLocalDateKey(mondayKey);
     const b = parseLocalDateKey(sundayKey);
-    const p1 = a.toLocaleDateString("es-EC", { day: "numeric", month: "short" });
-    const p2 = b.toLocaleDateString("es-EC", {
+    const p1 = a.toLocaleDateString(LOCALE, { day: "numeric", month: "short" });
+    const p2 = b.toLocaleDateString(LOCALE, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -43,7 +44,7 @@ export function labelRangoSemana(mondayKey: string, sundayKey: string): string {
 }
 
 export function labelMesAncla(year: number, monthIndex: number): string {
-    const raw = new Date(year, monthIndex, 1).toLocaleDateString("es-EC", {
+    const raw = new Date(year, monthIndex, 1).toLocaleDateString(LOCALE, {
         month: "long",
         year: "numeric",
     });

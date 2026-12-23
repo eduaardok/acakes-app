@@ -16,6 +16,7 @@ import { RolUsuario } from '@prisma/client'
 import { auditLogMiddleware } from './middleware/auditLog.middleware'
 import { registrarKeepalive } from './lib/systemStatus'
 import { prisma } from './lib/prisma'
+import { ORIGENES_PERMITIDOS } from './lib/negocio'
 
 // La API sin arrancar: index.ts la pone a escuchar y las pruebas la usan directamente.
 export const app = express()
@@ -29,13 +30,9 @@ app.use(helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
 }))
 
-// Orígenes permitidos: variable CORS_ORIGINS (separados por coma) o, si no está
-// definida, la lista de siempre. Así un dominio nuevo no exige tocar el código.
-const ORIGENES_POR_DEFECTO = ["http://localhost:5173", "http://localhost:3000",
-    "https://calm-squirrel-5232fd.netlify.app", "https://ainoascakes.netlify.app"]
-const origenesEnv = (process.env.CORS_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean)
+// Así un dominio nuevo no exige tocar el código (ver lib/negocio.ts).
 app.use(cors({
-    origin: origenesEnv.length > 0 ? origenesEnv : ORIGENES_POR_DEFECTO,
+    origin: ORIGENES_PERMITIDOS,
     credentials: true,
 }));
 app.use(express.json())

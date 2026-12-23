@@ -1,6 +1,7 @@
 import cron from 'node-cron'
 import { prisma } from '../lib/prisma'
 import { enviarEmail, escaparHtml } from '../lib/mailer'
+import { LOCALE, NEGOCIO_NOMBRE, NEGOCIO_ZONA_HORARIA } from '../lib/negocio'
 
 const DIAS_ANTICIPACION = 7
 
@@ -10,7 +11,7 @@ const DIAS_ANTICIPACION = 7
 export const CLAVE_ULTIMA_CORRIDA = 'ultimoCronNotificaciones'
 
 function formatFecha(fecha: Date): string {
-    return fecha.toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' })
+    return fecha.toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 function emailHtml(nombre: string, descripcion: string, fecha: Date): string {
@@ -18,7 +19,7 @@ function emailHtml(nombre: string, descripcion: string, fecha: Date): string {
         <p>Hola ${escaparHtml(nombre)},</p>
         <p>Te recordamos que tienes una fecha especial próxima: <strong>${escaparHtml(descripcion)}</strong>, el ${formatFecha(fecha)}.</p>
         <p>¡Contáctanos si quieres reservar tu pastel a tiempo! 🎂</p>
-        <p>— Ainoa's Cakes</p>
+        <p>— ${escaparHtml(NEGOCIO_NOMBRE)}</p>
     `
 }
 
@@ -73,15 +74,14 @@ export async function revisarFechasEspecialesProximas() {
         )
 }
 
-// 8:00 AM hora de Ecuador (UTC-5, sin horario de verano) = 13:00 UTC.
-// Render corre en UTC — el cron expression está en UTC.
-const CRON_EXPRESSION = '0 13 * * *'
+// 8:00 a. m. en la zona horaria del negocio (el servidor corre en UTC).
+const CRON_EXPRESSION = '0 8 * * *'
 
 export function iniciarCronNotificaciones() {
     cron.schedule(CRON_EXPRESSION, () => {
         revisarFechasEspecialesProximas().catch((err) =>
             console.error('[notificarFechasEspeciales] error inesperado en la corrida del cron:', err)
         )
-    })
-    console.log(`[notificarFechasEspeciales] cron programado (${CRON_EXPRESSION} UTC)`)
+    }, { timezone: NEGOCIO_ZONA_HORARIA })
+    console.log(`[notificarFechasEspeciales] cron programado (${CRON_EXPRESSION} ${NEGOCIO_ZONA_HORARIA})`)
 }

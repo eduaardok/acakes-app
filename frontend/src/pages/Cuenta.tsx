@@ -8,6 +8,7 @@ import { Skeleton } from "../components/Skeleton";
 import { PasswordInput } from "../components/PasswordInput";
 import { ChevronDownIcon, LockIcon, ShieldIcon, UserIcon } from "../components/icons";
 import { esSystemAdmin } from "../lib/authAdmin";
+import { LOCALE } from "../negocio";
 
 interface UsuarioMe {
     id: number;
@@ -190,7 +191,7 @@ export default function Cuenta() {
 
     const fechaRegistro =
         creadoEn &&
-        new Date(creadoEn).toLocaleDateString("es-EC", {
+        new Date(creadoEn).toLocaleDateString(LOCALE, {
             day: "numeric",
             month: "long",
             year: "numeric",

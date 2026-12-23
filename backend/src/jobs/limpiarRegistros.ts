@@ -1,5 +1,6 @@
 import cron from 'node-cron'
 import { prisma } from '../lib/prisma'
+import { NEGOCIO_ZONA_HORARIA } from '../lib/negocio'
 
 const DIAS_AUDITORIA = 90
 
@@ -12,8 +13,8 @@ export async function limpiarRegistros(ahora: Date = new Date()): Promise<number
 }
 
 export function iniciarCronLimpieza() {
-    // 4:00 a. m. en Ecuador, después del respaldo nocturno.
-    cron.schedule('0 9 * * *', () => {
+    // 4:00 a. m. del negocio, después del respaldo nocturno.
+    cron.schedule('0 4 * * *', () => {
         limpiarRegistros().catch((err) => console.error('[limpiarRegistros] error:', err))
-    })
+    }, { timezone: NEGOCIO_ZONA_HORARIA })
 }

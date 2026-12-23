@@ -3,7 +3,8 @@ import { XIcon } from "../../components/icons";
 import { addDaysLocalKey, getTodayLocalKey } from "../../hooks/usePedidosHoy";
 import type { TipoProducto } from "../../lib/tipoProducto";
 import { fechasLlenas } from "../lib/catalogoEstatico";
-import { MASAS, registrarCotizar, urlCotizacion, type DatosCotizacion } from "../lib/cotizar";
+import { NEGOCIO_MASAS, NEGOCIO_MASAS_NOTA } from "../../negocio";
+import { registrarCotizar, urlCotizacion, type DatosCotizacion } from "../lib/cotizar";
 import { whatsappCotizarUrl } from "../lib/whatsapp";
 
 interface Props {
@@ -33,7 +34,7 @@ function avisoFecha(fecha: string): { texto: string; alerta: boolean } {
 export function CotizarDialogo({ producto, onCerrar }: Props) {
     const ref = useRef<HTMLDialogElement>(null);
     const id = useId();
-    const [datos, setDatos] = useState<DatosCotizacion>({ fecha: "", cantidad: "", masa: MASAS[0], detalles: "" });
+    const [datos, setDatos] = useState<DatosCotizacion>({ fecha: "", cantidad: "", masa: NEGOCIO_MASAS[0] ?? "", detalles: "" });
     const cambiar = (cambio: Partial<DatosCotizacion>) => setDatos((d) => ({ ...d, ...cambio }));
 
     // Layout: al desmontar se cierra antes de salir del DOM, y así el foco vuelve a su botón.
@@ -124,11 +125,11 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                     />
                 </div>
 
-                {producto.tipo !== "OTRO" && (
+                {producto.tipo !== "OTRO" && NEGOCIO_MASAS.length > 0 && (
                     <fieldset>
                         <legend className="mb-1 text-base font-medium text-gray-800">Sabor de la masa</legend>
                         <div className="grid grid-cols-3 gap-2">
-                            {MASAS.map((m) => (
+                            {NEGOCIO_MASAS.map((m) => (
                                 <label
                                     key={m}
                                     className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-1 text-center text-base font-medium text-gray-700 ring-1 ring-black/15 has-checked:bg-gray-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pink-600"
@@ -144,7 +145,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                                 </label>
                             ))}
                         </div>
-                        <p className="mt-1 text-sm text-gray-600">Marmoleada: chocolate y vainilla juntas.</p>
+                        {NEGOCIO_MASAS_NOTA && <p className="mt-1 text-sm text-gray-600">{NEGOCIO_MASAS_NOTA}</p>}
                     </fieldset>
                 )}
 

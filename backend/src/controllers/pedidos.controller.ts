@@ -2,7 +2,7 @@ import { Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
 import { Prisma, EstadoPedido, TipoProducto } from '@prisma/client'
 import { esTransicionValida } from '../lib/transiciones'
-import { claveDiaLocal, formatearFechaEcuador, OFFSET_ECUADOR_MIN, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
+import { claveDiaLocal, formatearFechaNegocio, offsetNegocioMin, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
 import { resumirCobros } from '../lib/cobros'
 
 const PAGE_SIZE_DEFAULT = 30
@@ -177,7 +177,7 @@ const DIAS_PROXIMOS = 7
 // GET /pedidos/proximos — pedidos sin cerrar: atrasados, hoy y los siguientes 7 días.
 // `despues` es cuántos hay más adelante, para avisar sin traerlos.
 export async function getPedidosProximos(req: Request, res: Response) {
-    const tz = getTzOffsetMinutes(req) ?? OFFSET_ECUADOR_MIN
+    const tz = getTzOffsetMinutes(req) ?? offsetNegocioMin()
     const limite = rangeForLocalDay(claveDiaLocal(new Date(), tz, DIAS_PROXIMOS), tz)!.lte
     const pendiente: Prisma.PedidoWhereInput = { estado: { notIn: ESTADOS_CERRADOS } }
 
@@ -467,7 +467,7 @@ export async function updateEstadoPedido(req: Request, res: Response) {
             data: {
                 clienteId: pedido.clienteId,
                 tipo: 'NO_RETIRO',
-                descripcion: `Pedido #${pedido.id} no fue retirado. Entrega programada: ${formatearFechaEcuador(pedido.fechaEntrega)}`,
+                descripcion: `Pedido #${pedido.id} no fue retirado. Entrega programada: ${formatearFechaNegocio(pedido.fechaEntrega)}`,
                 autoGenerada: true
             }
         })
@@ -489,7 +489,7 @@ export const getIngresos = async (req: Request, res: Response) => {
 
     // Los días son los del negocio, no los del servidor (Render corre en UTC): sin
     // esto, una entrega de las 8 p. m. se contaba en el día siguiente.
-    const tz = getTzOffsetMinutes(req) ?? OFFSET_ECUADOR_MIN;
+    const tz = getTzOffsetMinutes(req) ?? offsetNegocioMin();
     const fechaDesde = rangeForLocalDay(String(desde), tz)?.gte;
     const fechaHasta = rangeForLocalDay(String(hasta), tz)?.lte;
 

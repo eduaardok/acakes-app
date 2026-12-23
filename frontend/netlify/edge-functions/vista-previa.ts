@@ -24,11 +24,16 @@ interface Imagen {
 const escapar = (t: string) =>
     t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+const desescapar = (t: string) =>
+    t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+
 /** Cambia las etiquetas del HTML por las del producto. */
 export function ponerEtiquetas(html: string, producto: ProductoCatalogo, pagina: string, imagen: Imagen | null): string {
-    const titulo = `${producto.nombre} · Ainoa's Cakes`;
+    // El nombre del negocio ya viene en el HTML compilado (escapado: se repone al final).
+    const negocio = html.match(/<meta property="og:site_name" content="([^"]*)"/)?.[1] ?? "";
+    const titulo = [producto.nombre, desescapar(negocio)].filter(Boolean).join(" · ");
     const descripcion =
-        producto.descripcion?.trim() || "Hecho a pedido en El Empalme. Cotízalo por WhatsApp.";
+        producto.descripcion?.trim() || "Hecho a pedido. Cotízalo por WhatsApp.";
     const metas: [string, string, string][] = [
         ["name", "description", descripcion],
         ["property", "og:type", "website"],

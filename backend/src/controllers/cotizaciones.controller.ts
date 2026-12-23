@@ -1,6 +1,6 @@
 import { Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
-import { claveDiaLocal, OFFSET_ECUADOR_MIN } from '../lib/fechas'
+import { claveDiaLocal, offsetNegocioMin } from '../lib/fechas'
 
 // productoId del botón "Cotizar" general (portada y encabezado).
 const GENERAL = 0
@@ -23,7 +23,7 @@ export async function registrarClicCotizar(req: Request, res: Response) {
         }
     }
 
-    const dia = claveDiaLocal(new Date(), OFFSET_ECUADOR_MIN)
+    const dia = claveDiaLocal(new Date(), offsetNegocioMin())
     await prisma.clicCotizar.upsert({
         where: { dia_productoId: { dia, productoId } },
         create: { dia, productoId, cantidad: 1 },
@@ -34,7 +34,7 @@ export async function registrarClicCotizar(req: Request, res: Response) {
 
 // GET /productos/interes — toques en "Cotizar" de los últimos 30 días y los pasteles que más generan.
 export async function getInteres(_req: Request, res: Response) {
-    const desde = claveDiaLocal(new Date(), OFFSET_ECUADOR_MIN, -(DIAS_INTERES - 1))
+    const desde = claveDiaLocal(new Date(), offsetNegocioMin(), -(DIAS_INTERES - 1))
     const filas = await prisma.clicCotizar.groupBy({
         by: ['productoId'],
         where: { dia: { gte: desde } },

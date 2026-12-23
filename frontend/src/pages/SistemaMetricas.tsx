@@ -5,6 +5,7 @@ import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { RefreshIcon } from "../components/icons";
 import { ROL_LABEL } from "../lib/authAdmin";
+import { LOCALE } from "../negocio";
 
 // Misma tarjeta de número que Ingresos: label chico arriba, cifra grande en
 // brand-purple, nota gris abajo.
@@ -180,7 +181,7 @@ export default function SistemaMetricas() {
 
                         <p className="px-1 text-xs text-gray-600">
                             Calculado{" "}
-                            {new Date(data.generadoEn).toLocaleTimeString("es-EC", {
+                            {new Date(data.generadoEn).toLocaleTimeString(LOCALE, {
                                 hour: "2-digit",
                                 minute: "2-digit",
                                 second: "2-digit",

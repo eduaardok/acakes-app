@@ -1,11 +1,12 @@
 import type { EstadoPedido } from "../hooks/usePedidosHoy";
+import { SIMBOLO_MONEDA } from "../negocio";
 
 export type EstadoPago = "SIN_ABONO" | "ABONADO" | "PAGADO";
 
 /** Los Decimal de Prisma llegan como string: se normalizan a número. */
 export const aNumero = (v: number | string | null | undefined): number => Number(v ?? 0);
 
-export const formatoDinero = (v: number | string): string => `$${aNumero(v).toFixed(2)}`;
+export const formatoDinero = (v: number | string): string => `${SIMBOLO_MONEDA}${aNumero(v).toFixed(2)}`;
 
 export function estadoPago(precio: number | string, abono: number | string | null | undefined): EstadoPago {
     const p = aNumero(precio);

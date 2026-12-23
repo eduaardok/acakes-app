@@ -6,6 +6,7 @@ import { publicApi } from "../lib/publicApi";
 import { aResumen, cargarCatalogoEstatico } from "../lib/catalogoEstatico";
 import { ComoPedir } from "../components/ComoPedir";
 import { registrarCotizar } from "../lib/cotizar";
+import { UBICACION_TEXTO } from "../lib/ubicacion";
 import { whatsappContactoUrl } from "../lib/whatsapp";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { Skeleton } from "../../components/Skeleton";
@@ -15,6 +16,7 @@ import { CakeIcon, MapPinIcon, PaletteIcon } from "../../components/icons";
 import { imagenResponsive } from "../../lib/imagen";
 import { AvisoNavidad, NieveNavidad } from "../../components/Navidad";
 import { esTemporadaNavidad } from "../../lib/temporada";
+import { NEGOCIO_LEMA } from "../../negocio";
 
 interface CatalogoResponse {
     productos: ProductoResumen[];
@@ -23,7 +25,7 @@ interface CatalogoResponse {
 const VALORES = [
     { label: "Diseño 100% personalizado", Icon: PaletteIcon },
     { label: "Cada pastel a pedido", Icon: CakeIcon },
-    { label: "Retiro en El Empalme", Icon: MapPinIcon },
+    { label: UBICACION_TEXTO, Icon: MapPinIcon },
 ];
 
 // Feedback de botón según Apple HIG: la respuesta vive en el press (pointer-down),
@@ -90,9 +92,11 @@ export default function Landing() {
                                 <AvisoNavidad />
                             </div>
                         )}
-                        <p className="font-script text-2xl leading-none text-brand-purple-700 sm:text-3xl">
-                            ¡Tu momento dulce, a tu manera!
-                        </p>
+                        {NEGOCIO_LEMA && (
+                            <p className="font-script text-2xl leading-none text-brand-purple-700 sm:text-3xl">
+                                {NEGOCIO_LEMA}
+                            </p>
+                        )}
 
                         {/* Tracking específico por tamaño: cuanto más grande el titular,
                             más negativo (-0.02em → -0.03em en desktop). Leading apretado. */}

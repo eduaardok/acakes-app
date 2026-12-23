@@ -23,15 +23,12 @@ export function registrarCotizar(productoId = 0): void {
     }).catch(() => {});
 }
 
-// La marmoleada (chocolate y vainilla juntas) es la que se hace por defecto.
-export const MASAS = ["Marmoleada", "Chocolate", "Vainilla"] as const;
-export type Masa = (typeof MASAS)[number];
-
 export interface DatosCotizacion {
     /** YYYY-MM-DD o "" */
     fecha: string;
     cantidad: string;
-    masa: Masa;
+    /** Una de NEGOCIO_MASAS, o "" si el negocio no pregunta la masa. */
+    masa: string;
     detalles: string;
 }
 
@@ -42,7 +39,7 @@ export function urlCotizacion(producto: { id: number; nombre: string; tipo: Tipo
     const lineas = [
         ...(d.fecha ? [`Fecha: ${fechaDiaLarga(d.fecha)}`] : []),
         ...(cantidad ? [producto.tipo === "PASTEL" ? `Para: ${cantidad} personas` : `Cantidad: ${cantidad}`] : []),
-        ...(producto.tipo === "OTRO" ? [] : [`Masa: ${d.masa.toLowerCase()}`]),
+        ...(producto.tipo === "OTRO" || !d.masa ? [] : [`Masa: ${d.masa.toLowerCase()}`]),
         ...(detalles ? [`Detalles: ${detalles}`] : []),
     ];
     if (d.fecha) lineas.push("", "¿Tienen disponibilidad para esa fecha?");

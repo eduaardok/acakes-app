@@ -4,6 +4,7 @@ import { SistemaLayout } from "../components/SistemaLayout";
 import { Button } from "../components/Button";
 import { Skeleton } from "../components/Skeleton";
 import { RefreshIcon } from "../components/icons";
+import { LOCALE } from "../negocio";
 
 type Estado = "ok" | "atencion" | "falla" | "sinDato";
 
@@ -48,7 +49,7 @@ const hace = (iso: string) => {
 };
 
 const formatoFechaHora = (iso: string) =>
-    new Date(iso).toLocaleString("es-EC", {
+    new Date(iso).toLocaleString(LOCALE, {
         day: "2-digit",
         month: "short",
         hour: "2-digit",
@@ -216,7 +217,7 @@ export default function SistemaSalud() {
                                                     </p>
                                                 </>
                                             ) : (
-                                                <p>Corre a las 08:00 (Ecuador). Se registra desde este deploy.</p>
+                                                <p>Corre a las 08:00 (hora del negocio). Se registra desde este deploy.</p>
                                             )
                                         }
                                     />
@@ -272,7 +273,7 @@ export default function SistemaSalud() {
 
                         <p className="px-1 text-xs text-gray-600">
                             Snapshot de{" "}
-                            {new Date(data.generadoEn).toLocaleTimeString("es-EC", {
+                            {new Date(data.generadoEn).toLocaleTimeString(LOCALE, {
                                 hour: "2-digit",
                                 minute: "2-digit",
                                 second: "2-digit",

@@ -3,13 +3,14 @@ import { api } from "../lib/api";
 import { useUsuarioClienteVinculado, type UsuarioClienteResumen } from "../hooks/useUsuarioClienteVinculado";
 import { Button } from "./Button";
 import { Skeleton } from "./Skeleton";
+import { LOCALE } from "../negocio";
 
 interface Props {
     clienteId: string;
 }
 
 function formatFecha(fechaISO: string): string {
-    return new Date(fechaISO).toLocaleDateString("es-EC", {
+    return new Date(fechaISO).toLocaleDateString(LOCALE, {
         day: "numeric", month: "short", year: "numeric",
     });
 }

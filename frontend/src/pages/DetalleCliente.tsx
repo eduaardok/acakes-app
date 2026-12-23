@@ -11,6 +11,7 @@ import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { AlertTriangleIcon } from "../components/icons";
+import { LOCALE, SIMBOLO_MONEDA } from "../negocio";
 
 // Badge de comportamiento — negativo si tiene observaciones negativas
 const obsNegativas = new Set<TipoObservacion>(["PAGO_TARDIO", "NO_RETIRO", "CANCELACION_TARDE"]);
@@ -24,7 +25,7 @@ const obsConfig: Record<TipoObservacion, { label: string; bg: string; text: stri
 };
 
 function formatFecha(fechaISO: string): string {
-    return new Date(fechaISO).toLocaleDateString("es-EC", {
+    return new Date(fechaISO).toLocaleDateString(LOCALE, {
         day: "numeric", month: "short", year: "numeric",
     });
 }
@@ -303,7 +304,7 @@ export default function DetalleCliente() {
                                     <div className="flex justify-between items-start gap-2">
                                         <p className="text-sm text-gray-900 flex-1 truncate">{p.descripcion}</p>
                                         <p className="text-sm font-semibold text-gray-900 shrink-0">
-                                            ${Number(p.precio).toFixed(2)}
+                                            {SIMBOLO_MONEDA}{Number(p.precio).toFixed(2)}
                                         </p>
                                     </div>
                                     <div className="flex justify-between items-center mt-1">

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
 import { Prisma } from '@prisma/client'
 import { prisma } from '../lib/prisma'
-import { OFFSET_ECUADOR_MIN, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
+import { offsetNegocioMin, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
 
 // Fijo en el servidor a propósito: que el cliente pueda pedir pageSize=100000
 // convierte este endpoint en una descarga de toda la auditoría por accidente.
@@ -64,7 +64,7 @@ export async function listarAuditLog(req: Request, res: Response) {
 
     // ─── Rango de fechas ─────────────────────────────
     // Mismo criterio que getIngresos: el día completo, en la hora local de quien consulta.
-    const tz = parseTzOffset(req.header('X-TZ-Offset-Minutes')) ?? OFFSET_ECUADOR_MIN
+    const tz = parseTzOffset(req.header('X-TZ-Offset-Minutes')) ?? offsetNegocioMin()
     const desdeFiltro = texto(desde)
     const hastaFiltro = texto(hasta)
     if (desdeFiltro || hastaFiltro) {

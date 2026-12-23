@@ -9,6 +9,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { formatoTelefono } from "../lib/telefono";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
+import { SIMBOLO_MONEDA } from "../negocio";
 
 export default function NuevoPedido() {
     usePageTitle("Nuevo pedido");
@@ -165,7 +166,7 @@ export default function NuevoPedido() {
                     <div>
                         <label htmlFor="pedido-precio" className="mb-1 block text-base font-medium text-gray-800">Precio total</label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">{SIMBOLO_MONEDA}</span>
                             <input
                                 type="number"
                                 inputMode="decimal"
@@ -183,7 +184,7 @@ export default function NuevoPedido() {
                     <div>
                         <label htmlFor="pedido-abono" className="mb-1 block text-base font-medium text-gray-800">¿Cuánto abonó?</label>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">$</span>
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">{SIMBOLO_MONEDA}</span>
                             <input
                                 type="number"
                                 inputMode="decimal"

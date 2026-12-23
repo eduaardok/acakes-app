@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { prisma } from '../lib/prisma'
 import { enviarEmail, escaparHtml } from '../lib/mailer'
+import { FRONTEND_URL, NEGOCIO_NOMBRE } from '../lib/negocio'
 
 const MIN_PASSWORD_LEN = 8
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000 // 1 hora
@@ -107,19 +108,18 @@ export async function olvidePassword(req: Request, res: Response) {
             },
         })
 
-        const frontendUrl = process.env.FRONTEND_URL || 'https://ainoascakes.netlify.app'
-        const resetUrl = `${frontendUrl}/restablecer-password?token=${tokenPlano}`
+        const resetUrl = `${FRONTEND_URL}/restablecer-password?token=${tokenPlano}`
 
         try {
             await enviarEmail(
                 usuario.email,
-                'Restablece tu contraseña — Ainoa\'s Cakes',
+                `Restablece tu contraseña — ${NEGOCIO_NOMBRE}`,
                 `
                     <p>Hola ${escaparHtml(usuario.nombre)},</p>
                     <p>Recibimos una solicitud para restablecer tu contraseña. Este enlace es válido por 1 hora:</p>
                     <p><a href="${resetUrl}">${resetUrl}</a></p>
                     <p>Si no fuiste tú, puedes ignorar este email.</p>
-                    <p>— Ainoa's Cakes</p>
+                    <p>— ${escaparHtml(NEGOCIO_NOMBRE)}</p>
                 `
             )
         } catch (err) {

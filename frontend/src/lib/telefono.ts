@@ -1,15 +1,16 @@
 // Teléfonos en formato internacional (E.164, "+593991234567"), que es como los guarda el
 // backend. Misma regla que backend/src/lib/telefono.ts.
-import { parsePhoneNumberFromString, type PhoneNumber } from "libphonenumber-js";
+import { getCountryCallingCode, parsePhoneNumberFromString, type CountryCode, type PhoneNumber } from "libphonenumber-js";
+import { NEGOCIO_PAIS } from "../negocio";
 
-const PAIS_POR_DEFECTO = "EC";
+const PAIS = NEGOCIO_PAIS as CountryCode;
 
 function leer(crudo: string): PhoneNumber | null {
     const texto = crudo.trim();
     if (!texto) return null;
 
-    // Sin "+" se asume Ecuador; con "+" o "00" manda el código de país.
-    const local = parsePhoneNumberFromString(texto, PAIS_POR_DEFECTO);
+    // Sin "+" se asume el país del negocio; con "+" o "00" manda el código de país.
+    const local = parsePhoneNumberFromString(texto, PAIS);
     if (local?.isValid()) return local;
 
     // Número de otro país copiado sin el "+" (573001234567).
@@ -23,9 +24,9 @@ function leer(crudo: string): PhoneNumber | null {
 
 const nombresPaises = new Intl.DisplayNames(["es"], { type: "region" });
 
-/** Los de Ecuador se muestran como se dictan (099 123 4567); los demás, con su código. */
+/** Los del país del negocio se muestran como se dictan (099 123 4567); los demás, con su código. */
 function formatear(numero: PhoneNumber): string {
-    return numero.countryCallingCode === "593" ? numero.formatNational() : numero.formatInternational();
+    return numero.countryCallingCode === getCountryCallingCode(PAIS) ? numero.formatNational() : numero.formatInternational();
 }
 
 export interface TelefonoDetectado {

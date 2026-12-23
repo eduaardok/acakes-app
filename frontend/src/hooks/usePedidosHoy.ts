@@ -1,3 +1,5 @@
+import { LOCALE } from "../negocio";
+
 export type EstadoPedido =
     | "BORRADOR"
     | "CONFIRMADO"
@@ -49,7 +51,7 @@ function parseLocalDateKey(key: string): Date {
 
 /** Texto tipo "lunes 13 de abril" → capitalizar primera letra. */
 export function formatFechaSelectorLabel(fechaKey: string): string {
-    const raw = parseLocalDateKey(fechaKey).toLocaleDateString("es-EC", {
+    const raw = parseLocalDateKey(fechaKey).toLocaleDateString(LOCALE, {
         weekday: "long",
         day: "numeric",
         month: "long",

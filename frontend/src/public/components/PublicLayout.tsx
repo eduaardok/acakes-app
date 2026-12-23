@@ -5,6 +5,7 @@ import { whatsappContactoUrl } from "../lib/whatsapp";
 import { UBICACION_MAPS_URL, UBICACION_TEXTO } from "../lib/ubicacion";
 import { GuirnaldaNavidad } from "../../components/Navidad";
 import { esTemporadaNavidad } from "../../lib/temporada";
+import { NEGOCIO_NOMBRE } from "../../negocio";
 
 interface Props {
     children: React.ReactNode;
@@ -20,7 +21,7 @@ export function PublicLayout({ children }: Props) {
                     <Link to="/" className="flex items-center gap-2">
                         <img
                             src="/wordmark-184.webp"
-                            alt="Ainoa's Cakes"
+                            alt={NEGOCIO_NOMBRE}
                             width={61}
                             height={32}
                             className="h-8 w-auto object-contain"
@@ -59,14 +60,16 @@ export function PublicLayout({ children }: Props) {
                         <MapPinIcon className="h-4 w-4 shrink-0 text-gray-400" />
                         {UBICACION_TEXTO}
                     </p>
-                    <a
-                        href={UBICACION_MAPS_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-brand-purple-700 underline-offset-2 hover:underline"
-                    >
-                        Cómo llegar
-                    </a>
+                    {UBICACION_MAPS_URL && (
+                        <a
+                            href={UBICACION_MAPS_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-brand-purple-700 underline-offset-2 hover:underline"
+                        >
+                            Cómo llegar
+                        </a>
+                    )}
                 </div>
             </footer>
         </div>

@@ -2,6 +2,7 @@
 // (cliente ↔ negocio), por eso aquí sí van los precios. Se abren en WhatsApp para
 // revisarlos y enviarlos a mano: nada se envía solo.
 import type { EstadoPedido } from "../hooks/usePedidosHoy";
+import { NEGOCIO_NOMBRE } from "../negocio";
 import { UBICACION_MAPS_URL } from "../public/lib/ubicacion";
 import { fechaEntregaLarga } from "./fechaPedido";
 import { aNumero, formatoDinero, saldo } from "./pago";
@@ -39,25 +40,23 @@ export function mensajeConfirmado(p: PedidoParaMensaje): string {
                   `Saldo: ${formatoDinero(falta)}`,
               ];
     return [
-        `${saludo(p.cliente.nombre)} Tu pedido en Ainoa's Cakes está confirmado:`,
+        `${saludo(p.cliente.nombre)} Tu pedido en ${NEGOCIO_NOMBRE} está confirmado:`,
         "",
         p.descripcion,
         `Retiro: ${fechaEntregaLarga(p.fechaEntrega)}`,
         ...pago,
-        "",
-        `Cómo llegar: ${UBICACION_MAPS_URL}`,
+        ...(UBICACION_MAPS_URL ? ["", `Cómo llegar: ${UBICACION_MAPS_URL}`] : []),
     ].join("\n");
 }
 
 function mensajeListo(p: PedidoParaMensaje): string {
     const falta = saldo(p.precio, p.abono);
     return [
-        `${saludo(p.cliente.nombre)} Tu pedido de Ainoa's Cakes ya está listo: ${p.descripcion}.`,
+        `${saludo(p.cliente.nombre)} Tu pedido de ${NEGOCIO_NOMBRE} ya está listo: ${p.descripcion}.`,
         // Si la hora acordada ya pasó, repetirla confunde.
         ...(new Date(p.fechaEntrega).getTime() > Date.now() ? [`Retiro: ${fechaEntregaLarga(p.fechaEntrega)}`] : []),
         ...(falta > 0 ? [`Saldo por pagar: ${formatoDinero(falta)}`] : []),
-        "",
-        `Cómo llegar: ${UBICACION_MAPS_URL}`,
+        ...(UBICACION_MAPS_URL ? ["", `Cómo llegar: ${UBICACION_MAPS_URL}`] : []),
     ].join("\n");
 }
 
@@ -65,7 +64,7 @@ export function mensajeSaldo(p: PedidoParaMensaje): string {
     const falta = formatoDinero(saldo(p.precio, p.abono));
     const cuando = p.estado === "ENTREGADO" ? "entregado el" : "para el";
     return [
-        `${saludo(p.cliente.nombre)} Te escribo de Ainoa's Cakes para recordarte el saldo de ${falta} de tu pedido (${p.descripcion}, ${cuando} ${fechaEntregaLarga(p.fechaEntrega)}).`,
+        `${saludo(p.cliente.nombre)} Te escribo de ${NEGOCIO_NOMBRE} para recordarte el saldo de ${falta} de tu pedido (${p.descripcion}, ${cuando} ${fechaEntregaLarga(p.fechaEntrega)}).`,
         "",
         "¿Cuándo te queda bien pagarlo? Gracias.",
     ].join("\n");

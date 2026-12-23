@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import { aNumero, estadoPago, formatoDinero, PAGO_CONFIG, saldo } from "../lib/pago";
 import { Button } from "./Button";
+import { SIMBOLO_MONEDA } from "../negocio";
 
 interface Props {
     pedido: { id: string; precio: number | string; abono: number | string };
@@ -94,7 +95,7 @@ export function PagoPedido({ pedido, onEditando, onGuardado }: Props) {
                         ¿Cuánto abonó ahora?
                     </label>
                     <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{SIMBOLO_MONEDA}</span>
                         <input
                             type="number"
                             inputMode="decimal"

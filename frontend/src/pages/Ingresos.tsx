@@ -8,6 +8,7 @@ import { CakeIcon } from "../components/icons";
 import { formatoDinero, saldo } from "../lib/pago";
 import { toLocalDateKey } from "../hooks/usePedidosHoy";
 import { TIPOS_PRODUCTO, TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON } from "../lib/tipoProducto";
+import { LOCALE, SIMBOLO_MONEDA } from "../negocio";
 
 // Rangos rápidos predefinidos
 const RANGOS = [
@@ -23,7 +24,7 @@ function primerDiaMes(): string {
 }
 
 function formatFecha(fechaISO: string): string {
-    return new Date(fechaISO).toLocaleDateString("es-EC", {
+    return new Date(fechaISO).toLocaleDateString(LOCALE, {
         day: "numeric", month: "short", year: "numeric",
     });
 }
@@ -113,7 +114,7 @@ function Ventas() {
                             Vendido en el período
                         </p>
                         <p className="text-4xl font-bold tracking-[-0.02em] text-brand-purple-700 tabular-nums">
-                            ${Number(data.total).toFixed(2)}
+                            {SIMBOLO_MONEDA}{Number(data.total).toFixed(2)}
                         </p>
                         <p className="text-sm text-gray-500 mt-1">
                             {data.cantidad} pedido{data.cantidad !== 1 ? "s" : ""} entregado{data.cantidad !== 1 ? "s" : ""}
@@ -152,7 +153,7 @@ function Ventas() {
                                         <div key={t} className="text-center">
                                             <Icon className="mx-auto h-5 w-5 text-gray-500" />
                                             <p className="mt-1 text-sm font-bold text-gray-900 tabular-nums">
-                                                ${bucket.total.toFixed(2)}
+                                                {SIMBOLO_MONEDA}{bucket.total.toFixed(2)}
                                             </p>
                                             <p className="text-sm text-gray-500">
                                                 {TIPO_PRODUCTO_LABEL[t]} ({bucket.cantidad})
