@@ -73,6 +73,61 @@ test('un ADMIN no entra a la administración del sistema y el intento queda regi
     assert.equal(await prisma.auditLog.count({ where: { ruta: '/admin/usuarios' } }), 1)
 })
 
+test('la auditoría distingue ingresos correctos, fallidos y acciones rechazadas', async () => {
+    await prisma.auditLog.deleteMany()
+    const { id } = await prisma.usuario.findFirstOrThrow()
+    await entrar()
+    await pedir('POST', '/auth/login', { email: 'prueba', password: 'incorrecta' })
+    await pedir('POST', '/auth/login', { email: 'no-existe', password: 'x' })
+    await pedir('DELETE', '/admin/usuarios/999')
+    await new Promise((ok) => setTimeout(ok, 200))
+    const filas = await prisma.auditLog.findMany({ orderBy: { id: 'asc' } })
+    assert.deepEqual(filas.map((f) => [f.ruta, f.estado, f.usuarioId]), [
+        ['/auth/login', 200, id], ['/auth/login', 401, id], ['/auth/login', 401, null], ['/admin/usuarios/999', 403, id],
+    ])
+})
+
+test('administración del sistema: resumen, restablecer contraseña y cerrar sesiones', async () => {
+    const { olvidarSesion } = await import('../../src/lib/sesionAdmin')
+    const yo = await prisma.usuario.findFirstOrThrow()
+    await prisma.usuario.update({ where: { id: yo.id }, data: { role: 'SYSTEM_ADMIN' } })
+    olvidarSesion(yo.id)
+
+    const resumen = await pedir('GET', '/admin/resumen')
+    assert.equal(resumen.status, 200)
+    assert.equal(resumen.body.db.conectada, true)
+    assert.ok(resumen.body.espacio.bytesBase > 0)
+    assert.equal(resumen.body.espacio.bytesFotos, null) // sin Supabase no hay storage.objects
+    assert.equal(resumen.body.actividad.ingresosFallidos24h, 2)
+
+    const fallos = await pedir('GET', '/admin/audit-log?resultado=fallo&ruta=/auth/login')
+    assert.deepEqual(fallos.body.data.map((f: { usuarioEmail: string | null }) => f.usuarioEmail), [null, 'prueba'])
+
+    const { body: otra } = await pedir('POST', '/admin/usuarios', { email: 'otra', password: 'primera-clave' })
+    const entrarOtra = async (password: string) => pedir('POST', '/auth/login', { email: 'otra', password })
+    const suSesion = { Authorization: `Bearer ${(await entrarOtra('primera-clave')).body.token}` }
+    assert.equal((await pedir('GET', '/auth/me', undefined, suSesion)).status, 200)
+
+    assert.equal((await pedir('PATCH', `/admin/usuarios/${otra.id}/password`, { password: 'corta' })).status, 400)
+    assert.equal((await pedir('PATCH', `/admin/usuarios/${yo.id}/password`, { password: 'otra-clave-larga' })).status, 400)
+    assert.equal((await pedir('PATCH', '/admin/usuarios/99999/password', { password: 'otra-clave-larga' })).status, 404)
+    assert.equal((await pedir('PATCH', `/admin/usuarios/${otra.id}/password`, { password: 'segunda-clave' })).status, 204)
+    assert.equal((await pedir('GET', '/auth/me', undefined, suSesion)).status, 401)
+
+    const nueva = { Authorization: `Bearer ${(await entrarOtra('segunda-clave')).body.token}` }
+    assert.equal((await pedir('GET', '/auth/me', undefined, nueva)).status, 200)
+    assert.equal((await pedir('POST', `/admin/usuarios/${otra.id}/cerrar-sesiones`)).status, 204)
+    assert.equal((await pedir('GET', '/auth/me', undefined, nueva)).status, 401)
+
+    const lista = (await pedir('GET', '/admin/usuarios')).body as { email: string; ultimoAcceso: string | null }[]
+    assert.ok(lista.every((u) => u.ultimoAcceso))
+    assert.ok(!JSON.stringify(lista).includes('passwordHash'))
+
+    await prisma.usuario.delete({ where: { id: otra.id } })
+    await prisma.usuario.update({ where: { id: yo.id }, data: { role: 'ADMIN' } })
+    olvidarSesion(yo.id)
+})
+
 test('las cuentas de clientes están cerradas', async () => {
     for (const ruta of ['registro-cliente', 'login-cliente', 'olvide-password', 'restablecer-password']) {
         assert.equal((await pedir('POST', `/api/public/${ruta}`, {})).status, 404, ruta)
@@ -176,6 +231,8 @@ test('un usuario eliminado pierde el acceso', async () => {
 
 test('el login se bloquea tras 5 intentos fallidos', async () => {
     const estados: number[] = []
-    for (let i = 0; i < 6; i++) estados.push((await pedir('POST', '/auth/login', { email: 'nadie', password: 'x' })).status)
+    // Otra IP: los intentos fallidos de las demás pruebas no deben contar aquí.
+    const ip = { 'X-Forwarded-For': '203.0.113.9' }
+    for (let i = 0; i < 6; i++) estados.push((await pedir('POST', '/auth/login', { email: 'nadie', password: 'x' }, ip)).status)
     assert.deepEqual(estados, [401, 401, 401, 401, 401, 429])
 })

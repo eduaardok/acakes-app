@@ -16,7 +16,7 @@ const texto = (v: unknown): string | null => {
     return limpio.length > 0 ? limpio : null
 }
 
-// GET /admin/audit-log?usuarioId=&email=&ruta=&metodo=&desde=&hasta=&page=
+// GET /admin/audit-log?usuarioId=&email=&ruta=&metodo=&resultado=fallo&desde=&hasta=&page=
 export async function listarAuditLog(req: Request, res: Response) {
     const { usuarioId, email, ruta, metodo, desde, hasta } = req.query
 
@@ -61,6 +61,9 @@ export async function listarAuditLog(req: Request, res: Response) {
         }
         where.metodo = metodoFiltro
     }
+
+    // ─── Resultado ───────────────────────────────────
+    if (req.query.resultado === 'fallo') where.estado = { gte: 400 }
 
     // ─── Rango de fechas ─────────────────────────────
     // Mismo criterio que getIngresos: el día completo, en la hora local de quien consulta.
@@ -114,7 +117,7 @@ export async function listarAuditLog(req: Request, res: Response) {
 
     // usuarioEmail queda en null en dos casos distintos que el frontend
     // diferencia por usuarioId: sin usuarioId es una request sin sesión (ej.
-    // un login fallido); con usuarioId es un usuario que ya fue eliminado —
+    // un login con un usuario que no existe); con usuarioId es un usuario que ya fue eliminado —
     // su id queda colgando porque no hay FK que lo limpie, y eso es lo que
     // hace que el rastro siga siendo legible.
     const data = filas.map((f) => ({

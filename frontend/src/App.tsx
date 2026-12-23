@@ -26,8 +26,7 @@ const DetalleProducto = lazy(() => import("./pages/DetalleProducto"));
 const Categorias = lazy(() => import("./pages/Categorias"));
 const SistemaUsuarios = lazy(() => import("./pages/SistemaUsuarios"));
 const SistemaAuditLog = lazy(() => import("./pages/SistemaAuditLog"));
-const SistemaMetricas = lazy(() => import("./pages/SistemaMetricas"));
-const SistemaSalud = lazy(() => import("./pages/SistemaSalud"));
+const SistemaResumen = lazy(() => import("./pages/SistemaResumen"));
 
 export default function App() {
     return (
@@ -57,11 +56,10 @@ export default function App() {
     
                     {/* Administración del sistema — el gate por rol vive en
                         SistemaLayout; la autorización real la aplica el backend. */}
-                    <Route path="/panel/sistema" element={<Navigate to="/panel/sistema/usuarios" replace />} />
+                    <Route path="/panel/sistema" element={<Navigate to="/panel/sistema/resumen" replace />} />
                     <Route path="/panel/sistema/usuarios" element={<PrivateRoute><SistemaUsuarios /></PrivateRoute>} />
                     <Route path="/panel/sistema/audit-log" element={<PrivateRoute><SistemaAuditLog /></PrivateRoute>} />
-                    <Route path="/panel/sistema/metricas" element={<PrivateRoute><SistemaMetricas /></PrivateRoute>} />
-                    <Route path="/panel/sistema/salud" element={<PrivateRoute><SistemaSalud /></PrivateRoute>} />
+                    <Route path="/panel/sistema/resumen" element={<PrivateRoute><SistemaResumen /></PrivateRoute>} />
     
                     {/* UI pública (catálogo/clientes finales) — sin auth de admin */}
                     <Route path="/" element={<Landing />} />

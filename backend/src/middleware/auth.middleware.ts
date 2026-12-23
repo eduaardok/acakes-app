@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import type { RolUsuario } from "@prisma/client";
-import { buscarSesion } from "../lib/sesionAdmin";
+import { buscarSesion, registrarAcceso } from "../lib/sesionAdmin";
 
 export interface TokenPayload {
     usuarioId: number;
@@ -50,5 +50,6 @@ export const authenticateToken = async (
     }
 
     req.usuario = { usuarioId, email: String(payload.email ?? ""), role: sesion.role };
+    registrarAcceso(usuarioId);
     next();
 };

@@ -4,11 +4,13 @@ import {
     crearUsuario,
     cambiarRoleUsuario,
     eliminarUsuario,
+    restablecerPassword,
+    cerrarSesiones,
     listarCuentasCliente,
     eliminarCuentaCliente,
 } from '../controllers/admin.controller'
 import { listarAuditLog } from '../controllers/auditLog.controller'
-import { obtenerMetricas, obtenerSalud } from '../controllers/sistema.controller'
+import { obtenerResumen, publicarCatalogo } from '../controllers/sistema.controller'
 
 const router = Router()
 
@@ -17,6 +19,8 @@ const router = Router()
 router.get('/usuarios', listarUsuarios)
 router.post('/usuarios', crearUsuario)
 router.patch('/usuarios/:id/role', cambiarRoleUsuario)
+router.patch('/usuarios/:id/password', restablecerPassword)
+router.post('/usuarios/:id/cerrar-sesiones', cerrarSesiones)
 router.delete('/usuarios/:id', eliminarUsuario)
 
 // Gestión de UsuarioCliente: cuentas del catálogo público, modelo distinto
@@ -28,8 +32,8 @@ router.delete('/clientes-cuenta/:id', eliminarCuentaCliente)
 // auditLogMiddleware, acá no se tocan.
 router.get('/audit-log', listarAuditLog)
 
-// Snapshots del sistema: se calculan en cada request, no guardan historial.
-router.get('/metricas', obtenerMetricas)
-router.get('/salud', obtenerSalud)
+// Estado del sistema: se mide en cada petición.
+router.get('/resumen', obtenerResumen)
+router.post('/catalogo/publicar', publicarCatalogo)
 
 export default router

@@ -1,132 +1,108 @@
 import { Request, Response } from 'express'
-import { RolUsuario } from '@prisma/client'
 import { prisma } from '../lib/prisma'
-import { catalogoCache, productoDetalleCache } from '../lib/publicCache'
-import { CLAVE_ULTIMA_CORRIDA } from '../jobs/notificarFechasEspeciales'
-import { ultimosKeepalives, historialLatenciaDb } from '../lib/systemStatus'
+import { estadoCatalogo, publicarCatalogoAhora } from '../lib/catalogoEstatico'
+import { claveDiaLocal, offsetNegocioMin } from '../lib/fechas'
+import { historialLatenciaDb, ultimosKeepalives } from '../lib/systemStatus'
 
-const MESES_HISTORIAL = 6
-
-// ─── Métricas ────────────────────────────────────────
-
-// Primer día del mes, hace (MESES_HISTORIAL - 1) meses: el rango incluye el
-// mes actual como sexto bucket.
-function inicioVentanaMeses(): Date {
-    const d = new Date()
-    d.setDate(1)
-    d.setHours(0, 0, 0, 0)
-    d.setMonth(d.getMonth() - (MESES_HISTORIAL - 1))
-    return d
-}
-
-// Lista de "YYYY-MM" de la ventana, en orden, para rellenar con 0 los meses
-// sin registros: el gráfico siempre tiene 6 barras, no "las que hubo".
-function mesesVentana(): string[] {
-    const meses: string[] = []
-    const d = inicioVentanaMeses()
-    for (let i = 0; i < MESES_HISTORIAL; i++) {
-        meses.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`)
-        d.setMonth(d.getMonth() + 1)
-    }
-    return meses
-}
-
-// GET /admin/metricas
-export async function obtenerMetricas(_req: Request, res: Response) {
-    const desde = inicioVentanaMeses()
-
-    const [porRole, totalClientes, totalProductos, totalPedidos, registros] = await Promise.all([
-        prisma.usuario.groupBy({ by: ['role'], _count: { _all: true } }),
-        prisma.usuarioCliente.count(),
-        prisma.producto.count(),
-        prisma.pedido.count(),
-        // Prisma no agrupa por mes; date_trunc en SQL es lo directo.
-        prisma.$queryRaw<{ mes: string; cantidad: number }[]>`
-            SELECT to_char(date_trunc('month', "createdAt"), 'YYYY-MM') AS mes,
-                   COUNT(*)::int AS cantidad
-            FROM "UsuarioCliente"
-            WHERE "createdAt" >= ${desde}
-            GROUP BY 1
-            ORDER BY 1
-        `,
-    ])
-
-    const conteoPorRole: Record<RolUsuario, number> = { ADMIN: 0, SYSTEM_ADMIN: 0 }
-    for (const fila of porRole) conteoPorRole[fila.role] = fila._count._all
-
-    const porMes = new Map(registros.map((r) => [r.mes, r.cantidad]))
-    const registrosClientesPorMes = mesesVentana().map((mes) => ({
-        mes,
-        cantidad: porMes.get(mes) ?? 0,
-    }))
-
-    res.json({
-        totalUsuarios: {
-            total: conteoPorRole.ADMIN + conteoPorRole.SYSTEM_ADMIN,
-            porRole: conteoPorRole,
-        },
-        totalClientes,
-        totalProductos,
-        totalPedidos,
-        registrosClientesPorMes,
-        generadoEn: new Date().toISOString(),
-    })
-}
-
-// ─── Salud ───────────────────────────────────────────
+const DIA_MS = 24 * 60 * 60_000
 
 async function medirDb(): Promise<{ conectada: boolean; latenciaMs: number }> {
     const inicio = process.hrtime.bigint()
+    const ms = () => Math.round(Number(process.hrtime.bigint() - inicio) / 1e5) / 10
     try {
         await prisma.$queryRaw`SELECT 1`
-        const ms = Number(process.hrtime.bigint() - inicio) / 1e6
-        return { conectada: true, latenciaMs: Math.round(ms * 10) / 10 }
+        return { conectada: true, latenciaMs: ms() }
     } catch {
-        const ms = Number(process.hrtime.bigint() - inicio) / 1e6
-        return { conectada: false, latenciaMs: Math.round(ms * 10) / 10 }
+        return { conectada: false, latenciaMs: ms() }
     }
 }
 
-// GET /admin/salud — snapshot: todo se mide en este request, nada se guarda.
-export async function obtenerSalud(_req: Request, res: Response) {
-    const [db, ultimaCorrida, keepalives, historialLatencia] = await Promise.all([
-        medirDb(),
-        prisma.systemStatus.findUnique({ where: { clave: CLAVE_ULTIMA_CORRIDA } }),
-        // No sale de AuditLog: el middleware excluye los keepalives a
-        // propósito y /health no pasa por él. Ver lib/systemStatus.ts.
-        ultimosKeepalives(),
-        historialLatenciaDb(),
+/** Una medición que falla no debe tumbar las demás: queda en null y la pantalla lo dice. */
+async function intentar<T>(nombre: string, medir: () => Promise<T>): Promise<T | null> {
+    try {
+        return await medir()
+    } catch (err) {
+        console.error(`[resumen] no se pudo medir ${nombre}:`, err)
+        return null
+    }
+}
+
+async function tamanoBase(): Promise<number> {
+    const [fila] = await prisma.$queryRaw<{ bytes: number }[]>`
+        SELECT pg_database_size(current_database())::float8 AS bytes`
+    return fila.bytes
+}
+
+// storage.objects es la tabla donde Supabase lleva los archivos. Fuera de Supabase no existe.
+async function tamanoFotos(): Promise<number> {
+    const [fila] = await prisma.$queryRaw<{ bytes: number }[]>`
+        SELECT COALESCE(SUM((metadata->>'size')::float8), 0) AS bytes FROM storage.objects`
+    return fila.bytes
+}
+
+async function actividad() {
+    const ahora = Date.now()
+    const [ingresosFallidos24h, erroresServidor7d] = await Promise.all([
+        prisma.auditLog.count({
+            where: { ruta: '/auth/login', estado: { gte: 400 }, creadoEn: { gte: new Date(ahora - DIA_MS) } },
+        }),
+        prisma.auditLog.count({ where: { estado: { gte: 500 }, creadoEn: { gte: new Date(ahora - 7 * DIA_MS) } } }),
     ])
+    return { ingresosFallidos24h, erroresServidor7d }
+}
 
-    // Los dos caches públicos comparten TTL; se reportan sumados. El detalle
-    // por instancia va aparte por si hace falta saber cuál trabaja.
-    const catalogo = catalogoCache.estado()
-    const producto = productoDetalleCache.estado()
+async function totales() {
+    const desde = claveDiaLocal(new Date(), offsetNegocioMin(), -29)
+    const [pedidos, clientes, productos, cotizar] = await Promise.all([
+        prisma.pedido.count(),
+        prisma.cliente.count(),
+        prisma.producto.count(),
+        prisma.clicCotizar.aggregate({ _sum: { cantidad: true }, where: { dia: { gte: desde } } }),
+    ])
+    return { pedidos, clientes, productos, cotizar30d: cotizar._sum.cantidad ?? 0 }
+}
 
-    const mem = process.memoryUsage()
+// GET /admin/resumen — todo se mide en esta petición. Con la base caída responde igual (200).
+export async function obtenerResumen(_req: Request, res: Response) {
+    const db = await medirDb()
+    // Sin conexión, cada consulta esperaría su propio tiempo límite: no se intentan.
+    const medir = <T>(nombre: string, fn: () => Promise<T>) =>
+        db.conectada ? intentar(nombre, fn) : Promise.resolve(null)
+
+    const [keepalives, latencias, bytesBase, bytesFotos, actividadReciente, conteos] = await Promise.all([
+        medir('keepalives', ultimosKeepalives),
+        medir('latencias', historialLatenciaDb),
+        medir('tamaño de la base', tamanoBase),
+        medir('tamaño de las fotos', tamanoFotos),
+        medir('actividad', actividad),
+        medir('totales', totales),
+    ])
 
     res.json({
         db,
-        cache: {
-            hits: catalogo.hits + producto.hits,
-            misses: catalogo.misses + producto.misses,
-            entradas: catalogo.entradas + producto.entradas,
-            ttlSegundos: catalogo.ttlSegundos,
-            porInstancia: { catalogo, productoDetalle: producto },
-        },
-        ultimoCronNotificaciones: ultimaCorrida
-            ? {
-                  en: ultimaCorrida.actualizadoEn.toISOString(),
-                  fechasNotificadas: Number(ultimaCorrida.valor ?? 0),
-              }
-            : null,
-        ultimosCronsKeepalive: keepalives,
-        historialLatenciaDb: historialLatencia,
-        procesoBackend: {
+        latencias: latencias ?? [],
+        ultimoPing: keepalives?.[0] ?? null,
+        catalogo: estadoCatalogo(),
+        espacio: { bytesBase, bytesFotos },
+        actividad: actividadReciente,
+        totales: conteos,
+        proceso: {
             uptimeSegundos: Math.round(process.uptime()),
-            memoriaMB: Math.round((mem.rss / 1024 / 1024) * 10) / 10,
-            heapUsadoMB: Math.round((mem.heapUsed / 1024 / 1024) * 10) / 10,
+            memoriaMB: Math.round(process.memoryUsage().rss / 1024 / 1024),
+            // Render la define sola en cada deploy.
+            version: process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? null,
         },
         generadoEn: new Date().toISOString(),
     })
+}
+
+// POST /admin/catalogo/publicar — vuelve a subir catalogo.json sin esperar a un cambio.
+export async function publicarCatalogo(_req: Request, res: Response) {
+    try {
+        await publicarCatalogoAhora()
+        res.json(estadoCatalogo())
+    } catch (err) {
+        console.error('[publicarCatalogo]', err)
+        res.status(502).json({ message: 'No se pudo publicar el catálogo. Revisa Supabase Storage.' })
+    }
 }

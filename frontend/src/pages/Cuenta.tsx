@@ -432,7 +432,7 @@ export default function Cuenta() {
                             variant="secondary"
                             size="sm"
                             fullWidth
-                            onClick={() => navigate("/panel/sistema/usuarios")}
+                            onClick={() => navigate("/panel/sistema")}
                         >
                             <ShieldIcon className="h-4 w-4" />
                             Gestionar usuarios y roles

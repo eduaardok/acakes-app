@@ -1,7 +1,10 @@
 import { Request, Response } from "express";
+import { randomUUID } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { firmarTokenAdmin, MIN_PASSWORD_ADMIN, olvidarSesion } from "../lib/sesionAdmin";
 import { prisma } from "../lib/prisma";
+
+const HASH_SIN_USUARIO = bcrypt.hashSync(randomUUID(), 10);
 
 export const getMe = async (req: Request, res: Response) => {
     const usuarioId = Number(req.usuario?.usuarioId);
@@ -106,14 +109,14 @@ export const login = async (req: Request, res: Response) => {
     }
 
     const usuario = await prisma.usuario.findUnique({ where: { email } });
+    // Para la auditoría: a qué cuenta iba el intento, haya acertado o no.
+    if (usuario) res.locals.usuarioId = usuario.id;
 
-    if (!usuario) {
-        return res.status(401).json({ error: "Credenciales incorrectas" });
-    }
+    // Sin cuenta se compara igual contra un hash cualquiera: si no, responder más rápido
+    // revelaría qué usuarios existen.
+    const passwordValida = await bcrypt.compare(password, usuario?.passwordHash ?? HASH_SIN_USUARIO);
 
-    const passwordValida = await bcrypt.compare(password, usuario.passwordHash);
-
-    if (!passwordValida) {
+    if (!usuario || !passwordValida) {
         return res.status(401).json({ error: "Credenciales incorrectas" });
     }
 

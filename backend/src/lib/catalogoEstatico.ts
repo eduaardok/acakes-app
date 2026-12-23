@@ -17,6 +17,14 @@ let pendiente = false
 let ultimoIntento = 0
 let ultimoHash = ''
 
+// Para /admin/resumen. En memoria basta: al arrancar siempre se regenera.
+const estado: { publicadoEn: string | null; productos: number | null; error: string | null } = {
+    publicadoEn: null,
+    productos: null,
+    error: null,
+}
+export const estadoCatalogo = () => ({ ...estado })
+
 async function construir() {
     const hoy = claveDiaLocal(new Date(), offsetNegocioMin())
     const [productos, llenas] = await Promise.all([
@@ -44,6 +52,23 @@ function buscarProductos() {
 
 /** Construye el JSON y lo sube si cambió desde la última vez. Devuelve la URL pública o null si no hubo cambios. */
 export async function regenerarCatalogo(): Promise<string | null> {
+    try {
+        const url = await construirYSubir()
+        estado.error = null
+        return url
+    } catch (err) {
+        estado.error = new Date().toISOString()
+        throw err
+    }
+}
+
+/** Lo vuelve a subir aunque no haya cambios (botón del panel). */
+export async function publicarCatalogoAhora(): Promise<void> {
+    ultimoHash = ''
+    await regenerarCatalogo()
+}
+
+async function construirYSubir(): Promise<string | null> {
     ultimoIntento = Date.now()
     const { productos, fechasLlenas } = await construir()
     const cuerpo = JSON.stringify({ productos, fechasLlenas })
@@ -59,6 +84,8 @@ export async function regenerarCatalogo(): Promise<string | null> {
     })
     const url = await subirJsonPublico(RUTA, json, CACHE_CONTROL_SEGUNDOS)
     ultimoHash = hash
+    estado.publicadoEn = new Date().toISOString()
+    estado.productos = productos.length
     return url
 }
 

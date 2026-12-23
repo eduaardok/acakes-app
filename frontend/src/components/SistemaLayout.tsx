@@ -5,14 +5,10 @@ import { Button } from "./Button";
 import { ShieldIcon, CakeIcon } from "./icons";
 import { esSystemAdmin } from "../lib/authAdmin";
 
-// Cinco tabs no entran a 390px repartiendo el ancho (se truncaban feo), así
-// que la barra scrollea horizontal y cada tab mide lo que mide su texto —
-// el patrón móvil de siempre, en vez de esconder pestañas en un dropdown.
 const TABS = [
+    { path: "/panel/sistema/resumen", label: "Resumen" },
     { path: "/panel/sistema/usuarios", label: "Usuarios" },
-    { path: "/panel/sistema/audit-log", label: "Audit log" },
-    { path: "/panel/sistema/metricas", label: "Métricas" },
-    { path: "/panel/sistema/salud", label: "Salud" },
+    { path: "/panel/sistema/audit-log", label: "Actividad" },
 ] as const;
 
 /**
@@ -76,7 +72,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className="min-h-dvh bg-gray-50 pb-10">
             <header className="material-chrome material-chrome-top sticky top-0 z-10">
-                <div className="mx-auto max-w-lg px-4 py-4">
+                <div className="mx-auto max-w-5xl px-4 py-4">
                     <div className="flex items-center gap-3">
                         <div className="min-w-0 flex-1">
                             {/* text-lg y no text-xl: con el switch al lado, a 390px
@@ -84,7 +80,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
                             <h1 className="truncate text-lg font-semibold tracking-[-0.01em] text-gray-900">
                                 Administración del sistema
                             </h1>
-                            <p className="truncate text-sm text-gray-500">Usuarios, métricas y salud</p>
+                            <p className="truncate text-sm text-gray-500">Estado, usuarios y actividad</p>
                         </div>
                         {/* Cruce a la vista operativa — estas pantallas no llevan
                             bottom nav, así que este es el único camino de vuelta.
@@ -96,7 +92,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
                             size="sm"
                             onClick={() => navigate("/panel")}
                             className="shrink-0"
-                            aria-label="Ir a la vista operativa"
+                            aria-label="Volver al Panel"
                         >
                             <CakeIcon className="h-4 w-4" />
                             {/* Bajo 400px el botón queda solo con el ícono: con la
@@ -107,7 +103,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
                     </div>
                 </div>
 
-                <div className="mx-auto max-w-lg">
+                <div className="mx-auto max-w-5xl">
                     {/* px-4 va adentro del scroller para que el primer y el
                         último tab tengan margen al llegar al borde. La
                         scrollbar se oculta: el gesto de deslizar alcanza. */}
@@ -126,7 +122,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
                                     onClick={() => navigate(tab.path)}
                                     aria-selected={activa}
                                     aria-current={activa ? "page" : undefined}
-                                    className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors duration-150 ease-out ${
+                                    className={`-mb-px shrink-0 whitespace-nowrap border-b-2 min-h-11 px-3 py-2.5 text-base font-medium transition-colors duration-150 ease-out ${
                                         activa
                                             ? "border-pink-600 text-pink-600"
                                             : "border-transparent text-gray-500 hover:text-gray-600"
@@ -140,7 +136,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
                 </div>
             </header>
 
-            <main className="mx-auto max-w-lg space-y-5 px-4 py-6">{children}</main>
+            <main className="mx-auto max-w-5xl space-y-5 px-4 py-6">{children}</main>
         </div>
     );
 }

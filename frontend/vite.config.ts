@@ -33,6 +33,10 @@ function datosDelNegocio(env: Record<string, string>): Plugin {
     }
 }
 
+/** "usuario/repo" de GitHub, para consultar el último respaldo. Netlify define REPOSITORY_URL. */
+const repoGithub = (env: Record<string, string>) =>
+    env.VITE_REPO_GITHUB?.trim() || env.REPOSITORY_URL?.match(/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?$/)?.[1] || ''
+
 export default defineConfig(({ command, mode }) => {
     const env = loadEnv(mode, process.cwd(), '')
     const faltan = OBLIGATORIAS.filter((v) => !env[v]?.trim())
@@ -40,6 +44,11 @@ export default defineConfig(({ command, mode }) => {
         throw new Error(`Faltan variables de entorno: ${faltan.join(', ')}. Ver frontend/.env.example`)
     }
     return {
+        define: {
+            // Netlify define COMMIT_REF en cada compilación.
+            __VERSION_SITIO__: JSON.stringify((env.COMMIT_REF ?? '').slice(0, 7)),
+            __REPO_GITHUB__: JSON.stringify(repoGithub(env)),
+        },
         plugins: [react(), tailwindcss(), datosDelNegocio(env)],
         server: {
             host: true, // agrega esta línea

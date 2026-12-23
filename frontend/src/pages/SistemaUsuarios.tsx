@@ -1,26 +1,30 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useUsuariosSistema, type UsuarioSistema } from "../hooks/useUsuariosSistema";
 import { SistemaLayout } from "../components/SistemaLayout";
-import { MIN_PASSWORD_ADMIN } from "../lib/password";
+import { generarPassword, MIN_PASSWORD_ADMIN } from "../lib/password";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Button } from "../components/Button";
-import { IconButton } from "../components/IconButton";
+import { PasswordInput } from "../components/PasswordInput";
 import { Skeleton } from "../components/Skeleton";
-import { TrashIcon, RefreshIcon, AlertTriangleIcon } from "../components/icons";
-import { ROLES_USUARIO, ROL_LABEL, getRolAdmin, type RolUsuario } from "../lib/authAdmin";
+import { AlertTriangleIcon } from "../components/icons";
+import { ROLES_USUARIO, ROL_LABEL, getIdAdmin, type RolUsuario } from "../lib/authAdmin";
 import { LOCALE } from "../negocio";
 
 
 const inputBase =
     "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25";
 
+const ACCION =
+    "inline-flex min-h-11 items-center rounded-xl bg-white px-3 text-sm font-semibold text-gray-700 ring-1 ring-black/10 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.97] active:duration-100";
+
 /** Badge de rol — brand-purple para SYSTEM_ADMIN, gris neutro para ADMIN. */
 function RoleBadge({ role }: { role: RolUsuario }) {
     const esSistema = role === "SYSTEM_ADMIN";
     return (
         <span
-            className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+            className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
                 esSistema
                     ? "bg-brand-purple-50 text-brand-purple-700"
                     : "bg-gray-100 text-gray-600"
@@ -38,13 +42,16 @@ const formatoFecha = (iso: string) =>
         year: "numeric",
     });
 
+const formatoFechaHora = (iso: string) =>
+    new Date(iso).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
 export default function SistemaUsuarios() {
     usePageTitle("Usuarios del sistema");
-    const { usuarios, loading, error, crear, cambiarRole, eliminar } = useUsuariosSistema();
+    const { usuarios, loading, error, crear, cambiarRole, restablecerPassword, cerrarSesiones, eliminar } =
+        useUsuariosSistema();
 
-    // Id del admin logueado: para marcar "tú" en la lista. El backend igual
-    // bloquea auto-eliminarse y auto-degradarse; esto solo lo anticipa.
-    const rolPropio = getRolAdmin();
+    // El backend igual impide borrarse o quitarse el rol a uno mismo; aquí solo se evita ofrecerlo.
+    const idPropio = getIdAdmin();
 
     const [mostrarForm, setMostrarForm] = useState(false);
     const [email, setEmail] = useState("");
@@ -59,6 +66,9 @@ export default function SistemaUsuarios() {
         nuevoRole: RolUsuario;
     } | null>(null);
     const [aEliminar, setAEliminar] = useState<UsuarioSistema | null>(null);
+    const [aRestablecer, setARestablecer] = useState<UsuarioSistema | null>(null);
+    const [claveNueva, setClaveNueva] = useState("");
+    const [aCerrarSesiones, setACerrarSesiones] = useState<UsuarioSistema | null>(null);
     const [accionEnCurso, setAccionEnCurso] = useState(false);
     const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
@@ -67,7 +77,7 @@ export default function SistemaUsuarios() {
         setOk(null);
 
         if (!email.trim()) {
-            setErrorForm("El email es requerido");
+            setErrorForm("Escribe el usuario");
             return;
         }
         if (password.length < MIN_PASSWORD_ADMIN) {
@@ -126,7 +136,38 @@ export default function SistemaUsuarios() {
         }
     };
 
+    const ejecutar = async (accion: () => Promise<void>, mensajeOk: string, mensajeError: string) => {
+        setAccionEnCurso(true);
+        setErrorAccion(null);
+        setOk(null);
+        try {
+            await accion();
+            setOk(mensajeOk);
+            cerrarDialogos();
+        } catch (err) {
+            setErrorAccion(err instanceof Error ? err.message : mensajeError);
+        } finally {
+            setAccionEnCurso(false);
+        }
+    };
+
+    const confirmarRestablecer = () => {
+        if (!aRestablecer) return;
+        if (claveNueva.length < MIN_PASSWORD_ADMIN) {
+            setErrorAccion(`La contraseña debe tener al menos ${MIN_PASSWORD_ADMIN} caracteres`);
+            return;
+        }
+        void ejecutar(
+            () => restablecerPassword(aRestablecer.id, claveNueva),
+            `Contraseña de ${aRestablecer.email} cambiada. Tiene que volver a ingresar.`,
+            "No se pudo cambiar la contraseña"
+        );
+    };
+
     const cerrarDialogos = () => {
+        setARestablecer(null);
+        setClaveNueva("");
+        setACerrarSesiones(null);
         setACambiarRole(null);
         setAEliminar(null);
         setErrorAccion(null);
@@ -162,13 +203,15 @@ export default function SistemaUsuarios() {
                         <div>
                             <label
                                 htmlFor="nuevo-email"
-                                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500"
+                                className="mb-1.5 block text-sm font-medium text-gray-700"
                             >
-                                Email
+                                Usuario o correo
                             </label>
                             <input
                                 id="nuevo-email"
-                                type="email"
+                                type="text"
+                                autoCapitalize="none"
+                                spellCheck={false}
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 autoComplete="off"
@@ -176,30 +219,18 @@ export default function SistemaUsuarios() {
                             />
                         </div>
 
-                        <div>
-                            <label
-                                htmlFor="nuevo-password"
-                                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500"
-                            >
-                                Contraseña
-                            </label>
-                            <input
-                                id="nuevo-password"
-                                type="password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                autoComplete="new-password"
-                                className={inputBase}
-                            />
-                            <p className="mt-1 px-0.5 text-xs text-gray-600">
-                                Mínimo {MIN_PASSWORD_ADMIN} caracteres.
-                            </p>
-                        </div>
+                        <PasswordInput
+                            label="Contraseña"
+                            value={password}
+                            onChange={setPassword}
+                            autoComplete="new-password"
+                            ayuda={`Mínimo ${MIN_PASSWORD_ADMIN} caracteres.`}
+                        />
 
                         <div>
                             <label
                                 htmlFor="nuevo-role"
-                                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-500"
+                                className="mb-1.5 block text-sm font-medium text-gray-700"
                             >
                                 Rol
                             </label>
@@ -256,52 +287,117 @@ export default function SistemaUsuarios() {
                         usuarios.map((usuario) => {
                             const otroRole: RolUsuario =
                                 usuario.role === "SYSTEM_ADMIN" ? "ADMIN" : "SYSTEM_ADMIN";
+                            const esPropio = usuario.id === idPropio;
                             return (
-                                <div key={usuario.id} className="flex items-center gap-3 px-4 py-3">
-                                    <div className="min-w-0 flex-1">
-                                        <p className="truncate text-sm font-medium text-gray-900">
-                                            {usuario.email}
-                                        </p>
-                                        <p className="mt-0.5 text-xs text-gray-600">
-                                            Creado el {formatoFecha(usuario.creadoEn)}
-                                        </p>
-                                        <div className="mt-1.5">
-                                            <RoleBadge role={usuario.role} />
+                                <div key={usuario.id} className="space-y-3 px-4 py-4">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <p className="truncate text-base font-semibold text-gray-900">
+                                                {usuario.email}
+                                                {esPropio && <span className="font-normal text-gray-600"> (tú)</span>}
+                                            </p>
+                                            <p className="mt-0.5 text-sm text-gray-600">
+                                                {usuario.ultimoAcceso
+                                                    ? `Último acceso: ${formatoFechaHora(usuario.ultimoAcceso)}`
+                                                    : "Sin accesos registrados"}
+                                                {" · "}Creado el {formatoFecha(usuario.creadoEn)}
+                                            </p>
                                         </div>
+                                        <RoleBadge role={usuario.role} />
                                     </div>
-
-                                    <div className="flex shrink-0 items-center gap-1">
-                                        <IconButton
-                                            type="button"
-                                            onClick={() =>
-                                                setACambiarRole({ usuario, nuevoRole: otroRole })
-                                            }
-                                            aria-label={`Cambiar rol de ${usuario.email}`}
-                                            title={`Cambiar a ${ROL_LABEL[otroRole]}`}
-                                        >
-                                            <RefreshIcon className="h-4 w-4" />
-                                        </IconButton>
-                                        <IconButton
-                                            type="button"
-                                            variant="danger"
-                                            onClick={() => setAEliminar(usuario)}
-                                            aria-label={`Eliminar ${usuario.email}`}
-                                        >
-                                            <TrashIcon />
-                                        </IconButton>
-                                    </div>
+                                    {esPropio ? (
+                                        <p className="text-sm text-gray-600">
+                                            Tu contraseña se cambia en{" "}
+                                            <Link
+                                                to="/panel/cuenta"
+                                                className="font-medium text-pink-700 underline underline-offset-2"
+                                            >
+                                                Mi cuenta
+                                            </Link>
+                                            . Eso también cierra tus otras sesiones.
+                                        </p>
+                                    ) : (
+                                        <div className="flex flex-wrap gap-2">
+                                            <button type="button" className={ACCION} onClick={() => setARestablecer(usuario)}>
+                                                Restablecer contraseña
+                                            </button>
+                                            <button type="button" className={ACCION} onClick={() => setACerrarSesiones(usuario)}>
+                                                Cerrar sesiones
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={ACCION}
+                                                onClick={() => setACambiarRole({ usuario, nuevoRole: otroRole })}
+                                            >
+                                                Cambiar rol
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={`${ACCION} text-red-700`}
+                                                onClick={() => setAEliminar(usuario)}
+                                            >
+                                                Eliminar
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             );
                         })}
                 </div>
-
-                {rolPropio === "SYSTEM_ADMIN" && (
-                    <p className="px-1 text-xs text-gray-600">
-                        No puedes quitarte tu propio rol de administrador del sistema ni eliminar tu
-                        cuenta desde aquí, y el sistema siempre conserva al menos uno.
-                    </p>
-                )}
             </section>
+
+            {aRestablecer && (
+                <ConfirmDialog
+                    titulo="Restablecer contraseña"
+                    textoConfirmar="Cambiar"
+                    cargando={accionEnCurso}
+                    error={errorAccion}
+                    onConfirmar={confirmarRestablecer}
+                    onCancelar={cerrarDialogos}
+                >
+                    <p>
+                        <span className="font-medium text-gray-700">{aRestablecer.email}</span> saldrá de todos sus
+                        dispositivos y entrará con la nueva.
+                    </p>
+                    <PasswordInput
+                        label="Contraseña nueva"
+                        value={claveNueva}
+                        onChange={setClaveNueva}
+                        autoComplete="new-password"
+                        ayuda="Anótala antes de cambiarla: después no se puede ver."
+                    />
+                    <button type="button" className={ACCION} onClick={() => setClaveNueva(generarPassword())}>
+                        Generar una
+                    </button>
+                    {claveNueva && (
+                        <p>
+                            Será: <code className="select-all break-all font-semibold text-gray-900">{claveNueva}</code>
+                        </p>
+                    )}
+                </ConfirmDialog>
+            )}
+
+            {aCerrarSesiones && (
+                <ConfirmDialog
+                    titulo="Cerrar sesiones"
+                    textoConfirmar="Cerrar sesiones"
+                    cargando={accionEnCurso}
+                    error={errorAccion}
+                    onConfirmar={() =>
+                        void ejecutar(
+                            () => cerrarSesiones(aCerrarSesiones.id),
+                            `Sesiones de ${aCerrarSesiones.email} cerradas.`,
+                            "No se pudieron cerrar las sesiones"
+                        )
+                    }
+                    onCancelar={cerrarDialogos}
+                >
+                    <p>
+                        <span className="font-medium text-gray-700">{aCerrarSesiones.email}</span> tendrá que ingresar
+                        de nuevo con su contraseña de siempre. Sirve si perdió el celular o entró en un equipo ajeno.
+                    </p>
+                </ConfirmDialog>
+            )}
 
             {aCambiarRole && (
                 <ConfirmDialog
@@ -324,8 +420,8 @@ export default function SistemaUsuarios() {
                         <p className="flex gap-2 rounded-xl bg-brand-purple-50 p-3 text-brand-purple-700">
                             <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0" />
                             <span>
-                                Podrá crear y eliminar usuarios del panel, cambiar roles y borrar
-                                cuentas de clientes.
+                                Podrá crear y eliminar usuarios del panel, cambiar roles y
+                                restablecer contraseñas.
                             </span>
                         </p>
                     ) : (

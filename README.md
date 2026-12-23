@@ -34,7 +34,7 @@ La app tiene tres áreas:
 | Capa | Para quién | Rutas |
 |---|---|---|
 | **Panel administrativo** | La dueña del negocio, desde el celular | `/panel`, `/panel/clientes`, `/panel/productos`, `/panel/ingresos`, `/panel/cuenta` |
-| **Sistema** | Administrador técnico (rol `SYSTEM_ADMIN`) | `/panel/sistema/usuarios`, `/panel/sistema/audit-log`, `/panel/sistema/metricas`, `/panel/sistema/salud` |
+| **Sistema** | Administrador técnico (rol `SYSTEM_ADMIN`) | `/panel/sistema/resumen`, `/panel/sistema/usuarios`, `/panel/sistema/audit-log` |
 | **Catálogo público** | Clientes finales | `/`, `/catalogo`, `/producto/:id` |
 
 - Los precios **nunca se muestran** en el catálogo público: la cotización siempre ocurre por WhatsApp.
@@ -77,7 +77,7 @@ La app tiene tres áreas:
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/seguridad.svg" width="24" height="24" /></td>
-<td><b>Cuentas y seguridad</b><br/>JWT y bcrypt, con dos roles (<code>ADMIN</code> y <code>SYSTEM_ADMIN</code>), límite de intentos y cierre de las demás sesiones al cambiar la contraseña. Registro de auditoría, métricas y salud del sistema. Las cuentas de clientes están desactivadas.</td>
+<td><b>Cuentas y seguridad</b><br/>JWT y bcrypt, con dos roles (<code>ADMIN</code> y <code>SYSTEM_ADMIN</code>), límite de intentos y cierre de las demás sesiones al cambiar la contraseña. En Sistema: estado de la base, el catálogo, el respaldo y el espacio; contraseñas y sesiones de los usuarios; y registro de actividad con su resultado. Las cuentas de clientes están desactivadas.</td>
 </tr>
 </table>
 
@@ -150,7 +150,8 @@ frontend/
 - **Toques en "Cotizar"** — Contador por día y producto (`ClicCotizar`), sin datos personales. Se ve en Productos.
 - **Días llenos** — Se marcan en el calendario del panel y viajan en `catalogo.json`; el sitio los avisa al cotizar, sin bloquear.
 - **Sesiones del panel** — El token dura 7 días, pero en cada petición se comprueba en la base (con un minuto de memoria) que el usuario exista, su rol y su `tokenVersion`. Cambiar la contraseña cierra las demás sesiones. Contraseña mínima: 10 caracteres.
-- **Auditoría** — Guarda los cambios y los intentos rechazados, no las lecturas; se borra a los 90 días.
+- **Auditoría** — Guarda los cambios, los ingresos, lo rechazado y los errores del servidor, con su resultado; no las lecturas normales. Se borra a los 90 días.
+- **Contraseñas olvidadas** — Un `SYSTEM_ADMIN` las restablece en Sistema → Usuarios. Si el único `SYSTEM_ADMIN` olvida la suya: `npm run restablecer-clave -- USUARIO` en `backend`, con el `.env` de esa base.
 - **Cuentas de clientes desactivadas** — Sus rutas no están montadas (`backend/src/routes/public.routes.ts` explica cómo reactivarlas). El código se conserva.
 - **Pruebas** — En `backend`: `npm test` (sin base) y `npm run test:api` (recorre la API completa; exige un Postgres local y desechable en `DATABASE_URL`, porque borra datos). El CI corre ambas y aplica todas las migraciones desde cero.
 - **Respaldos** — Copia nocturna cifrada y probada con GitHub Actions. Configuración y restauración en `docs/respaldos.md`.

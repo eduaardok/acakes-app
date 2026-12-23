@@ -11,10 +11,12 @@ export interface AuditLogFila {
     ip: string | null;
     userAgent: string | null;
     usuarioId: number | null;
+    /** Código HTTP; null en registros antiguos. */
+    estado?: number | null;
     creadoEn: string;
     /**
      * null en dos casos distintos, que se distinguen por usuarioId:
-     * sin usuarioId fue una request sin sesión (ej. un login fallido);
+     * sin usuarioId fue una petición sin sesión (ej. un ingreso con un usuario que no existe);
      * con usuarioId, el usuario ya fue eliminado y su id quedó en el rastro.
      */
     usuarioEmail: string | null;
@@ -26,6 +28,8 @@ export interface FiltrosAudit {
     metodo: string;
     desde: string;
     hasta: string;
+    /** true: solo lo rechazado o con error. */
+    soloFallos: boolean;
 }
 
 export const FILTROS_VACIOS: FiltrosAudit = {
@@ -34,6 +38,7 @@ export const FILTROS_VACIOS: FiltrosAudit = {
     metodo: "",
     desde: "",
     hasta: "",
+    soloFallos: false,
 };
 
 interface Respuesta {
@@ -53,7 +58,7 @@ export function useAuditLog(filtros: FiltrosAudit, page: number) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const { email, ruta, metodo, desde, hasta } = filtros;
+    const { email, ruta, metodo, desde, hasta, soloFallos } = filtros;
 
     const cargar = useCallback(async () => {
         setLoading(true);
@@ -65,6 +70,7 @@ export function useAuditLog(filtros: FiltrosAudit, page: number) {
         if (metodo) qs.set("metodo", metodo);
         if (desde) qs.set("desde", desde);
         if (hasta) qs.set("hasta", hasta);
+        if (soloFallos) qs.set("resultado", "fallo");
         qs.set("page", String(page));
 
         try {
@@ -80,7 +86,7 @@ export function useAuditLog(filtros: FiltrosAudit, page: number) {
         } finally {
             setLoading(false);
         }
-    }, [email, ruta, metodo, desde, hasta, page]);
+    }, [email, ruta, metodo, desde, hasta, soloFallos, page]);
 
     useEffect(() => {
         cargar();

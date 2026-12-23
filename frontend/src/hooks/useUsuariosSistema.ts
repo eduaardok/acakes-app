@@ -7,6 +7,8 @@ export interface UsuarioSistema {
     email: string;
     role: RolUsuario;
     creadoEn: string;
+    /** null si nunca entró desde que se registra. */
+    ultimoAcceso: string | null;
 }
 
 // Gestión de Usuario (admins del panel) contra /admin/usuarios. Las mutaciones
@@ -45,10 +47,18 @@ export function useUsuariosSistema() {
         await cargar();
     };
 
+    const restablecerPassword = async (id: number, password: string) => {
+        await api.patch(`/admin/usuarios/${id}/password`, { password });
+    };
+
+    const cerrarSesiones = async (id: number) => {
+        await api.post(`/admin/usuarios/${id}/cerrar-sesiones`, {});
+    };
+
     const eliminar = async (id: number) => {
         await api.del(`/admin/usuarios/${id}`);
         await cargar();
     };
 
-    return { usuarios, loading, error, crear, cambiarRole, eliminar, refetch: cargar };
+    return { usuarios, loading, error, crear, cambiarRole, restablecerPassword, cerrarSesiones, eliminar, refetch: cargar };
 }

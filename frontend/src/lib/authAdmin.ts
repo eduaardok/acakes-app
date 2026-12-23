@@ -41,6 +41,17 @@ export function getRolAdmin(): RolUsuario | null {
     }
 }
 
+/** Id del usuario que inició sesión, según su token; null si no se puede leer. */
+export function getIdAdmin(): number | null {
+    try {
+        const payload = localStorage.getItem("token")?.split(".")[1];
+        const id = payload ? (JSON.parse(base64UrlDecode(payload)) as { usuarioId?: unknown }).usuarioId : null;
+        return typeof id === "number" ? id : null;
+    } catch {
+        return null;
+    }
+}
+
 export function esSystemAdmin(): boolean {
     return getRolAdmin() === "SYSTEM_ADMIN";
 }

@@ -39,7 +39,7 @@ app.use(express.json())
 
 // Rutas públicas (sin auth)
 app.get('/health', async (req, res) => {
-    // Es lo que pega el monitor de keep-alive; dejar rastro para /admin/salud.
+    // Es lo que pega el monitor de keep-alive; dejar rastro para /admin/resumen.
     registrarKeepalive()
 
     // Comprueba también la base de datos (con tope de 5 s): un servidor que

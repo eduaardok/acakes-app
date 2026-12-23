@@ -38,3 +38,19 @@ export async function buscarSesion(usuarioId: number): Promise<SesionVigente | n
 export function olvidarSesion(usuarioId: number): void {
     sesiones.delete(String(usuarioId))
 }
+
+const PRECISION_ACCESO_MS = 60 * 60_000
+const ultimoRegistrado = new Map<number, number>()
+
+/** Anota que el usuario usó el panel, como mucho una vez por hora. No frena la petición. */
+export function registrarAcceso(usuarioId: number): void {
+    const ahora = Date.now()
+    if (ahora - (ultimoRegistrado.get(usuarioId) ?? 0) < PRECISION_ACCESO_MS) return
+    ultimoRegistrado.set(usuarioId, ahora)
+    prisma.usuario
+        .updateMany({ where: { id: usuarioId }, data: { ultimoAcceso: new Date(ahora) } })
+        .catch((err) => {
+            ultimoRegistrado.delete(usuarioId)
+            console.error('[sesionAdmin] no se pudo anotar el acceso:', err)
+        })
+}

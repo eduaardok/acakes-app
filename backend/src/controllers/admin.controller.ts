@@ -8,7 +8,7 @@ const BCRYPT_ROUNDS = 10
 
 // Nunca exponer passwordHash: estos selects son la única forma de leer
 // Usuario / UsuarioCliente desde estos endpoints.
-const USUARIO_PUBLICO = { id: true, email: true, role: true, creadoEn: true }
+const USUARIO_PUBLICO = { id: true, email: true, role: true, creadoEn: true, ultimoAcceso: true }
 const CLIENTE_CUENTA_PUBLICO = {
     id: true, email: true, nombre: true, createdAt: true, clienteId: true,
 }
@@ -207,6 +207,59 @@ export async function cambiarRoleUsuario(req: Request, res: Response) {
     } catch (err) {
         manejarError(err, res)
     }
+}
+
+// PATCH /admin/usuarios/:id/password — { password }
+// Para quien olvidó su contraseña. Cierra las sesiones que tuviera abiertas.
+export async function restablecerPassword(req: Request, res: Response) {
+    const id = parseId(req.params.id)
+    if (!id) {
+        res.status(400).json({ message: 'id inválido' })
+        return
+    }
+    // La propia se cambia en "Mi cuenta", que pide la actual: una sesión ajena abierta no
+    // debe bastar para quedarse con la cuenta.
+    if (id === Number(req.usuario?.usuarioId)) {
+        res.status(400).json({ message: 'Tu contraseña se cambia en "Mi cuenta"' })
+        return
+    }
+    const { password } = (req.body ?? {}) as { password?: unknown }
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD_ADMIN) {
+        res.status(400).json({
+            message: `La contraseña debe tener al menos ${MIN_PASSWORD_ADMIN} caracteres`,
+        })
+        return
+    }
+
+    const { count } = await prisma.usuario.updateMany({
+        where: { id },
+        data: { passwordHash: await bcrypt.hash(password, BCRYPT_ROUNDS), tokenVersion: { increment: 1 } },
+    })
+    olvidarSesion(id)
+    if (count === 0) {
+        res.status(404).json({ message: 'Usuario no encontrado' })
+        return
+    }
+    res.status(204).send()
+}
+
+// POST /admin/usuarios/:id/cerrar-sesiones
+export async function cerrarSesiones(req: Request, res: Response) {
+    const id = parseId(req.params.id)
+    if (!id) {
+        res.status(400).json({ message: 'id inválido' })
+        return
+    }
+    const { count } = await prisma.usuario.updateMany({
+        where: { id },
+        data: { tokenVersion: { increment: 1 } },
+    })
+    olvidarSesion(id)
+    if (count === 0) {
+        res.status(404).json({ message: 'Usuario no encontrado' })
+        return
+    }
+    res.status(204).send()
 }
 
 // DELETE /admin/usuarios/:id

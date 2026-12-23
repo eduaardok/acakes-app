@@ -62,6 +62,8 @@ model Usuario {
   role         RolUsuario @default(ADMIN)
   // Va dentro del token: al subirlo (cambio de contraseña) dejan de servir los anteriores.
   tokenVersion Int        @default(0)
+  // Última actividad en el panel, con precisión de una hora (ver lib/sesionAdmin.ts).
+  ultimoAcceso DateTime?
   creadoEn     DateTime   @default(now())
 }
 
@@ -279,6 +281,8 @@ model AuditLog {
   ip        String?
   userAgent String?
   usuarioId Int?
+  // Código HTTP de la respuesta: dice si la acción funcionó. null en filas anteriores al campo.
+  estado    Int?
   creadoEn  DateTime @default(now())
 
   @@index([creadoEn])

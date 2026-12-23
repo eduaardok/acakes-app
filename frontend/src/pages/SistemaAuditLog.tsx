@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { usePageTitle } from "../hooks/usePageTitle";
 import {
     useAuditLog,
@@ -12,49 +13,40 @@ import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { RefreshIcon } from "../components/icons";
+import { describirAccion, describirResultado, type Resultado } from "../lib/auditoria";
 import { LOCALE } from "../negocio";
 
 const inputBase =
     "w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25";
 
-const etiqueta = "mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500";
+const etiqueta = "mb-1 block text-sm font-medium text-gray-700";
 
-// Color por tipo de acción: lectura en gris (ruido de fondo), creación en
-// verde, modificación en ámbar, borrado en rojo — lo destructivo salta a la
-// vista al escanear la lista.
-const COLOR_METODO: Record<string, string> = {
-    GET: "bg-gray-100 text-gray-600",
-    POST: "bg-green-50 text-green-700",
-    PATCH: "bg-amber-50 text-amber-700",
-    PUT: "bg-amber-50 text-amber-700",
-    DELETE: "bg-red-50 text-red-700",
+const TONO: Record<Resultado["tono"], string> = {
+    ok: "bg-green-50 text-green-800",
+    aviso: "bg-amber-50 text-amber-800",
+    error: "bg-red-50 text-red-700",
 };
 
-function MetodoBadge({ metodo }: { metodo: string }) {
-    return (
-        <span
-            className={`inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                COLOR_METODO[metodo] ?? "bg-gray-100 text-gray-600"
-            }`}
-        >
-            {metodo}
-        </span>
-    );
-}
+// Lo que se consulta casi siempre, a un toque. El resto está en "Más filtros".
+const VISTAS = [
+    { id: "todo", nombre: "Todo", filtros: FILTROS_VACIOS },
+    { id: "ingresos", nombre: "Ingresos", filtros: { ...FILTROS_VACIOS, ruta: "/auth/login" } },
+    { id: "fallos", nombre: "Lo que falló", filtros: { ...FILTROS_VACIOS, soloFallos: true } },
+] as const;
 
 /** Quién hizo la acción, distinguiendo "sin sesión" de "usuario eliminado". */
 function Autor({ fila }: { fila: AuditLogFila }) {
     if (fila.usuarioEmail) {
-        return <span className="truncate text-gray-700">{fila.usuarioEmail}</span>;
+        return <span className="font-medium text-gray-700">{fila.usuarioEmail}</span>;
     }
     if (fila.usuarioId !== null) {
         return (
-            <span className="truncate italic text-gray-600">
+            <span className="italic text-gray-600">
                 Usuario eliminado (#{fila.usuarioId})
             </span>
         );
     }
-    return <span className="truncate italic text-gray-600">Sin sesión</span>;
+    return <span className="italic text-gray-600">Sin sesión</span>;
 }
 
 const formatoFechaHora = (iso: string) =>
@@ -67,12 +59,17 @@ const formatoFechaHora = (iso: string) =>
     });
 
 export default function SistemaAuditLog() {
-    usePageTitle("Audit log");
+    usePageTitle("Actividad");
 
     // Los filtros se editan en un borrador y recién se aplican al confirmar:
     // tipear en "ruta" no debe disparar una consulta por tecla.
-    const [borrador, setBorrador] = useState<FiltrosAudit>(FILTROS_VACIOS);
-    const [aplicados, setAplicados] = useState<FiltrosAudit>(FILTROS_VACIOS);
+    const [parametros] = useSearchParams();
+    const [vista, setVista] = useState<string | null>(
+        () => VISTAS.find((v) => v.id === parametros.get("ver"))?.id ?? "todo"
+    );
+    const inicial = VISTAS.find((v) => v.id === vista)?.filtros ?? FILTROS_VACIOS;
+    const [borrador, setBorrador] = useState<FiltrosAudit>(inicial);
+    const [aplicados, setAplicados] = useState<FiltrosAudit>(inicial);
     const [page, setPage] = useState(1);
 
     const { filas, total, pageSize, loading, error, refetch } = useAuditLog(aplicados, page);
@@ -80,17 +77,19 @@ export default function SistemaAuditLog() {
     const totalPaginas = Math.max(1, Math.ceil(total / pageSize));
     const desdeFila = total === 0 ? 0 : (page - 1) * pageSize + 1;
     const hastaFila = Math.min(page * pageSize, total);
-    const hayFiltros = Object.values(aplicados).some((v) => v !== "");
+    const hayFiltros = Object.values(aplicados).some((v) => v !== "" && v !== false);
 
     const aplicar = () => {
         setPage(1); // un filtro nuevo siempre arranca en la primera página
+        setVista(null);
         setAplicados(borrador);
     };
 
-    const limpiar = () => {
+    const elegirVista = (v: (typeof VISTAS)[number]) => {
         setPage(1);
-        setBorrador(FILTROS_VACIOS);
-        setAplicados(FILTROS_VACIOS);
+        setVista(v.id);
+        setBorrador(v.filtros);
+        setAplicados(v.filtros);
     };
 
     const set = (campo: keyof FiltrosAudit, valor: string) =>
@@ -101,11 +100,9 @@ export default function SistemaAuditLog() {
             <section className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                        <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Registro de auditoría
-                        </h2>
-                        <p className="mt-1 text-xs text-gray-600">
-                            Cambios hechos en el panel e intentos rechazados de los últimos 90 días.
+                        <h2 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Actividad</h2>
+                        <p className="mt-0.5 text-sm text-gray-600">
+                            Cambios, ingresos y fallos de los últimos 90 días.
                         </p>
                     </div>
                     <IconButton
@@ -119,17 +116,37 @@ export default function SistemaAuditLog() {
                 </div>
 
                 {/* ─── Filtros ─── */}
-                <div className="space-y-3 rounded-2xl ring-1 ring-black/5 bg-white p-4">
+                <div className="flex flex-wrap gap-1.5">
+                    {VISTAS.map((v) => (
+                        <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => elegirVista(v)}
+                            aria-pressed={vista === v.id}
+                            className={`min-h-11 rounded-full px-4 text-sm font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.97] active:duration-100 ${
+                                vista === v.id ? "bg-pink-700 text-white" : "bg-gray-200/70 text-gray-700"
+                            }`}
+                        >
+                            {v.nombre}
+                        </button>
+                    ))}
+                </div>
+
+                <details className="rounded-2xl bg-white ring-1 ring-black/5">
+                    <summary className="flex min-h-12 cursor-pointer items-center px-4 text-base font-medium text-gray-700">
+                        Más filtros
+                    </summary>
+                    <div className="space-y-3 px-4 pb-4">
                     <div>
                         <label htmlFor="f-email" className={etiqueta}>
-                            Usuario (email)
+                            Usuario
                         </label>
                         <input
                             id="f-email"
                             type="text"
                             value={borrador.email}
                             onChange={(e) => set("email", e.target.value)}
-                            placeholder="Parte del email"
+                            placeholder="Parte del nombre"
                             className={inputBase}
                         />
                     </div>
@@ -194,26 +211,15 @@ export default function SistemaAuditLog() {
                         </div>
                     </div>
 
-                    <div className="flex gap-2">
-                        <Button type="button" size="sm" className="flex-1" onClick={aplicar}>
+                        <Button type="button" size="sm" fullWidth onClick={aplicar}>
                             Aplicar filtros
                         </Button>
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            className="flex-1"
-                            onClick={limpiar}
-                            disabled={!hayFiltros && Object.values(borrador).every((v) => v === "")}
-                        >
-                            Limpiar
-                        </Button>
                     </div>
-                </div>
+                </details>
 
                 {/* ─── Resultados ─── */}
                 {!loading && !error && (
-                    <p className="px-1 text-xs text-gray-600">
+                    <p className="px-1 text-sm text-gray-600">
                         {total === 0
                             ? hayFiltros
                                 ? "Ningún registro coincide con esos filtros."
@@ -240,28 +246,41 @@ export default function SistemaAuditLog() {
 
                     {!loading &&
                         !error &&
-                        filas.map((fila) => (
-                            <div key={fila.id} className="space-y-1 px-4 py-3">
-                                <div className="flex items-center gap-2">
-                                    <MetodoBadge metodo={fila.metodo} />
-                                    <span className="min-w-0 flex-1 truncate font-mono text-xs text-gray-800">
-                                        {fila.ruta}
-                                    </span>
+                        filas.map((fila) => {
+                            const accion = describirAccion(fila.metodo, fila.ruta);
+                            const esIngreso = fila.ruta === "/auth/login";
+                            const resultado = describirResultado(fila.estado, esIngreso);
+                            const fallo = resultado !== null && resultado.tono !== "ok";
+                            return (
+                                <div key={fila.id} className="space-y-1 px-4 py-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                                        <p className="min-w-0 break-words text-base text-gray-900">
+                                            {accion ?? (
+                                                <code className="text-sm">
+                                                    {fila.metodo} {fila.ruta}
+                                                </code>
+                                            )}
+                                        </p>
+                                        {fallo && (
+                                            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${TONO[resultado.tono]}`}>
+                                                {resultado.texto}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="flex flex-wrap items-center gap-x-1.5 text-sm text-gray-600">
+                                        <Autor fila={fila} />
+                                        <span aria-hidden>·</span>
+                                        <span>{formatoFechaHora(fila.creadoEn)}</span>
+                                        {fila.ip && (
+                                            <>
+                                                <span aria-hidden>·</span>
+                                                <span className="tabular-nums">{fila.ip}</span>
+                                            </>
+                                        )}
+                                    </p>
                                 </div>
-                                <div className="flex min-w-0 items-center gap-2 text-xs">
-                                    <Autor fila={fila} />
-                                </div>
-                                <div className="flex flex-wrap items-center gap-x-2 text-xs text-gray-600">
-                                    <span>{formatoFechaHora(fila.creadoEn)}</span>
-                                    {fila.ip && (
-                                        <>
-                                            <span aria-hidden>·</span>
-                                            <span className="font-mono">{fila.ip}</span>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                 </div>
 
                 {/* ─── Paginación ─── */}
@@ -276,7 +295,7 @@ export default function SistemaAuditLog() {
                         >
                             Anterior
                         </Button>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-sm text-gray-600">
                             Página {page} de {totalPaginas}
                         </span>
                         <Button
