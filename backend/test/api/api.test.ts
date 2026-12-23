@@ -202,6 +202,21 @@ test('un visitante con id inventado no se guarda', async () => {
     assert.equal(res.status, 400)
 })
 
+test('el detalle trae el corazón de cada visitante sin mezclarlos en el caché', async () => {
+    const { id } = await prisma.producto.create({ data: { nombre: 'Con corazón' } })
+    const ana = { 'X-Visitante-Id': '11111111-1111-4111-8111-111111111111' }
+    const luis = { 'X-Visitante-Id': '22222222-2222-4222-8222-222222222222' }
+    const corazon = async (quien: Record<string, string>) =>
+        (await pedir('GET', `/api/public/producto/${id}?contar=0`, undefined, quien)).body.corazon
+
+    assert.deepEqual(await corazon({}), { total: 0, activo: false })
+    assert.equal((await pedir('POST', `/api/public/producto/${id}/corazon`, undefined, ana)).status, 204)
+    assert.deepEqual(await corazon(ana), { total: 1, activo: true })
+    assert.deepEqual(await corazon(luis), { total: 1, activo: false })
+    assert.deepEqual(await corazon({}), { total: 1, activo: false })
+    await prisma.producto.delete({ where: { id } })
+})
+
 test('cambiar la contraseña cierra las demás sesiones y conserva la propia', async () => {
     const otroEquipo = await entrar()
     // Token emitido antes de que existiera la versión: sigue valiendo hasta el cambio.

@@ -8,7 +8,7 @@ import { programarRegeneracion } from './catalogoEstatico'
 const NOVENTA_SEGUNDOS = 90_000
 
 export const catalogoCache = new TtlCache<unknown>(NOVENTA_SEGUNDOS)
-export const productoDetalleCache = new TtlCache<unknown>(NOVENTA_SEGUNDOS)
+export const productoDetalleCache = new TtlCache<object>(NOVENTA_SEGUNDOS)
 
 const PREFIJO_CATALOGO = 'catalogo:'
 const PREFIJO_PRODUCTO = 'producto:'

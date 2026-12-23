@@ -3,7 +3,7 @@ import { publicApi } from "../lib/publicApi";
 import { cargarCatalogoEstatico, type ProductoEstatico } from "../lib/catalogoEstatico";
 import type { CategoriaFiltro } from "./useFiltrosCatalogo";
 import type { TipoProducto } from "../../lib/tipoProducto";
-import { debeContarVista } from "../lib/visitante";
+import { debeContarVista, visitanteIdGuardado } from "../lib/visitante";
 
 export interface ProductoDetalle {
     id: number;
@@ -27,6 +27,8 @@ export interface ProductoDetalle {
         likesCount: number;
     }[];
     resenasTotal: number;
+    /** Total público y si este visitante ya lo marcó. Falta mientras el API no responde. */
+    corazon?: { total: number; activo: boolean };
 }
 
 /** Parte del detalle que ya está en el catálogo estático; reseñas y vistas llegan del API. */
@@ -70,9 +72,10 @@ export function useProductoDetalle(id: string | undefined) {
         if (!id) return;
         let cancelado = false;
 
+        const visitanteId = visitanteIdGuardado();
         const query = debeContarVista(id) ? "" : "?contar=0";
         publicApi
-            .get<ProductoDetalle>(`/producto/${id}${query}`)
+            .get<ProductoDetalle>(`/producto/${id}${query}`, visitanteId ? { "X-Visitante-Id": visitanteId } : undefined)
             .then((res) => {
                 if (!cancelado) setProducto(res);
             })

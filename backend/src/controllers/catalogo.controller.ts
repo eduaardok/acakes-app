@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma'
 import { includeCategorias, aplanarCategorias } from '../lib/categoriasProducto'
 import { catalogoCache, productoDetalleCache, productoCacheKey } from '../lib/publicCache'
 import { regenerarSiVencido } from '../lib/catalogoEstatico'
+import { actorDe, leerCorazon } from './interacciones.controller'
 
 const PAGE_SIZE_DEFAULT = 20
 // Exportado: interacciones.controller.ts lo reutiliza como tope de ids en
@@ -158,10 +159,17 @@ export async function getProductoDetalle(req: Request, res: Response) {
         // Refresca `vistas` del catálogo estático como máximo cada hora (segundo plano).
         regenerarSiVencido()
 
+        // El corazón depende de quién pregunta: va en la misma respuesta, pero nunca al caché.
+        // Si falla, la página se muestra igual, con el corazón apagado.
+        const corazon = leerCorazon(id, actorDe(req)).catch((err) => {
+            console.error('No se pudo leer el corazón del producto', id, err)
+            return { total: 0, activo: false }
+        })
+
         const cacheKey = productoCacheKey(id)
         const cacheado = productoDetalleCache.get(cacheKey)
         if (cacheado) {
-            res.json(cacheado)
+            res.json({ ...cacheado, corazon: await corazon })
             return
         }
 
@@ -215,7 +223,7 @@ export async function getProductoDetalle(req: Request, res: Response) {
             resenasTotal,
         }
         productoDetalleCache.set(cacheKey, payload)
-        res.json(payload)
+        res.json({ ...payload, corazon: await corazon })
     } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
             res.status(404).json({ message: 'Producto no encontrado' })

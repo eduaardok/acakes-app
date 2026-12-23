@@ -1,5 +1,14 @@
 const VISITANTE_ID_KEY = "visitanteId";
 
+/** El id de este visitante si ya interactuó alguna vez; sin él, no hay corazones que buscar. */
+export function visitanteIdGuardado(): string | null {
+    try {
+        return localStorage.getItem(VISITANTE_ID_KEY);
+    } catch {
+        return null;
+    }
+}
+
 // Único uso permitido de localStorage en la capa pública fuera del token de
 // cliente: un UUID anónimo para likes/favoritos sin cuenta. Se genera la
 // primera vez que el usuario interactúa (like/favorito), no al cargar la página.

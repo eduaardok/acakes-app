@@ -14,18 +14,22 @@ const FORMATO_VISITANTE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 // Resuelve actorId a partir del JWT de cliente opcional (req.usuarioCliente,
 // adjuntado por optionalClienteToken si vino y era válido) o del header
 // X-Visitante-Id. Responde 400 y devuelve null si no hay ninguno de los dos.
-function resolveActorId(req: Request, res: Response): string | null {
+export function actorDe(req: Request): string | null {
     const usuarioId = req.usuarioCliente?.usuarioId
     // El frontend manda un UUID: cualquier otra cosa se ignora en vez de guardarse.
     const crudo = req.header('X-Visitante-Id')
     const visitanteId = crudo && FORMATO_VISITANTE.test(crudo) ? crudo : undefined
 
-    try {
-        return buildActorId(usuarioId, visitanteId)
-    } catch {
+    return usuarioId || visitanteId ? buildActorId(usuarioId, visitanteId) : null
+}
+
+/** Como actorDe, pero responde 400 si no hay nadie: para lo que sí exige saber quién es. */
+function resolveActorId(req: Request, res: Response): string | null {
+    const actorId = actorDe(req)
+    if (actorId === null) {
         res.status(400).json({ error: 'Se requiere sesión de cliente o header X-Visitante-Id' })
-        return null
     }
+    return actorId
 }
 
 // GET /producto/:id/likes — total de LikeProducto + si el actor actual ya
@@ -57,7 +61,18 @@ export async function getLikesProducto(req: Request, res: Response) {
 // Marcarlo crea las dos filas (like + favorito); quitarlo borra las dos. El
 // total público es el de likes; "activo" es true si el actor tiene cualquiera
 // de los dos (así los favoritos viejos sin like también aparecen marcados).
-// GET /producto/:id/corazon
+export async function leerCorazon(productoId: number, actorId: string | null) {
+    const clave = { productoId_actorId: { productoId, actorId: actorId ?? '' } }
+    const [total, like, favorito] = await Promise.all([
+        prisma.likeProducto.count({ where: { productoId } }),
+        actorId ? prisma.likeProducto.findUnique({ where: clave }) : null,
+        actorId ? prisma.favorito.findUnique({ where: clave }) : null,
+    ])
+    return { total, activo: like !== null || favorito !== null }
+}
+
+// GET /producto/:id/corazon — el sitio ya lo recibe con el detalle; queda para versiones
+// anteriores del frontend que sigan abiertas en algún navegador.
 export async function getCorazonProducto(req: Request, res: Response) {
     const actorId = resolveActorId(req, res)
     if (actorId === null) return
@@ -68,14 +83,7 @@ export async function getCorazonProducto(req: Request, res: Response) {
         return
     }
 
-    const clave = { productoId_actorId: { productoId, actorId } }
-    const [total, like, favorito] = await Promise.all([
-        prisma.likeProducto.count({ where: { productoId } }),
-        prisma.likeProducto.findUnique({ where: clave }),
-        prisma.favorito.findUnique({ where: clave }),
-    ])
-
-    res.json({ total, activo: like !== null || favorito !== null })
+    res.json(await leerCorazon(productoId, actorId))
 }
 
 // POST /producto/:id/corazon

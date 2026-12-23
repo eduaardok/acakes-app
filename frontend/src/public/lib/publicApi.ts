@@ -74,7 +74,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
             ...options,
             signal: controller.signal,
             headers: {
-                "Content-Type": "application/json",
+                // Solo si hay cuerpo: en un GET obliga al navegador a pedir permiso antes (CORS),
+                // un viaje más al servidor por cada llamada.
+                ...(options.body ? { "Content-Type": "application/json" } : {}),
                 ...(token ? { Authorization: `Bearer ${token}` } : {}),
                 ...options.headers,
             },

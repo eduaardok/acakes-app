@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { PublicLayout } from "../components/PublicLayout";
 import { ComoPedir } from "../components/ComoPedir";
@@ -70,8 +70,11 @@ export default function ProductoDetalle() {
 
     const [imagenActiva, setImagenActiva] = useState(0);
     // Un solo corazón: es a la vez "me gusta" y favorito (el backend guarda ambos).
-    const [corazon, setCorazon] = useState(false);
-    const [totalCorazones, setTotalCorazones] = useState(0);
+    // Llega con el detalle; lo que el visitante toque aquí manda sobre esa respuesta.
+    const [tocado, setTocado] = useState<{ id: string; activo: boolean; total: number } | null>(null);
+    const marca = tocado && tocado.id === id ? tocado : producto?.corazon;
+    const corazon = marca?.activo ?? false;
+    const totalCorazones = marca?.total ?? 0;
     const [pendiente, setPendiente] = useState(false);
     const [cotizando, setCotizando] = useState(false);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -97,28 +100,6 @@ export default function ProductoDetalle() {
         usuarioClienteId != null && resenas.some((r) => r.usuario.id === usuarioClienteId);
     const yaTieneResena = resenaPropiaEnLista || resenaPropiaConfirmada;
 
-    // Estado real del corazón para este visitante: sin cache (la respuesta de
-    // detalle se comparte entre todos). Si falla, queda apagado sin romper la página.
-    useEffect(() => {
-        if (!id) return;
-        let cancelado = false;
-
-        publicApi
-            .get<{ total: number; activo: boolean }>(`/producto/${id}/corazon`, {
-                "X-Visitante-Id": getVisitanteId(),
-            })
-            .then((res) => {
-                if (cancelado) return;
-                setTotalCorazones(res.total);
-                setCorazon(res.activo);
-            })
-            .catch(() => {});
-
-        return () => {
-            cancelado = true;
-        };
-    }, [id]);
-
     const cargarMasResenas = async () => {
         if (!id || cargandoResenas) return;
         setCargandoResenas(true);
@@ -141,11 +122,10 @@ export default function ProductoDetalle() {
         setPendiente(true);
         const headers = { "X-Visitante-Id": getVisitanteId() };
         const previo = corazon;
-        const totalPrevio = totalCorazones;
+        const antes = tocado;
 
         // Optimista: el backend responde 204, se revierte si falla.
-        setCorazon(!previo);
-        setTotalCorazones(Math.max(0, totalPrevio + (previo ? -1 : 1)));
+        setTocado({ id, activo: !previo, total: Math.max(0, totalCorazones + (previo ? -1 : 1)) });
 
         try {
             if (previo) {
@@ -154,8 +134,7 @@ export default function ProductoDetalle() {
                 await publicApi.post(`/producto/${id}/corazon`, undefined, headers);
             }
         } catch {
-            setCorazon(previo);
-            setTotalCorazones(totalPrevio);
+            setTocado(antes);
         } finally {
             setPendiente(false);
         }

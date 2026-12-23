@@ -28,7 +28,7 @@ const interaccionLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 60, stan
 
 // ─── Públicas (sin auth) ────────────────────────────────
 router.get('/catalogo', getCatalogo)
-router.get('/producto/:id', getProductoDetalle)
+router.get('/producto/:id', optionalClienteToken, getProductoDetalle)
 router.get('/producto/:id/resenas', getResenasProducto)
 router.post('/cotizar/:productoId', cotizarLimiter, registrarClicCotizar)
 
