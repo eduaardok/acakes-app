@@ -24,9 +24,9 @@ const LATENCIA_FALLA_MS = 1000;
 // El monitor externo llama cada 10 minutos; Render duerme el servidor a los 15.
 const PING_ATENCION_MIN = 15;
 const PING_FALLA_MIN = 60;
-// El respaldo corre cada noche y GitHub a veces lo atrasa unas horas.
-const RESPALDO_ATENCION_H = 30;
-const RESPALDO_FALLA_H = 54;
+// El respaldo corre cada noche, pero GitHub lo ha atrasado hasta 8 horas.
+const RESPALDO_ATENCION_H = 36;
+const RESPALDO_FALLA_H = 60;
 // Planes gratuitos: Supabase da 500 MB de base y 1 GB de archivos; Render, 512 MB de memoria.
 const LIMITE_BASE_MB = 500;
 const LIMITE_FOTOS_MB = 1024;
