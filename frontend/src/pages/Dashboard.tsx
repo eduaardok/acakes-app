@@ -130,7 +130,7 @@ export default function Dashboard() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div>
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
                 <div className="max-w-lg mx-auto">
                     <div className="flex items-center justify-between">

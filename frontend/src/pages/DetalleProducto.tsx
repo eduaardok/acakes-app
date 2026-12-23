@@ -193,7 +193,7 @@ export default function DetalleProducto() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-dvh bg-gray-50">
                 <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                     <Skeleton className="h-6 w-40 max-w-lg mx-auto" />
                 </header>
@@ -210,7 +210,7 @@ export default function DetalleProducto() {
 
     if (error || !producto) {
         return (
-            <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-3">
+            <div className="min-h-dvh bg-gray-50 flex flex-col items-center justify-center gap-3">
                 <p className="text-red-700 text-sm">{error ?? "Producto no encontrado"}</p>
                 <button onClick={() => navigate(-1)} className="text-sm text-gray-500 underline">
                     Volver
@@ -220,7 +220,7 @@ export default function DetalleProducto() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-dvh bg-gray-50">
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="flex items-center gap-3 max-w-lg mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">

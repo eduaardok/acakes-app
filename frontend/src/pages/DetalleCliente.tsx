@@ -110,7 +110,7 @@ export default function DetalleCliente() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-dvh bg-gray-50">
                 <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                     <Skeleton className="h-6 w-32 max-w-lg mx-auto" />
                 </header>
@@ -131,7 +131,7 @@ export default function DetalleCliente() {
 
     if (error || !cliente) {
         return (
-            <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-3">
+            <div className="min-h-dvh bg-gray-50 flex flex-col items-center justify-center gap-3">
                 <p className="text-red-500 text-sm">{error ?? "Cliente no encontrado"}</p>
                 <button onClick={() => navigate(-1)} className="text-sm text-gray-500 underline">Volver</button>
             </div>
@@ -142,7 +142,7 @@ export default function DetalleCliente() {
     const pedidosEntregados = cliente.pedidos.filter((p) => p.estado === "ENTREGADO").length;
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-dvh bg-gray-50">
             {/* Header */}
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="flex items-center gap-3 max-w-lg mx-auto">

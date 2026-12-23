@@ -9,7 +9,10 @@ export function Layout({ children }: Props) {
     const navigate = useNavigate();
 
     return (
-        <div className="pb-28"> {/* padding para que el contenido no quede bajo la nav */}
+        // La altura mínima va aquí, junto al espacio inferior: si la pusiera cada página, el espacio
+        // se sumaría a la pantalla completa y siempre se podría bajar hacia un hueco vacío.
+        // El espacio deja libre la nav y el botón flotante al llegar al final.
+        <div className="min-h-dvh bg-gray-50 pb-[calc(8.5rem+env(safe-area-inset-bottom))]">
             {children}
             <BottomNav />
             {/* Botón flotante + siempre visible en las páginas principales */}

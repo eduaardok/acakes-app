@@ -231,7 +231,7 @@ export default function Ingresos() {
     const verPorCobrar = params.get("ver") === "por-cobrar";
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div>
             {/* Header */}
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="max-w-lg mx-auto">

@@ -198,7 +198,7 @@ export default function Cuenta() {
         });
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-8">
+        <div>
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900 max-w-lg mx-auto">Mi cuenta</h1>
                 <p className="text-sm text-gray-500 max-w-lg mx-auto mt-0.5">

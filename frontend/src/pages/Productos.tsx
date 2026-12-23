@@ -14,7 +14,7 @@ export default function Productos() {
     const { productos, total, loading, error, hayMas, cargarMas } = useProductos();
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div>
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
                     <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Productos</h1>

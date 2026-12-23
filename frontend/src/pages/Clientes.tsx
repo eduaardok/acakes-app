@@ -14,7 +14,7 @@ export default function Clientes() {
     const { clientes, total, loading, error, hayMas, cargarMas } = useClientes(q);
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div>
             {/* Header */}
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
                 <div className="max-w-lg mx-auto">
