@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express"
 import { prisma } from "../lib/prisma"
+import { ipCliente } from "../lib/ipCliente"
 import { registrarKeepalive } from "../lib/systemStatus"
 
 /**
@@ -28,7 +29,7 @@ export const auditLogMiddleware = (req: Request, res: Response, next: NextFuncti
             data: {
                 ruta,
                 metodo: req.method,
-                ip: req.ip,
+                ip: ipCliente(req),
                 userAgent: req.headers["user-agent"]?.slice(0, 300) ?? null,
                 // En el login todavía no hay sesión: el controlador deja en res.locals a qué cuenta era.
                 usuarioId: req.usuario?.usuarioId ?? res.locals.usuarioId ?? null,

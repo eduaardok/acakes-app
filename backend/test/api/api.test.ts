@@ -251,3 +251,34 @@ test('el login se bloquea tras 5 intentos fallidos', async () => {
     for (let i = 0; i < 6; i++) estados.push((await pedir('POST', '/auth/login', { email: 'nadie', password: 'x' }, ip)).status)
     assert.deepEqual(estados, [401, 401, 401, 401, 401, 429])
 })
+
+test('en Render, cada persona tiene su propio límite de intentos y su IP real en la auditoría', async () => {
+    process.env.RENDER = 'true'
+    try {
+        // Así llega en Render: la misma dirección interna al final para todos.
+        const desde = (ip: string, falsa = '') => ({
+            'CF-Connecting-IP': ip,
+            'X-Forwarded-For': `${falsa}${ip}, 162.158.79.68, 10.31.16.61`,
+        })
+        const intento = async (cabeceras: Record<string, string>) =>
+            (await pedir('POST', '/auth/login', { email: 'nadie', password: 'x' }, cabeceras)).status
+
+        for (let i = 0; i < 5; i++) assert.equal(await intento(desde('198.51.100.1')), 401)
+        assert.equal(await intento(desde('198.51.100.1')), 429)
+        assert.equal(await intento(desde('198.51.100.1', '1.2.3.4, ')), 429) // falsear la lista no lo evita
+        assert.equal(await intento(desde('198.51.100.2')), 401) // otra persona no queda bloqueada
+
+        // IPv6: cambiar la parte final de la dirección no da intentos nuevos.
+        for (let i = 1; i <= 5; i++) assert.equal(await intento(desde(`2001:db8:1:2::${i}`)), 401)
+        assert.equal(await intento(desde('2001:db8:1:2::99')), 429)
+
+        await new Promise((ok) => setTimeout(ok, 200))
+        assert.equal(await prisma.auditLog.count({ where: { ip: '198.51.100.2' } }), 1)
+    } finally {
+        delete process.env.RENDER
+    }
+    // Fuera de Render ese encabezado se ignora: cualquiera podría escribirlo.
+    const { ipCliente } = await import('../../src/lib/ipCliente')
+    const falso = { header: () => '198.51.100.9', ip: '192.0.2.1' } as unknown as Parameters<typeof ipCliente>[0]
+    assert.equal(ipCliente(falso), '192.0.2.1')
+})

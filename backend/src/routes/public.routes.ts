@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { rateLimit } from 'express-rate-limit'
+import { claveLimite } from '../lib/ipCliente'
 import { getCatalogo, getProductoDetalle, getResenasProducto } from '../controllers/catalogo.controller'
 import {
     getLikesProducto,
@@ -21,10 +22,10 @@ import { optionalClienteToken } from '../middleware/auth.cliente.middleware'
 const router = Router()
 
 // Tope holgado para personas; evita que alguien infle el contador de cotizaciones.
-const cotizarLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false })
+const cotizarLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 30, keyGenerator: claveLimite, standardHeaders: true, legacyHeaders: false })
 
 // Corazones y "me gusta": el visitante se identifica solo con un id que él mismo envía.
-const interaccionLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false })
+const interaccionLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 60, keyGenerator: claveLimite, standardHeaders: true, legacyHeaders: false })
 
 // ─── Públicas (sin auth) ────────────────────────────────
 router.get('/catalogo', getCatalogo)
