@@ -12,13 +12,21 @@ import { PencilIcon, CheckIcon, XIcon, TrashIcon } from "../components/icons";
 function CategoriaSection({
     tipo,
     titulo,
-    singular,
+    ayuda,
+    nueva,
+    otroGrupo,
+    onMovida,
 }: {
     tipo: TipoCategoria;
     titulo: string;
-    singular: string;
+    ayuda: string;
+    /** Texto del campo para agregar: "Nueva ocasión". */
+    nueva: string;
+    /** A dónde la pasa el botón de mover: "temas". */
+    otroGrupo: string;
+    onMovida: () => void;
 }) {
-    const { categorias, loading, error, crear, editar, eliminar } = useCategorias(tipo);
+    const { categorias, loading, error, crear, editar, eliminar, mover } = useCategorias(tipo);
     const [nuevoNombre, setNuevoNombre] = useState("");
     const [creando, setCreando] = useState(false);
     const [errorAccion, setErrorAccion] = useState<string | null>(null);
@@ -82,17 +90,36 @@ function CategoriaSection({
         }
     };
 
+    const handleMover = async (categoria: Categoria) => {
+        const si = await confirmar({
+            titulo: `¿Pasar "${categoria.nombre}" a ${otroGrupo}?`,
+            texto: "Sus productos la conservan. Si allá ya hay una con el mismo nombre, se juntan.",
+            confirmar: "Pasar",
+        });
+        if (!si) return;
+        setErrorAccion(null);
+        try {
+            await mover(categoria.id);
+            onMovida();
+        } catch (err) {
+            setErrorAccion(err instanceof Error ? err.message : "No se pudo mover");
+        }
+    };
+
     return (
         <section className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">{titulo}</h2>
+            <div>
+                <h2 className="text-lg font-semibold text-gray-900">{titulo}</h2>
+                <p className="text-base text-gray-600">{ayuda}</p>
+            </div>
 
             <div className="flex gap-2">
                 <input
                     type="text"
                     value={nuevoNombre}
                     onChange={(e) => setNuevoNombre(e.target.value)}
-                    aria-label={`Nueva ${singular}`}
-                    placeholder={`Nueva ${singular}`}
+                    aria-label={nueva}
+                    placeholder={nueva}
                     className="min-w-0 flex-1 border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                 />
                 <Button
@@ -119,7 +146,7 @@ function CategoriaSection({
                 {error && !loading && <p className="p-4 text-sm text-red-700">{error}</p>}
 
                 {!loading && !error && categorias.length === 0 && (
-                    <p className="p-4 text-sm text-gray-500">Sin categorías todavía.</p>
+                    <p className="p-4 text-sm text-gray-500">Aún no hay ninguna.</p>
                 )}
 
                 {!loading &&
@@ -153,7 +180,15 @@ function CategoriaSection({
                                 </>
                             ) : (
                                 <>
-                                    <span className="flex-1 text-sm text-gray-800">{categoria.nombre}</span>
+                                    <span className="min-w-0 flex-1 text-base text-gray-800">{categoria.nombre}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => void handleMover(categoria)}
+                                        aria-label={`Pasar ${categoria.nombre} a ${otroGrupo}`}
+                                        className="min-h-11 shrink-0 px-1 text-sm font-medium text-pink-700"
+                                    >
+                                        Pasar a {otroGrupo}
+                                    </button>
                                     <IconButton
                                         type="button"
                                         onClick={() => abrirEdicion(categoria)}
@@ -182,6 +217,9 @@ function CategoriaSection({
 export default function Categorias() {
     usePageTitle("Categorías");
     const navigate = useNavigate();
+    // Al mover una categoría cambian los dos grupos: se vuelven a montar para releer.
+    const [version, setVersion] = useState(0);
+    const alMover = () => setVersion((v) => v + 1);
 
     return (
         <div className="min-h-dvh bg-gray-50">
@@ -199,8 +237,24 @@ export default function Categorias() {
             </header>
 
             <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
-                <CategoriaSection tipo="tematicas" titulo="Temáticas" singular="temática" />
-                <CategoriaSection tipo="ocasiones" titulo="Ocasiones" singular="ocasión" />
+                <CategoriaSection
+                    key={`ocasiones-${version}`}
+                    tipo="ocasiones"
+                    titulo="Ocasiones"
+                    ayuda="Para qué es: cumpleaños, boda, bautizo, Navidad."
+                    nueva="Nueva ocasión"
+                    otroGrupo="temas"
+                    onMovida={alMover}
+                />
+                <CategoriaSection
+                    key={`tematicas-${version}`}
+                    tipo="tematicas"
+                    titulo="Temas"
+                    ayuda="De qué es el diseño: superhéroes, mariposas, profesiones."
+                    nueva="Nuevo tema"
+                    otroGrupo="ocasiones"
+                    onMovida={alMover}
+                />
                 <div className="h-6" />
             </main>
         </div>

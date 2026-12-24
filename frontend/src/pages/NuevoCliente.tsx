@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import type { ClienteResumen } from "../hooks/useClienteBusqueda";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { CampoTelefono } from "../components/CampoTelefono";
+import { ClienteExistente } from "../components/ClienteExistente";
 import { detectarTelefono, MENSAJE_TELEFONO_INVALIDO } from "../lib/telefono";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
@@ -83,6 +84,11 @@ export default function NuevoCliente() {
                         className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
                     <CampoTelefono value={telefono} onChange={setTelefono} />
+                    <ClienteExistente
+                        telefono={telefono}
+                        textoBoton="Ver cliente"
+                        onElegir={(c) => navigate(`/panel/clientes/${c.id}`, { replace: true })}
+                    />
                     <input
                         type="email"
                         value={email}

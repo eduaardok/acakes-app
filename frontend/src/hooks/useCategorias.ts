@@ -48,5 +48,11 @@ export function useCategorias(tipo: TipoCategoria) {
         await cargar();
     };
 
-    return { categorias, loading, error, crear, editar, eliminar, refetch: cargar };
+    /** La pasa al otro grupo (tema ↔ ocasión) con todos sus productos. */
+    const mover = async (id: string) => {
+        await api.post(`/categorias/${tipo}/${id}/mover`, {});
+        await cargar();
+    };
+
+    return { categorias, loading, error, crear, editar, eliminar, mover, refetch: cargar };
 }

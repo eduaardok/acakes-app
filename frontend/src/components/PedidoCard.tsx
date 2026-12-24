@@ -71,6 +71,12 @@ export function PedidoCard({ pedido, onClick, mostrarFechaDeEntrega, animationDe
                 </div>
             </div>
 
+            {pedido.notas && (
+                <p className="mt-2 line-clamp-2 rounded-lg bg-amber-50 px-3 py-2 text-base text-amber-900">
+                    <span className="font-semibold">Nota:</span> {pedido.notas}
+                </p>
+            )}
+
             {/* Chip de estado */}
             <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className={`inline-block text-sm font-medium px-3 py-1 rounded-full ${config.bg} ${config.text}`}>

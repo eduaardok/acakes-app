@@ -27,6 +27,7 @@ export function useClienteBusqueda() {
         }
 
         // Debounce: esperar 350ms antes de buscar
+        let cancelado = false;
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
         timeoutRef.current = setTimeout(async () => {
             setBuscando(true);
@@ -34,15 +35,17 @@ export function useClienteBusqueda() {
                 const data = await api.get<ClientesResponse>(
                     `/clientes?q=${encodeURIComponent(query.trim())}`
                 );
-                setResultados(data.clientes);
+                // Una respuesta lenta de lo escrito antes no debe pisar la actual.
+                if (!cancelado) setResultados(data.clientes);
             } catch {
-                setResultados([]);
+                if (!cancelado) setResultados([]);
             } finally {
                 setBuscando(false);
             }
         }, 350);
 
         return () => {
+            cancelado = true;
             if (timeoutRef.current) clearTimeout(timeoutRef.current);
         };
     }, [query]);

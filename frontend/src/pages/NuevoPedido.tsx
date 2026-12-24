@@ -1,10 +1,15 @@
 // frontend/src/pages/NuevoPedido.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import { BuscadorCliente } from "../components/BuscadorCliente";
 import { BuscadorProducto, type ProductoVinculado } from "../components/BuscadorProducto";
 import type { ClienteResumen } from "../hooks/useClienteBusqueda";
+import { AntecedentesCliente } from "../components/AntecedentesCliente";
+import { AvisoFechaPedido } from "../components/AvisoFechaPedido";
+import { FormaDePago } from "../components/FormaDePago";
+import { BORRADOR_VACIO, borrarBorrador, guardarBorrador, leerBorrador } from "../lib/borradorPedido";
+import { FALTA_FORMA_PAGO, type DetallePago } from "../lib/pago";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { formatoTelefono } from "../lib/telefono";
 import { Button } from "../components/Button";
@@ -15,23 +20,46 @@ export default function NuevoPedido() {
     usePageTitle("Nuevo pedido");
     const navigate = useNavigate();
 
+    // Lo que quedó a medio llenar la última vez, si algo quedó.
+    const [recuperado, setRecuperado] = useState(leerBorrador);
+    const inicial = recuperado ?? BORRADOR_VACIO;
+
     // Cliente seleccionado
-    const [cliente, setCliente] = useState<ClienteResumen | null>(null);
+    const [cliente, setCliente] = useState<ClienteResumen | null>(inicial.cliente);
 
     // Producto del catálogo vinculado (opcional)
-    const [producto, setProducto] = useState<ProductoVinculado | null>(null);
+    const [producto, setProducto] = useState<ProductoVinculado | null>(inicial.producto);
 
     // Campos del pedido
-    const [descripcion, setDescripcion] = useState("");
-    const [precio, setPrecio] = useState("");
-    const [abono, setAbono] = useState("");
-    const [fechaEntrega, setFechaEntrega] = useState("");
-    const [notas, setNotas] = useState("");
+    const [descripcion, setDescripcion] = useState(inicial.descripcion);
+    const [precio, setPrecio] = useState(inicial.precio);
+    const [abono, setAbono] = useState(inicial.abono);
+    const [pago, setPago] = useState<DetallePago | null>(inicial.pago);
+    const [fechaEntrega, setFechaEntrega] = useState(inicial.fechaEntrega);
+    const [notas, setNotas] = useState(inicial.notas);
 
     // UI
-    const [masDetalles, setMasDetalles] = useState(false);
+    const [masDetalles, setMasDetalles] = useState(Boolean(inicial.notas || inicial.producto));
     const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        guardarBorrador({ cliente, producto, descripcion, precio, abono, pago, fechaEntrega, notas });
+    }, [cliente, producto, descripcion, precio, abono, pago, fechaEntrega, notas]);
+
+    const empezarDeCero = () => {
+        setRecuperado(null);
+        setCliente(null);
+        setProducto(null);
+        setDescripcion("");
+        setPrecio("");
+        setAbono("");
+        setPago(null);
+        setFechaEntrega("");
+        setNotas("");
+        setMasDetalles(false);
+        setError(null);
+    };
 
     const handleSubmit = async () => {
         // Validación mínima
@@ -57,6 +85,11 @@ export default function NuevoPedido() {
             return;
         }
 
+        if (abonoNum > 0 && !pago) {
+            setError(`${FALTA_FORMA_PAGO} el abono`);
+            return;
+        }
+
         setError(null);
         setGuardando(true);
 
@@ -67,11 +100,13 @@ export default function NuevoPedido() {
                 descripcion: descripcion.trim(),
                 precio: Number(precio),
                 abono: abonoNum,
+                ...(abonoNum > 0 ? pago : {}),
                 fechaEntrega: new Date(fechaEntrega).toISOString(),
                 notas: notas.trim() || undefined,
                 // Si ya abonó, el trato está hecho: se ahorra el paso de confirmarlo.
                 estado: abonoNum > 0 ? "CONFIRMADO" : "BORRADOR",
             });
+            borrarBorrador();
             // Al detalle, no a "Hoy": si la entrega es otro día, ahí no aparecería y
             // parecería que no se guardó. replace: "Volver" no regresa al formulario.
             navigate(`/panel/pedidos/${creado.id}`, { replace: true, state: { recienCreado: true } });
@@ -107,6 +142,18 @@ export default function NuevoPedido() {
             </header>
 
             <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
+                {recuperado && (
+                    <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/10">
+                        <p className="text-base text-gray-800">Recuperamos el pedido que no terminaste.</p>
+                        <button
+                            type="button"
+                            onClick={empezarDeCero}
+                            className="min-h-11 shrink-0 text-base font-semibold text-pink-700"
+                        >
+                            Empezar de cero
+                        </button>
+                    </div>
+                )}
 
                 {/* Sección: Cliente */}
                 <section className="space-y-2">
@@ -116,19 +163,22 @@ export default function NuevoPedido() {
 
                     {/* Cliente ya seleccionado */}
                     {cliente ? (
-                        <div className="bg-pink-50 border border-pink-200 rounded-xl px-4 py-3 flex items-center justify-between">
-                            <div>
-                                <p className="text-base font-medium text-gray-900">{cliente.nombre}</p>
-                                <p className="text-sm text-gray-500">{formatoTelefono(cliente.telefono)}</p>
+                        <>
+                            <div className="bg-pink-50 border border-pink-200 rounded-xl px-4 py-3 flex items-center justify-between">
+                                <div>
+                                    <p className="text-base font-medium text-gray-900">{cliente.nombre}</p>
+                                    <p className="text-sm text-gray-500">{formatoTelefono(cliente.telefono)}</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setCliente(null)}
+                                    className="text-sm text-gray-500 underline"
+                                >
+                                    Cambiar
+                                </button>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => setCliente(null)}
-                                className="text-sm text-gray-500 underline"
-                            >
-                                Cambiar
-                            </button>
-                        </div>
+                            <AntecedentesCliente clienteId={cliente.id} />
+                        </>
                     ) : (
                         <BuscadorCliente id="pedido-cliente" onClienteSeleccionado={setCliente} />
                     )}
@@ -161,6 +211,7 @@ export default function NuevoPedido() {
                             onChange={(e) => setFechaEntrega(e.target.value)}
                             className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                         />
+                        <AvisoFechaPedido fecha={fechaEntrega} />
                     </div>
 
                     <div>
@@ -218,6 +269,11 @@ export default function NuevoPedido() {
                                 </button>
                             ))}
                         </div>
+                        {Number(abono) > 0 && (
+                            <div className="mt-4">
+                                <FormaDePago titulo="¿Cómo pagó el abono?" valor={pago} onChange={setPago} />
+                            </div>
+                        )}
                     </div>
                 </section>
 

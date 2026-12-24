@@ -28,3 +28,29 @@ export const PAGO_CONFIG: Record<EstadoPago, { label: string; bg: string; text: 
 
 /** Los pedidos anulados no muestran estado de pago. */
 export const muestraPago = (estado: EstadoPedido): boolean => estado !== "CANCELADO";
+
+export type MetodoPago = "EFECTIVO" | "TRANSFERENCIA";
+
+/** Cómo se pagó. cuentaId dice quién recibió una transferencia. */
+export interface DetallePago {
+    metodo: MetodoPago;
+    cuentaId: number | null;
+}
+
+export interface Pago {
+    id: number;
+    monto: number | string;
+    /** null = abono anterior a que se registrara la forma de pago. */
+    metodo: MetodoPago | null;
+    cuentaId: number | null;
+    cuenta: { id: number; nombre: string } | null;
+    creadoEn: string;
+}
+
+export function textoFormaPago(metodo: MetodoPago | "SIN_DETALLE" | null, cuenta: string | null | undefined): string {
+    if (metodo === "EFECTIVO") return "Efectivo";
+    if (metodo === "TRANSFERENCIA") return cuenta ? `Transferencia a ${cuenta}` : "Transferencia";
+    return "Sin detalle";
+}
+
+export const FALTA_FORMA_PAGO = "Elige cómo pagó";

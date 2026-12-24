@@ -11,6 +11,9 @@ export interface ProductoDetalle {
     tipo: TipoProducto;
     tematicas: Categoria[];
     ocasiones: Categoria[];
+    destacado: boolean;
+    /** YYYY-MM-DD, inclusive; null = hasta que se quite. */
+    destacadoHasta: string | null;
     createdAt: string;
     imagenes: ProductoImagen[];
 }

@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import { useClienteBusqueda } from "../hooks/useClienteBusqueda";
 import type { ClienteResumen } from "../hooks/useClienteBusqueda";
 import { CampoTelefono } from "./CampoTelefono";
+import { ClienteExistente } from "./ClienteExistente";
 import { detectarTelefono, formatoTelefono, MENSAJE_TELEFONO_INVALIDO } from "../lib/telefono";
 
 interface Props {
@@ -145,6 +146,7 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
                             setErrorCrear(null);
                         }}
                     />
+                    <ClienteExistente telefono={nuevoTelefono} textoBoton="Usar este cliente" onElegir={handleSeleccionar} />
                     <input
                         type="email"
                         value={nuevoEmail}

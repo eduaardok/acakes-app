@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
 import type { EstadoPedido } from "./usePedidosHoy";
+import type { Pago } from "../lib/pago";
 import type { TipoProducto } from "../lib/tipoProducto";
 
 export interface PedidoDetalle {
@@ -8,6 +9,7 @@ export interface PedidoDetalle {
     descripcion: string;
     precio: number;
     abono: number | string;
+    pagos: Pago[];
     fechaEntrega: string;
     estado: EstadoPedido;
     notas?: string | null;

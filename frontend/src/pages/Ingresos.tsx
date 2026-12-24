@@ -5,6 +5,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { PorCobrar } from "../components/PorCobrar";
 import { Skeleton } from "../components/Skeleton";
 import { CakeIcon } from "../components/icons";
+import { RepartoCobros } from "../components/RepartoCobros";
 import { formatoDinero, saldo } from "../lib/pago";
 import { toLocalDateKey } from "../hooks/usePedidosHoy";
 import { TIPOS_PRODUCTO, TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON } from "../lib/tipoProducto";
@@ -137,6 +138,7 @@ function Ventas() {
                                 </dd>
                             </div>
                         </dl>
+                        <RepartoCobros reparto={data.reparto} cobrado={data.cobrado} />
                     </div>
 
                     {/* Desglose por tipo — solo pedidos con producto del catálogo vinculado */}

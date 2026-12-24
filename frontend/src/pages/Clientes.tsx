@@ -1,17 +1,44 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useClientes } from "../hooks/useClientes";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useClientes, type ClienteLista, type OrdenClientes } from "../hooks/useClientes";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { IconButton } from "../components/IconButton";
 import { formatoTelefono } from "../lib/telefono";
 import { Skeleton } from "../components/Skeleton";
 import { UserIcon } from "../components/icons";
 
+/** Letra bajo la que va un nombre, sin tildes; "#" si empieza con otra cosa. */
+function inicial(nombre: string): string {
+    const letra = nombre.trim().normalize("NFD").charAt(0).toUpperCase();
+    return /[A-Z]/.test(letra) ? letra : "#";
+}
+
+/** Junta los seguidos con la misma inicial. La lista ya viene ordenada del servidor. */
+function porLetra(clientes: ClienteLista[]): { letra: string; clientes: ClienteLista[] }[] {
+    const grupos: { letra: string; clientes: ClienteLista[] }[] = [];
+    for (const c of clientes) {
+        const letra = inicial(c.nombre);
+        const ultimo = grupos[grupos.length - 1];
+        if (ultimo?.letra === letra) ultimo.clientes.push(c);
+        else grupos.push({ letra, clientes: [c] });
+    }
+    return grupos;
+}
+
+const ORDENES: { valor: OrdenClientes; texto: string }[] = [
+    { valor: "nombre", texto: "A–Z" },
+    { valor: "recientes", texto: "Recientes" },
+];
+
 export default function Clientes() {
     usePageTitle("Clientes");
     const navigate = useNavigate();
     const [q, setQ] = useState("");
-    const { clientes, total, loading, error, hayMas, cargarMas } = useClientes(q);
+    // En la URL para que "Volver" desde un cliente conserve el orden.
+    const [params, setParams] = useSearchParams();
+    const orden: OrdenClientes = params.get("orden") === "recientes" ? "recientes" : "nombre";
+    const { clientes, total, loading, error, hayMas, cargarMas } = useClientes(q, orden);
+    const grupos = orden === "nombre" ? porLetra(clientes) : [{ letra: "", clientes }];
 
     return (
         <div>
@@ -85,18 +112,40 @@ export default function Clientes() {
                 {/* Lista */}
                 {clientes.length > 0 && (
                     <div className="space-y-3">
-                        <p className="text-sm text-gray-500 font-medium uppercase tracking-wide px-1">
-                            {total} cliente{total !== 1 ? "s" : ""}
-                        </p>
-                        {clientes.map((c) => (
-                            <button
-                                key={c.id}
-                                onClick={() => navigate(`/panel/clientes/${c.id}`)}
-                                className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
-                            >
-                                <p className="font-semibold text-gray-900">{c.nombre}</p>
-                                <p className="text-sm text-gray-500 mt-0.5">{formatoTelefono(c.telefono)}</p>
-                            </button>
+                        <div className="flex items-center justify-between gap-3 px-1">
+                            <p className="text-sm text-gray-500 font-medium uppercase tracking-wide">
+                                {total} cliente{total !== 1 ? "s" : ""}
+                            </p>
+                            <div className="flex rounded-xl bg-gray-200/70 p-1" role="group" aria-label="Ordenar clientes">
+                                {ORDENES.map((o) => (
+                                    <button
+                                        key={o.valor}
+                                        type="button"
+                                        aria-pressed={orden === o.valor}
+                                        onClick={() => setParams(o.valor === "nombre" ? {} : { orden: o.valor }, { replace: true })}
+                                        className={`min-h-10 rounded-lg px-4 text-base font-semibold transition-colors duration-150 ${
+                                            orden === o.valor ? "bg-white text-gray-900 shadow-sm" : "text-gray-600"
+                                        }`}
+                                    >
+                                        {o.texto}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        {grupos.map((g) => (
+                            <section key={g.letra} aria-label={g.letra || undefined} className="space-y-2">
+                                {g.letra && <h2 className="px-1 pt-1 text-base font-bold text-pink-700">{g.letra}</h2>}
+                                {g.clientes.map((c) => (
+                                    <button
+                                        key={c.id}
+                                        onClick={() => navigate(`/panel/clientes/${c.id}`)}
+                                        className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
+                                    >
+                                        <p className="font-semibold text-gray-900">{c.nombre}</p>
+                                        <p className="text-sm text-gray-500 mt-0.5">{formatoTelefono(c.telefono)}</p>
+                                    </button>
+                                ))}
+                            </section>
                         ))}
 
                         {hayMas && (

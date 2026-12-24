@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../lib/api";
-import { useCategorias, type Categoria } from "../hooks/useCategorias";
+import { useCategorias, type Categoria, type TipoCategoria } from "../hooks/useCategorias";
 
 interface Props {
     tematicas: Categoria[];
@@ -9,125 +9,137 @@ interface Props {
     onChangeOcasiones: (v: Categoria[]) => void;
 }
 
-/**
- * Una sola lista de "categorías" para tocar y listo (todas visibles, sin buscador).
- * Por dentro siguen siendo temáticas + ocasiones: se distinguen por color (rosa / morado)
- * y las nuevas se crean como temática.
- */
+/** Ocasión (para qué es) y tema (de qué es), cada uno con todas sus opciones a la vista. */
 export function CategoriasPicker({ tematicas, ocasiones, onChangeTematicas, onChangeOcasiones }: Props) {
-    const temas = useCategorias("tematicas");
-    const ocas = useCategorias("ocasiones");
-    const [nueva, setNueva] = useState("");
-    const [agregando, setAgregando] = useState(false);
+    return (
+        <div className="space-y-5">
+            <Grupo
+                tipo="ocasiones"
+                titulo="Ocasión"
+                ayuda="Para qué es"
+                nueva="Nueva ocasión"
+                activo="bg-brand-purple-700 text-white"
+                elegidas={ocasiones}
+                onChange={onChangeOcasiones}
+            />
+            <Grupo
+                tipo="tematicas"
+                titulo="Tema"
+                ayuda="De qué es el diseño"
+                nueva="Nuevo tema"
+                activo="bg-pink-700 text-white"
+                elegidas={tematicas}
+                onChange={onChangeTematicas}
+            />
+        </div>
+    );
+}
+
+interface GrupoProps {
+    tipo: TipoCategoria;
+    titulo: string;
+    ayuda: string;
+    nueva: string;
+    /** Clases de una opción elegida: tema rosa, ocasión morado, igual que en el sitio. */
+    activo: string;
+    elegidas: Categoria[];
+    onChange: (v: Categoria[]) => void;
+}
+
+const CHIP =
+    "min-h-11 rounded-full px-4 py-2 text-base font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100";
+
+function Grupo({ tipo, titulo, ayuda, nueva, activo, elegidas, onChange }: GrupoProps) {
+    const { categorias, refetch } = useCategorias(tipo);
+    const [nombre, setNombre] = useState<string | null>(null);
     const [creando, setCreando] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const toggle = (lista: Categoria[], c: Categoria, set: (v: Categoria[]) => void) =>
-        set(lista.some((x) => x.id === c.id) ? lista.filter((x) => x.id !== c.id) : [...lista, c]);
+    const alternar = (c: Categoria) =>
+        onChange(elegidas.some((x) => x.id === c.id) ? elegidas.filter((x) => x.id !== c.id) : [...elegidas, c]);
 
     const crear = async () => {
-        const nombre = nueva.trim();
-        if (!nombre) return;
+        if (!nombre?.trim()) return;
         setCreando(true);
         setError(null);
         try {
-            const c = await api.post<Categoria>("/categorias/tematicas/resolver", { nombre });
-            await temas.refetch();
-            if (!tematicas.some((x) => x.id === c.id)) onChangeTematicas([...tematicas, c]);
-            setNueva("");
-            setAgregando(false);
+            const c = await api.post<Categoria>(`/categorias/${tipo}/resolver`, { nombre: nombre.trim() });
+            await refetch();
+            if (!elegidas.some((x) => x.id === c.id)) onChange([...elegidas, c]);
+            setNombre(null);
         } catch (err) {
-            setError(err instanceof Error ? err.message : "No se pudo crear la categoría");
+            setError(err instanceof Error ? err.message : "No se pudo crear");
         } finally {
             setCreando(false);
         }
     };
 
-    const base =
-        "rounded-full px-4 py-2 text-base font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100";
-    const inactivo = "bg-white text-gray-700 ring-1 ring-black/15";
-
     return (
-        <div>
-            <p className="mb-2 text-base font-medium text-gray-800">Categorías (toca las que apliquen)</p>
+        <fieldset>
+            <legend className="mb-2 text-base font-medium text-gray-800">
+                {titulo} <span className="font-normal text-gray-600">· {ayuda}</span>
+            </legend>
             <div className="flex flex-wrap gap-2">
-                {temas.categorias.map((c) => {
-                    const on = tematicas.some((x) => x.id === c.id);
+                {categorias.map((c) => {
+                    const on = elegidas.some((x) => x.id === c.id);
                     return (
                         <button
-                            key={`t${c.id}`}
+                            key={c.id}
                             type="button"
                             aria-pressed={on}
-                            onClick={() => toggle(tematicas, c, onChangeTematicas)}
-                            className={`${base} ${on ? "bg-pink-700 text-white" : inactivo}`}
+                            onClick={() => alternar(c)}
+                            className={`${CHIP} ${on ? activo : "bg-white text-gray-700 ring-1 ring-black/15"}`}
                         >
                             {c.nombre}
                         </button>
                     );
                 })}
-                {ocas.categorias.map((c) => {
-                    const on = ocasiones.some((x) => x.id === c.id);
-                    return (
-                        <button
-                            key={`o${c.id}`}
-                            type="button"
-                            aria-pressed={on}
-                            onClick={() => toggle(ocasiones, c, onChangeOcasiones)}
-                            className={`${base} ${on ? "bg-brand-purple-700 text-white" : inactivo}`}
-                        >
-                            {c.nombre}
-                        </button>
-                    );
-                })}
-                {!agregando && (
+                {nombre === null && (
                     <button
                         type="button"
-                        onClick={() => setAgregando(true)}
-                        className={`${base} border-2 border-dashed border-gray-300 text-gray-600`}
+                        onClick={() => setNombre("")}
+                        className={`${CHIP} border-2 border-dashed border-gray-300 text-gray-600`}
                     >
-                        + Nueva
+                        + {nueva}
                     </button>
                 )}
             </div>
 
-            {agregando && (
+            {nombre !== null && (
                 <div className="mt-3 flex gap-2">
                     <input
                         autoFocus
-                        value={nueva}
-                        onChange={(e) => setNueva(e.target.value)}
+                        value={nombre}
+                        onChange={(e) => setNombre(e.target.value)}
                         onKeyDown={(e) => {
                             if (e.key === "Enter") {
                                 e.preventDefault();
-                                crear();
+                                void crear();
                             }
                         }}
-                        placeholder="Nombre de la categoría"
+                        aria-label={nueva}
+                        placeholder={nueva}
                         maxLength={60}
                         className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                     />
                     <button
                         type="button"
-                        onClick={crear}
-                        disabled={creando || !nueva.trim()}
+                        onClick={() => void crear()}
+                        disabled={creando || !nombre.trim()}
                         className="rounded-xl bg-pink-700 px-4 font-semibold text-white disabled:opacity-50"
                     >
                         {creando ? "..." : "Crear"}
                     </button>
                     <button
                         type="button"
-                        onClick={() => {
-                            setAgregando(false);
-                            setNueva("");
-                        }}
-                        className="rounded-xl px-3 text-gray-600"
-                        aria-label="Cancelar"
+                        onClick={() => setNombre(null)}
+                        className="min-h-11 px-2 text-base font-medium text-gray-600"
                     >
-                        ✕
+                        Cancelar
                     </button>
                 </div>
             )}
-            {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
-        </div>
+            {error && <p role="alert" className="mt-2 text-base text-red-700">{error}</p>}
+        </fieldset>
     );
 }

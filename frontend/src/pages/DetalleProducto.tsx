@@ -8,6 +8,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { comprimirFotos } from "../lib/comprimirFoto";
 import { BotonSobreFoto } from "../components/BotonSobreFoto";
 import { BotonSubirFoto } from "../components/BotonSubirFoto";
+import { DestacarProducto } from "../components/DestacarProducto";
 import { Dialogo } from "../components/Dialogo";
 import { Button } from "../components/Button";
 import { IconButton } from "../components/IconButton";
@@ -312,6 +313,8 @@ export default function DetalleProducto() {
                     {errorFotos && <p className="text-sm text-red-700 px-0.5">{errorFotos}</p>}
                 </section>
 
+                <DestacarProducto producto={producto} onGuardado={refetch} />
+
                 {/* Card: datos */}
                 <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
                     <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Datos</p>
@@ -336,12 +339,15 @@ export default function DetalleProducto() {
                                     {TIPO_PRODUCTO_LABEL[producto.tipo]}
                                 </p>
                             </div>
-                            <div>
-                                <p className="text-sm text-gray-500">Categorías</p>
-                                <p className="text-base text-gray-700">
-                                    {[...producto.tematicas, ...producto.ocasiones].map((c) => c.nombre).join(", ") || "—"}
-                                </p>
-                            </div>
+                            {[
+                                { titulo: "Ocasión", lista: producto.ocasiones },
+                                { titulo: "Tema", lista: producto.tematicas },
+                            ].map(({ titulo, lista }) => (
+                                <div key={titulo}>
+                                    <p className="text-sm text-gray-500">{titulo}</p>
+                                    <p className="text-base text-gray-700">{lista.map((c) => c.nombre).join(", ") || "—"}</p>
+                                </div>
+                            ))}
                             <button type="button" onClick={abrirEdicion} className="text-sm font-medium text-pink-600">
                                 Editar datos
                             </button>

@@ -8,6 +8,8 @@ import { Skeleton } from "../components/Skeleton";
 import { PasswordInput } from "../components/PasswordInput";
 import { ChevronDownIcon, LockIcon, ShieldIcon, UserIcon } from "../components/icons";
 import { esSystemAdmin } from "../lib/authAdmin";
+import { CuentasCobro } from "../components/CuentasCobro";
+import { borrarBorrador } from "../lib/borradorPedido";
 import { LOCALE } from "../negocio";
 
 interface UsuarioMe {
@@ -89,6 +91,7 @@ export default function Cuenta() {
 
     const handleLogout = () => {
         localStorage.removeItem("token");
+        borrarBorrador();
         navigate("/login");
     };
 
@@ -416,6 +419,8 @@ export default function Cuenta() {
                         Gestionar productos
                     </Button>
                 </section>
+
+                <CuentasCobro />
 
                 {puedeAdministrarSistema && (
                     <section className="border-t border-gray-200 pt-6 space-y-3">

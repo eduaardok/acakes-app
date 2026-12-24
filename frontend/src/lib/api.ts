@@ -4,6 +4,14 @@ function getToken(): string | null {
     return localStorage.getItem("token");
 }
 
+// El servidor entrega un token nuevo cuando el actual tiene más de un día, para que la sesión
+// no venza mientras se use. Solo reemplaza al que hizo la petición: si entretanto se cerró la
+// sesión o entró otra persona, no debe revivir la anterior.
+function renovarToken(res: Response, usado: string | null): void {
+    const nuevo = res.headers.get("X-Token-Nuevo");
+    if (nuevo && usado && getToken() === usado) localStorage.setItem("token", nuevo);
+}
+
 interface OpcionesRequest {
     /**
      * Por defecto un 401 cierra la sesión (token vencido o inválido). Para
@@ -32,6 +40,8 @@ async function request<T>(
             ...options.headers,
         },
     });
+
+    renovarToken(res, token);
 
     if (res.status === 401 && cerrarSesionEn401) {
         localStorage.removeItem("token");
@@ -68,6 +78,8 @@ async function requestFormData<T>(
         },
         body: formData,
     });
+
+    renovarToken(res, token);
 
     if (res.status === 401) {
         localStorage.removeItem("token");

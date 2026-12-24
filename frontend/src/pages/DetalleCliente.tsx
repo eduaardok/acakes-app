@@ -5,6 +5,7 @@ import { useCliente } from "../hooks/useCliente";
 import { usePageTitle } from "../hooks/usePageTitle";
 import type { TipoObservacion } from "../hooks/useCliente";
 import { ESTADO_CONFIG } from "../lib/estadoPedido";
+import { OBSERVACIONES_NEGATIVAS } from "../lib/observaciones";
 import { CampoTelefono } from "../components/CampoTelefono";
 import { detectarTelefono, formatoTelefono, MENSAJE_TELEFONO_INVALIDO, whatsappClienteUrl } from "../lib/telefono";
 import { Button } from "../components/Button";
@@ -12,9 +13,6 @@ import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { AlertTriangleIcon } from "../components/icons";
 import { LOCALE, SIMBOLO_MONEDA } from "../negocio";
-
-// Badge de comportamiento — negativo si tiene observaciones negativas
-const obsNegativas = new Set<TipoObservacion>(["PAGO_TARDIO", "NO_RETIRO", "CANCELACION_TARDE"]);
 
 const obsConfig: Record<TipoObservacion, { label: string; bg: string; text: string }> = {
     PAGO_TARDIO:       { label: "Pago tardío",       bg: "bg-red-100",    text: "text-red-700" },
@@ -138,7 +136,7 @@ export default function DetalleCliente() {
         );
     }
 
-    const tieneObsNegativas = cliente.observaciones.some((o) => obsNegativas.has(o.tipo));
+    const tieneObsNegativas = cliente.observaciones.some((o) => OBSERVACIONES_NEGATIVAS.has(o.tipo));
     const pedidosEntregados = cliente.pedidos.filter((p) => p.estado === "ENTREGADO").length;
 
     return (

@@ -1,20 +1,37 @@
 import { useState } from "react";
 import { api } from "../lib/api";
-import { aNumero, estadoPago, formatoDinero, PAGO_CONFIG, saldo } from "../lib/pago";
+import { useConfirmar } from "../hooks/useConfirmar";
+import { fechaEntregaCorta } from "../lib/fechaPedido";
+import {
+    estadoPago,
+    FALTA_FORMA_PAGO,
+    formatoDinero,
+    PAGO_CONFIG,
+    saldo,
+    textoFormaPago,
+    type DetallePago,
+    type Pago,
+} from "../lib/pago";
 import { Button } from "./Button";
+import { FormaDePago } from "./FormaDePago";
 import { SIMBOLO_MONEDA } from "../negocio";
 
 interface Props {
-    pedido: { id: string; precio: number | string; abono: number | string };
-    /** Avisa si se está escribiendo un abono (el teclado ocupa media pantalla). */
+    pedido: { id: string; precio: number | string; abono: number | string; pagos: Pago[] };
+    /** Avisa si se está escribiendo un pago (el teclado ocupa media pantalla). */
     onEditando: (editando: boolean) => void;
     onGuardado: () => Promise<void>;
 }
 
-/** Tarjeta de pago: cuánto vale, cuánto abonó, cuánto falta, y registrar abonos. */
+/** Qué formulario está abierto: un abono, todo lo que falta, o corregir cómo se hizo un pago. */
+type Formulario = { tipo: "abono" } | { tipo: "completo" } | { tipo: "corregir"; pago: Pago };
+
+/** Tarjeta de pago: cuánto vale, qué pagos hay, cuánto falta, y registrar más. */
 export function PagoPedido({ pedido, onEditando, onGuardado }: Props) {
-    const [abierto, setAbierto] = useState(false);
+    const confirmar = useConfirmar();
+    const [form, setForm] = useState<Formulario | null>(null);
     const [monto, setMonto] = useState("");
+    const [detalle, setDetalle] = useState<DetallePago | null>(null);
     const [guardando, setGuardando] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -22,19 +39,24 @@ export function PagoPedido({ pedido, onEditando, onGuardado }: Props) {
     const cfg = PAGO_CONFIG[pago];
     const falta = saldo(pedido.precio, pedido.abono);
 
-    const abrir = (v: boolean) => {
-        setAbierto(v);
+    const abrir = (nuevo: Formulario | null) => {
+        setForm(nuevo);
         setMonto("");
+        setDetalle(
+            nuevo?.tipo === "corregir" && nuevo.pago.metodo
+                ? { metodo: nuevo.pago.metodo, cuentaId: nuevo.pago.cuentaId }
+                : null
+        );
         setError(null);
-        onEditando(v);
+        onEditando(nuevo !== null);
     };
 
-    const guardar = async (nuevoAbono: number) => {
+    const ejecutar = async (accion: () => Promise<unknown>) => {
         setGuardando(true);
         setError(null);
         try {
-            await api.patch(`/pedidos/${pedido.id}`, { abono: nuevoAbono });
-            abrir(false);
+            await accion();
+            abrir(null);
             await onGuardado();
         } catch (err) {
             setError(err instanceof Error ? err.message : "No se pudo guardar el pago");
@@ -43,18 +65,30 @@ export function PagoPedido({ pedido, onEditando, onGuardado }: Props) {
         }
     };
 
-    const registrar = () => {
+    const guardar = () => {
+        if (!form) return;
         const n = Number(monto);
-        if (!monto || Number.isNaN(n) || n <= 0) {
-            setError("Escribe cuánto abonó");
-            return;
+        if (form.tipo === "abono") {
+            if (!monto || Number.isNaN(n) || n <= 0) return setError("Escribe cuánto abonó");
+            if (n > falta + 0.001) return setError(`Eso supera el precio. Lo que falta es ${formatoDinero(falta)}`);
         }
-        const total = aNumero(pedido.abono) + n;
-        if (total > aNumero(pedido.precio) + 0.001) {
-            setError(`Eso supera el precio. Lo que falta es ${formatoDinero(falta)}`);
-            return;
-        }
-        void guardar(Math.round(total * 100) / 100);
+        if (!detalle) return setError(FALTA_FORMA_PAGO);
+        const ruta = `/pedidos/${pedido.id}/pagos`;
+        void ejecutar(() =>
+            form.tipo === "corregir"
+                ? api.patch(`${ruta}/${form.pago.id}`, detalle)
+                : api.post(ruta, form.tipo === "abono" ? { ...detalle, monto: n } : detalle)
+        );
+    };
+
+    const eliminar = async (p: Pago) => {
+        const si = await confirmar({
+            titulo: `¿Eliminar el pago de ${formatoDinero(p.monto)}?`,
+            texto: "El pedido volverá a deber ese monto.",
+            confirmar: "Eliminar",
+            destructivo: true,
+        });
+        if (si) void ejecutar(() => api.del(`/pedidos/${pedido.id}/pagos/${p.id}`));
     };
 
     return (
@@ -78,48 +112,94 @@ export function PagoPedido({ pedido, onEditando, onGuardado }: Props) {
                 </div>
             )}
 
-            {pago !== "PAGADO" && !abierto && (
+            {pedido.pagos.length > 0 && form === null && (
+                <ul className="divide-y divide-gray-100 border-t border-gray-100" aria-label="Pagos registrados">
+                    {pedido.pagos.map((p) => (
+                        <li key={p.id} className="py-3">
+                            <div className="flex justify-between gap-3 text-base">
+                                <span className="text-gray-800">{textoFormaPago(p.metodo, p.cuenta?.nombre)}</span>
+                                <span className="font-semibold text-gray-900 tabular-nums">{formatoDinero(p.monto)}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                {/* Los antiguos no guardaron cuándo se pagó. */}
+                                <span className="text-sm text-gray-600">
+                                    {p.metodo ? fechaEntregaCorta(p.creadoEn) : "Registrado antes"}
+                                </span>
+                                <span className="flex">
+                                    <button
+                                        type="button"
+                                        onClick={() => abrir({ tipo: "corregir", pago: p })}
+                                        className="min-h-11 px-2 text-base font-medium text-pink-700"
+                                    >
+                                        {p.metodo ? "Corregir" : "Completar"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={guardando}
+                                        onClick={() => void eliminar(p)}
+                                        className="min-h-11 pl-2 text-base font-medium text-gray-600"
+                                    >
+                                        Eliminar
+                                    </button>
+                                </span>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            {pago !== "PAGADO" && form === null && (
                 <div className="grid grid-cols-2 gap-2">
-                    <Button type="button" variant="secondary" size="sm" onClick={() => abrir(true)}>
+                    <Button type="button" variant="secondary" size="sm" onClick={() => abrir({ tipo: "abono" })}>
                         Registrar abono
                     </Button>
-                    <Button type="button" size="sm" loading={guardando} onClick={() => void guardar(aNumero(pedido.precio))}>
+                    <Button type="button" size="sm" onClick={() => abrir({ tipo: "completo" })}>
                         Pagado completo
                     </Button>
                 </div>
             )}
 
-            {abierto && (
-                <div className="space-y-2">
-                    <label htmlFor="abono-nuevo" className="text-base font-medium text-gray-700">
-                        ¿Cuánto abonó ahora?
-                    </label>
-                    <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{SIMBOLO_MONEDA}</span>
-                        <input
-                            type="number"
-                            inputMode="decimal"
-                            min="0"
-                            step="0.01"
-                            autoFocus
-                            id="abono-nuevo"
-                            value={monto}
-                            onChange={(e) => setMonto(e.target.value)}
-                            className="w-full rounded-xl border border-gray-300 py-3 pl-8 pr-3 focus:outline-none focus:ring-2 focus:ring-pink-600/25"
-                        />
-                    </div>
+            {form && (
+                <div className="space-y-3 border-t border-gray-100 pt-3">
+                    {form.tipo === "abono" ? (
+                        <div>
+                            <label htmlFor="abono-nuevo" className="mb-1.5 block text-base font-medium text-gray-800">
+                                ¿Cuánto abonó ahora?
+                            </label>
+                            <div className="relative">
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">{SIMBOLO_MONEDA}</span>
+                                <input
+                                    type="number"
+                                    inputMode="decimal"
+                                    min="0"
+                                    step="0.01"
+                                    autoFocus
+                                    id="abono-nuevo"
+                                    value={monto}
+                                    onChange={(e) => setMonto(e.target.value)}
+                                    className="w-full rounded-xl border border-gray-300 py-3 pl-8 pr-3 focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                />
+                            </div>
+                        </div>
+                    ) : (
+                        <p className="text-base text-gray-800">
+                            {form.tipo === "completo" ? "Paga lo que falta: " : "Pago de "}
+                            <strong>{formatoDinero(form.tipo === "completo" ? falta : form.pago.monto)}</strong>
+                        </p>
+                    )}
+                    <FormaDePago valor={detalle} onChange={(d) => { setDetalle(d); setError(null); }} />
                     <div className="grid grid-cols-2 gap-2">
-                        <Button type="button" variant="secondary" size="sm" onClick={() => abrir(false)}>
+                        <Button type="button" variant="secondary" size="sm" disabled={guardando} onClick={() => abrir(null)}>
                             Cancelar
                         </Button>
-                        <Button type="button" size="sm" loading={guardando} onClick={registrar}>
-                            Guardar abono
+                        <Button type="button" size="sm" loading={guardando} onClick={guardar}>
+                            {form.tipo === "abono" ? "Guardar abono" : "Guardar"}
                         </Button>
                     </div>
                 </div>
             )}
             {error && (
-                <p role="alert" className="text-sm text-red-700">
+                <p role="alert" className="text-base text-red-700">
                     {error}
                 </p>
             )}

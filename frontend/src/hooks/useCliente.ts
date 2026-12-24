@@ -21,6 +21,7 @@ export interface PedidoResumen {
     id: string;
     descripcion: string;
     precio: number;
+    abono: number | string;
     fechaEntrega: string;
     estado: EstadoPedido;
 }

@@ -17,7 +17,9 @@ import { formatoTelefono, whatsappClienteUrl } from "../lib/telefono";
 import { FotosPedido } from "../components/FotosPedido";
 import { PagoPedido } from "../components/PagoPedido";
 import { WhatsAppPedido } from "../components/WhatsAppPedido";
-import { aNumero, estadoPago, formatoDinero, muestraPago, saldo } from "../lib/pago";
+import { AvisoFechaPedido } from "../components/AvisoFechaPedido";
+import { FormaDePago } from "../components/FormaDePago";
+import { estadoPago, FALTA_FORMA_PAGO, formatoDinero, muestraPago, saldo, type DetallePago } from "../lib/pago";
 
 // Camino corto: Borrador → Confirmado → Entregado. "En proceso" y "Listo" siguen
 // existiendo pero quedan en "Más opciones" para no estorbar el uso diario.
@@ -70,12 +72,12 @@ export default function DetallePedido() {
     const [errorAccion, setErrorAccion] = useState<string | null>(null);
     const [masOpciones, setMasOpciones] = useState(false);
     const [confirmandoEntrega, setConfirmandoEntrega] = useState(false);
+    const [cobro, setCobro] = useState<DetallePago | null>(null);
     const [editandoPago, setEditandoPago] = useState(false);
 
     const [editandoPedido, setEditandoPedido] = useState(false);
     const [descripcionEdit, setDescripcionEdit] = useState("");
     const [precioEdit, setPrecioEdit] = useState("");
-    const [abonoEdit, setAbonoEdit] = useState("");
     const [fechaEdit, setFechaEdit] = useState("");
     const [notasEdit, setNotasEdit] = useState("");
     const [productoEdit, setProductoEdit] = useState<ProductoVinculado | null>(null);
@@ -94,7 +96,6 @@ export default function DetallePedido() {
         if (!pedido) return;
         setDescripcionEdit(pedido.descripcion);
         setPrecioEdit(String(Number(pedido.precio)));
-        setAbonoEdit(String(aNumero(pedido.abono)));
         setFechaEdit(fechaEntregaToDatetimeLocal(pedido.fechaEntrega));
         setNotasEdit(pedido.notas ?? "");
         setProductoEdit(pedido.producto ?? null);
@@ -115,18 +116,12 @@ export default function DetallePedido() {
             setErrorEdicion("La fecha de entrega es obligatoria");
             return;
         }
-        const abonoNum = abonoEdit === "" ? 0 : Number(abonoEdit);
-        if (Number.isNaN(abonoNum) || abonoNum < 0 || abonoNum > Number(precioEdit)) {
-            setErrorEdicion("El abono debe estar entre $0 y el precio");
-            return;
-        }
         setGuardandoPedido(true);
         setErrorEdicion(null);
         try {
             await api.patch(`/pedidos/${id}`, {
                 descripcion: descripcionEdit.trim(),
                 precio: Number(precioEdit),
-                abono: abonoNum,
                 fechaEntrega: new Date(fechaEdit).toISOString(),
                 notas: notasEdit.trim() || null,
                 productoId: productoEdit?.id ?? null,
@@ -140,11 +135,11 @@ export default function DetallePedido() {
         }
     };
 
-    const cambiarEstado = async (nuevoEstado: EstadoPedido) => {
+    const cambiarEstado = async (nuevoEstado: EstadoPedido, extra: { cobro?: DetallePago } = {}) => {
         setCambiando(true);
         setErrorAccion(null);
         try {
-            await api.patch(`/pedidos/${id}/estado`, { estado: nuevoEstado });
+            await api.patch(`/pedidos/${id}/estado`, { estado: nuevoEstado, ...extra });
             await refetch(); // recargar el pedido con el nuevo estado
         } catch (err) {
             setErrorAccion(err instanceof Error ? err.message : "Error al cambiar estado");
@@ -154,17 +149,32 @@ export default function DetallePedido() {
     };
 
     const entregar = async (cobrarTodo: boolean) => {
-        if (!pedido) return;
-        if (cobrarTodo) {
-            try {
-                await api.patch(`/pedidos/${id}`, { abono: aNumero(pedido.precio) });
-            } catch (err) {
-                setErrorAccion(err instanceof Error ? err.message : "No se pudo registrar el pago");
-                return;
-            }
+        if (cobrarTodo && !cobro) {
+            setErrorAccion(FALTA_FORMA_PAGO);
+            return;
         }
         setConfirmandoEntrega(false);
-        await cambiarEstado("ENTREGADO");
+        await cambiarEstado("ENTREGADO", cobrarTodo && cobro ? { cobro } : {});
+    };
+
+    const deshacerEntrega = async () => {
+        const si = await confirmar({
+            titulo: "¿Deshacer la entrega?",
+            texto: "El pedido vuelve a la lista de pendientes. Los pagos registrados no cambian.",
+            confirmar: "Deshacer",
+            cancelar: "Volver",
+        });
+        if (!si) return;
+        setCambiando(true);
+        setErrorAccion(null);
+        try {
+            await api.post(`/pedidos/${id}/deshacer-entrega`, {});
+            await refetch();
+        } catch (err) {
+            setErrorAccion(err instanceof Error ? err.message : "No se pudo deshacer");
+        } finally {
+            setCambiando(false);
+        }
     };
 
     // --- Estados de carga y error ---
@@ -337,25 +347,6 @@ export default function DetallePedido() {
                                 </div>
                             </div>
                             <div>
-                                <label htmlFor="editar-abono" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                                    Abonado hasta ahora
-                                </label>
-                                <div className="relative mt-1">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
-                                        $
-                                    </span>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        id="editar-abono"
-                                    value={abonoEdit}
-                                        onChange={(e) => setAbonoEdit(e.target.value)}
-                                        className="w-full border border-gray-200 rounded-xl pl-7 pr-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
-                                    />
-                                </div>
-                            </div>
-                            <div>
                                 <label htmlFor="editar-fecha" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
                                     Fecha y hora de entrega
                                 </label>
@@ -366,6 +357,7 @@ export default function DetallePedido() {
                                     onChange={(e) => setFechaEdit(e.target.value)}
                                     className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                 />
+                                <AvisoFechaPedido fecha={fechaEdit} excluirId={pedido.id} />
                             </div>
                             <div>
                                 <label htmlFor="editar-producto" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
@@ -507,6 +499,12 @@ export default function DetallePedido() {
                     </Button>
                 )}
 
+                {pedido.estado === "ENTREGADO" && (
+                    <Button variant="secondary" size="sm" fullWidth disabled={cambiando} onClick={() => void deshacerEntrega()}>
+                        Deshacer entrega
+                    </Button>
+                )}
+
                 {["ENTREGADO", "CANCELADO", "NO_RETIRADO"].includes(pedido.estado) && (
                     <p className="text-center text-sm text-gray-500 py-1">
                         El estado del pedido ya no avanza desde aquí; puedes corregir descripción,
@@ -540,6 +538,8 @@ export default function DetallePedido() {
                                         accion.estado === "ENTREGADO" &&
                                         estadoPago(pedido.precio, pedido.abono) !== "PAGADO"
                                     ) {
+                                        setCobro(null);
+                                        setErrorAccion(null);
                                         setConfirmandoEntrega(true);
                                     } else {
                                         cambiarEstado(accion.estado);
@@ -556,6 +556,7 @@ export default function DetallePedido() {
                                 <p className="text-base font-medium text-amber-900">
                                     Todavía falta cobrar {formatoDinero(saldo(pedido.precio, pedido.abono))}.
                                 </p>
+                                <FormaDePago valor={cobro} onChange={(c) => { setCobro(c); setErrorAccion(null); }} />
                                 <Button type="button" fullWidth loading={cambiando} onClick={() => entregar(true)}>
                                     Cobrar todo y entregar
                                 </Button>

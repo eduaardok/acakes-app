@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { api } from "../lib/api";
+import type { MetodoPago } from "../lib/pago";
 import type { TipoProducto } from "../lib/tipoProducto";
 import { addDaysLocalKey, getTodayLocalKey } from "./usePedidosHoy";
 
@@ -16,6 +17,13 @@ export interface PedidoIngreso {
     };
 }
 
+/** Una vía por la que entró dinero. cuenta = quién recibió la transferencia. */
+export interface ParteCobro {
+    tipo: MetodoPago | "SIN_DETALLE";
+    cuenta: string | null;
+    monto: number;
+}
+
 export interface ResumenIngresos {
     desde: string;
     hasta: string;
@@ -25,6 +33,8 @@ export interface ResumenIngresos {
     /** De esos pedidos, lo que ya pagaron y lo que falta. */
     cobrado: number;
     porCobrar: number;
+    /** A dónde llegó lo cobrado; suma lo mismo que `cobrado`. */
+    reparto: ParteCobro[];
     // Solo pedidos ENTREGADO con productoId vinculado — los sin vínculo no
     // entran aquí pero sí siguen contando en `cantidad`/`total` de arriba.
     desglosePorTipo: Record<TipoProducto, { cantidad: number; total: number }>;

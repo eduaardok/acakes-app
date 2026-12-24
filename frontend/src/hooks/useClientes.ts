@@ -18,7 +18,9 @@ interface ClientesResponse {
     totalPages: number;
 }
 
-export function useClientes(q: string) {
+export type OrdenClientes = "nombre" | "recientes";
+
+export function useClientes(q: string, orden: OrdenClientes) {
     const [clientes, setClientes] = useState<ClienteLista[]>([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
@@ -26,11 +28,11 @@ export function useClientes(q: string) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Búsqueda cambió: reinicia la lista y vuelve a la página 1
+    // Búsqueda u orden cambió: reinicia la lista y vuelve a la página 1
     useEffect(() => {
         setClientes([]);
         setPage(1);
-    }, [q]);
+    }, [q, orden]);
 
     useEffect(() => {
         let cancelado = false;
@@ -39,7 +41,7 @@ export function useClientes(q: string) {
             setLoading(true);
             setError(null);
             try {
-                const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
+                const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE), orden });
                 if (q.trim().length >= 2) params.set("q", q.trim());
                 const data = await api.get<ClientesResponse>(`/clientes?${params.toString()}`);
                 if (cancelado) return;
@@ -58,7 +60,7 @@ export function useClientes(q: string) {
             cancelado = true;
             clearTimeout(timeout);
         };
-    }, [q, page]);
+    }, [q, orden, page]);
 
     return {
         clientes,

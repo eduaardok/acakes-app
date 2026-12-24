@@ -5,7 +5,7 @@ import { IconButton } from "../components/IconButton";
 import { InteresCatalogo } from "../components/InteresCatalogo";
 import { Skeleton } from "../components/Skeleton";
 import { PhotoCountBadge } from "../components/PhotoCountBadge";
-import { CakeIcon } from "../components/icons";
+import { CakeIcon, StarIcon } from "../components/icons";
 import { urlVariante } from "../lib/imagen";
 
 export default function Productos() {
@@ -113,12 +113,18 @@ export default function Productos() {
                                         ) : (
                                             <CakeIcon className="h-8 w-8 text-gray-300" />
                                         )}
+                                        {p.destacado && (
+                                            <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-black/10">
+                                                <StarIcon className="h-3.5 w-3.5 text-amber-500" filled />
+                                                Destacado
+                                            </span>
+                                        )}
                                         <PhotoCountBadge count={p.imagenes.length} />
                                     </div>
                                     <div className="p-3">
                                         <p className="font-semibold text-gray-900 text-sm truncate">{p.nombre}</p>
                                         <p className="text-sm text-gray-500 mt-0.5 truncate">
-                                            {[...p.tematicas, ...p.ocasiones].map((c) => c.nombre).join(" · ") || "—"}
+                                            {[...p.ocasiones, ...p.tematicas].map((c) => c.nombre).join(" · ") || "—"}
                                         </p>
                                     </div>
                                 </button>
