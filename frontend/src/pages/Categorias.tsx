@@ -224,7 +224,7 @@ export default function Categorias() {
     return (
         <div className="min-h-dvh bg-gray-50">
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                <div className="flex items-center gap-3 max-w-lg mx-auto">
+                <div className="flex items-center gap-3 max-w-lg lg:max-w-[62rem] mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                              viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -236,7 +236,7 @@ export default function Categorias() {
                 </div>
             </header>
 
-            <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
+            <main className="px-4 py-6 max-w-lg lg:max-w-5xl mx-auto space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
                 <CategoriaSection
                     key={`ocasiones-${version}`}
                     tipo="ocasiones"

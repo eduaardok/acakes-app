@@ -196,9 +196,9 @@ export default function DetalleProducto() {
         return (
             <div className="min-h-dvh bg-gray-50">
                 <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                    <Skeleton className="h-6 w-40 max-w-lg mx-auto" />
+                    <Skeleton className="h-6 w-40 max-w-lg lg:max-w-[62rem] mx-auto" />
                 </header>
-                <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
+                <main className="px-4 py-6 max-w-lg lg:max-w-5xl mx-auto space-y-4">
                     <Skeleton className="h-40 w-full rounded-2xl" />
                     <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
                         <Skeleton className="h-4 w-1/2" />
@@ -223,7 +223,7 @@ export default function DetalleProducto() {
     return (
         <div className="min-h-dvh bg-gray-50">
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                <div className="flex items-center gap-3 max-w-lg mx-auto">
+                <div className="flex items-center gap-3 max-w-lg lg:max-w-[62rem] mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                              viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -235,180 +235,184 @@ export default function DetalleProducto() {
                 </div>
             </header>
 
-            <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
-                {/* Fotos */}
-                <section className="space-y-2">
-                    {producto.imagenes.length > 0 ? (
-                        <div className="grid grid-cols-3 gap-2">
-                            {producto.imagenes.map((img, i) => (
-                                <div
-                                    key={img.id}
-                                    // Sin overflow-hidden acá: el menú de opciones es más ancho y
-                                    // más alto que la miniatura (w-36 sobre una celda de ~83px en
-                                    // móvil), así que recortarlo en el contenedor lo dejaba casi
-                                    // invisible. El redondeo de la foto lo hace la <img>.
-                                    className="relative aspect-square rounded-xl bg-gray-100"
-                                    onBlur={(e) => {
-                                        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                                            setMenuImagenId((actual) => (actual === img.id ? null : actual));
-                                        }
-                                    }}
-                                >
-                                    <img src={urlVariante(img.url, 400)} alt="" className="h-full w-full rounded-xl object-cover" />
-                                    <BotonSobreFoto
-                                        esquina="izquierda"
-                                        onClick={() => setMenuImagenId(menuImagenId === img.id ? null : img.id)}
-                                        aria-label="Más opciones de esta foto"
-                                        aria-expanded={menuImagenId === img.id}
+            <main className="px-4 py-6 max-w-lg lg:max-w-5xl mx-auto space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+                <div className="space-y-4">
+                    {/* Fotos */}
+                    <section className="space-y-2">
+                        {producto.imagenes.length > 0 ? (
+                            <div className="grid grid-cols-3 gap-2">
+                                {producto.imagenes.map((img, i) => (
+                                    <div
+                                        key={img.id}
+                                        // Sin overflow-hidden acá: el menú de opciones es más ancho y
+                                        // más alto que la miniatura (w-36 sobre una celda de ~83px en
+                                        // móvil), así que recortarlo en el contenedor lo dejaba casi
+                                        // invisible. El redondeo de la foto lo hace la <img>.
+                                        className="relative aspect-square rounded-xl bg-gray-100"
+                                        onBlur={(e) => {
+                                            if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                                                setMenuImagenId((actual) => (actual === img.id ? null : actual));
+                                            }
+                                        }}
                                     >
-                                        <DotsVerticalIcon className="h-4 w-4" />
-                                    </BotonSobreFoto>
-                                    <BotonSobreFoto
-                                        esquina="derecha"
-                                        cargando={eliminandoImagenId === img.id}
-                                        onClick={() => void handleEliminarImagen(img.id)}
-                                        aria-label="Eliminar foto"
-                                    >
-                                        <TrashIcon className="h-4 w-4" />
-                                    </BotonSobreFoto>
-
-                                    {menuImagenId === img.id && (
-                                        // El menú (w-36) es más ancho que la celda, así que en la
-                                        // última columna se ancla a la derecha y abre hacia adentro;
-                                        // si no, se sale de la pantalla.
-                                        <div
-                                            className={`absolute top-10 z-20 w-44 overflow-hidden rounded-xl ring-1 ring-black/5 bg-white shadow-lg ${
-                                                i % 3 === 2 ? "right-1" : "left-1"
-                                            }`}
+                                        <img src={urlVariante(img.url, 400)} alt="" className="h-full w-full rounded-xl object-cover" />
+                                        <BotonSobreFoto
+                                            esquina="izquierda"
+                                            onClick={() => setMenuImagenId(menuImagenId === img.id ? null : img.id)}
+                                            aria-label="Más opciones de esta foto"
+                                            aria-expanded={menuImagenId === img.id}
                                         >
-                                            <button
-                                                type="button"
-                                                onClick={() => abrirSepararModal(img.id)}
-                                                className="block w-full px-3 py-3 text-left text-base text-gray-700 hover:bg-pink-50"
+                                            <DotsVerticalIcon className="h-4 w-4" />
+                                        </BotonSobreFoto>
+                                        <BotonSobreFoto
+                                            esquina="derecha"
+                                            cargando={eliminandoImagenId === img.id}
+                                            onClick={() => void handleEliminarImagen(img.id)}
+                                            aria-label="Eliminar foto"
+                                        >
+                                            <TrashIcon className="h-4 w-4" />
+                                        </BotonSobreFoto>
+
+                                        {menuImagenId === img.id && (
+                                            // El menú (w-36) es más ancho que la celda, así que en la
+                                            // última columna se ancla a la derecha y abre hacia adentro;
+                                            // si no, se sale de la pantalla.
+                                            <div
+                                                className={`absolute top-10 z-20 w-44 overflow-hidden rounded-xl ring-1 ring-black/5 bg-white shadow-lg ${
+                                                    i % 3 === 2 ? "right-1" : "left-1"
+                                                }`}
                                             >
-                                                Separar como producto nuevo
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => abrirMoverModal(img.id)}
-                                                className="block w-full border-t border-gray-100 px-3 py-3 text-left text-base text-gray-700 hover:bg-pink-50"
-                                            >
-                                                Mover a otro producto
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="bg-white rounded-2xl ring-1 ring-black/5 py-8 flex flex-col items-center gap-2">
-                            <CakeIcon className="h-8 w-8 text-gray-300" />
-                            <p className="text-sm text-gray-500">Sin fotos todavía</p>
-                        </div>
-                    )}
-
-                    {producto.imagenes.length < MAX_IMAGENES && (
-                        <BotonSubirFoto texto="Agregar fotos" multiple subiendo={subiendoFotos} onArchivos={(f) => void handleAgregarFotos(f)} />
-                    )}
-                    {errorFotos && <p className="text-sm text-red-700 px-0.5">{errorFotos}</p>}
-                </section>
-
-                <DestacarProducto producto={producto} onGuardado={refetch} />
-
-                {/* Card: datos */}
-                <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
-                    <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Datos</p>
-
-                    {!editando ? (
-                        <>
-                            <div>
-                                <p className="text-sm text-gray-500">Nombre</p>
-                                <p className="text-gray-900">{producto.nombre}</p>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => abrirSepararModal(img.id)}
+                                                    className="block w-full px-3 py-3 text-left text-base text-gray-700 hover:bg-pink-50"
+                                                >
+                                                    Separar como producto nuevo
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => abrirMoverModal(img.id)}
+                                                    className="block w-full border-t border-gray-100 px-3 py-3 text-left text-base text-gray-700 hover:bg-pink-50"
+                                                >
+                                                    Mover a otro producto
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
                             </div>
-                            <div>
-                                <p className="text-sm text-gray-500">Descripción</p>
-                                <p className="text-sm text-gray-600">{producto.descripcion || "—"}</p>
+                        ) : (
+                            <div className="bg-white rounded-2xl ring-1 ring-black/5 py-8 flex flex-col items-center gap-2">
+                                <CakeIcon className="h-8 w-8 text-gray-300" />
+                                <p className="text-sm text-gray-500">Sin fotos todavía</p>
                             </div>
-                            <div>
-                                <p className="text-sm text-gray-500">Tipo</p>
-                                <p className="flex items-center gap-1.5 text-sm text-gray-600">
-                                    {(() => {
-                                        const Icon = TIPO_PRODUCTO_ICON[producto.tipo];
-                                        return <Icon className="h-4 w-4 text-gray-500" />;
-                                    })()}
-                                    {TIPO_PRODUCTO_LABEL[producto.tipo]}
-                                </p>
-                            </div>
-                            {[
-                                { titulo: "Ocasión", lista: producto.ocasiones },
-                                { titulo: "Tema", lista: producto.tematicas },
-                            ].map(({ titulo, lista }) => (
-                                <div key={titulo}>
-                                    <p className="text-sm text-gray-500">{titulo}</p>
-                                    <p className="text-base text-gray-700">{lista.map((c) => c.nombre).join(", ") || "—"}</p>
-                                </div>
-                            ))}
-                            <button type="button" onClick={abrirEdicion} className="text-sm font-medium text-pink-600">
-                                Editar datos
-                            </button>
-                        </>
-                    ) : (
-                        <div className="space-y-3">
-                            <input
-                                type="text"
-                                value={nombreEdit}
-                                onChange={(e) => setNombreEdit(e.target.value)}
-                                placeholder="Nombre"
-                                className="w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
-                            />
-                            <textarea
-                                value={descripcionEdit}
-                                onChange={(e) => setDescripcionEdit(e.target.value)}
-                                placeholder="Descripción"
-                                rows={3}
-                                className="w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
-                            />
-                            <TipoProductoSelect value={tipoEdit} onChange={setTipoEdit} />
-                            <CategoriasPicker
-                                tematicas={tematicasEdit}
-                                ocasiones={ocasionesEdit}
-                                onChangeTematicas={setTematicasEdit}
-                                onChangeOcasiones={setOcasionesEdit}
-                            />
-                            {errorEdicion && <p className="text-sm text-red-700">{errorEdicion}</p>}
-                            <div className="flex gap-2">
-                                <Button
-                                    type="button"
-                                    variant="secondary"
-                                    size="sm"
-                                    className="flex-1"
-                                    onClick={() => setEditando(false)}
-                                >
-                                    Cancelar
-                                </Button>
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    className="flex-1"
-                                    onClick={handleGuardar}
-                                    loading={guardando}
-                                >
-                                    {guardando ? "Guardando..." : "Guardar"}
-                                </Button>
-                            </div>
-                        </div>
-                    )}
+                        )}
+
+                        {producto.imagenes.length < MAX_IMAGENES && (
+                            <BotonSubirFoto texto="Agregar fotos" multiple subiendo={subiendoFotos} onArchivos={(f) => void handleAgregarFotos(f)} />
+                        )}
+                        {errorFotos && <p className="text-sm text-red-700 px-0.5">{errorFotos}</p>}
+                    </section>
+
+                    <DestacarProducto producto={producto} onGuardado={refetch} />
                 </div>
 
-                <Button
-                    variant="danger"
-                    size="sm"
-                    fullWidth
-                    loading={eliminandoProducto}
-                    onClick={handleEliminarProducto}
-                >
-                    {eliminandoProducto ? "Eliminando..." : "Eliminar producto"}
-                </Button>
+                <div className="space-y-4">
+                    {/* Card: datos */}
+                    <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
+                        <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Datos</p>
+
+                        {!editando ? (
+                            <>
+                                <div>
+                                    <p className="text-sm text-gray-500">Nombre</p>
+                                    <p className="text-gray-900">{producto.nombre}</p>
+                                </div>
+                                <div>
+                                    <p className="text-sm text-gray-500">Descripción</p>
+                                    <p className="text-sm text-gray-600">{producto.descripcion || "—"}</p>
+                                </div>
+                                <div>
+                                    <p className="text-sm text-gray-500">Tipo</p>
+                                    <p className="flex items-center gap-1.5 text-sm text-gray-600">
+                                        {(() => {
+                                            const Icon = TIPO_PRODUCTO_ICON[producto.tipo];
+                                            return <Icon className="h-4 w-4 text-gray-500" />;
+                                        })()}
+                                        {TIPO_PRODUCTO_LABEL[producto.tipo]}
+                                    </p>
+                                </div>
+                                {[
+                                    { titulo: "Ocasión", lista: producto.ocasiones },
+                                    { titulo: "Tema", lista: producto.tematicas },
+                                ].map(({ titulo, lista }) => (
+                                    <div key={titulo}>
+                                        <p className="text-sm text-gray-500">{titulo}</p>
+                                        <p className="text-base text-gray-700">{lista.map((c) => c.nombre).join(", ") || "—"}</p>
+                                    </div>
+                                ))}
+                                <button type="button" onClick={abrirEdicion} className="text-sm font-medium text-pink-600">
+                                    Editar datos
+                                </button>
+                            </>
+                        ) : (
+                            <div className="space-y-3">
+                                <input
+                                    type="text"
+                                    value={nombreEdit}
+                                    onChange={(e) => setNombreEdit(e.target.value)}
+                                    placeholder="Nombre"
+                                    className="w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                />
+                                <textarea
+                                    value={descripcionEdit}
+                                    onChange={(e) => setDescripcionEdit(e.target.value)}
+                                    placeholder="Descripción"
+                                    rows={3}
+                                    className="w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
+                                />
+                                <TipoProductoSelect value={tipoEdit} onChange={setTipoEdit} />
+                                <CategoriasPicker
+                                    tematicas={tematicasEdit}
+                                    ocasiones={ocasionesEdit}
+                                    onChangeTematicas={setTematicasEdit}
+                                    onChangeOcasiones={setOcasionesEdit}
+                                />
+                                {errorEdicion && <p className="text-sm text-red-700">{errorEdicion}</p>}
+                                <div className="flex gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        size="sm"
+                                        className="flex-1"
+                                        onClick={() => setEditando(false)}
+                                    >
+                                        Cancelar
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        className="flex-1"
+                                        onClick={handleGuardar}
+                                        loading={guardando}
+                                    >
+                                        {guardando ? "Guardando..." : "Guardar"}
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    <Button
+                        variant="danger"
+                        size="sm"
+                        fullWidth
+                        loading={eliminandoProducto}
+                        onClick={handleEliminarProducto}
+                    >
+                        {eliminandoProducto ? "Eliminando..." : "Eliminar producto"}
+                    </Button>
+                </div>
 
                 <div className="h-6" />
             </main>

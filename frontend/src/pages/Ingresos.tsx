@@ -108,67 +108,69 @@ function Ventas() {
             )}
 
             {data && !loading && (
-                <>
-                    {/* Total destacado */}
-                    <div className="animate-rise-in bg-white rounded-2xl ring-1 ring-black/5 p-5">
-                        <p className="text-sm text-gray-500 uppercase tracking-wide font-medium mb-1">
-                            Vendido en el período
-                        </p>
-                        <p className="text-4xl font-bold tracking-[-0.02em] text-brand-purple-700 tabular-nums">
-                            {SIMBOLO_MONEDA}{Number(data.total).toFixed(2)}
-                        </p>
-                        <p className="text-sm text-gray-500 mt-1">
-                            {data.cantidad} pedido{data.cantidad !== 1 ? "s" : ""} entregado{data.cantidad !== 1 ? "s" : ""}
-                        </p>
-                        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
-                            <div>
-                                <dt className="text-base text-gray-600">Cobrado</dt>
-                                <dd className="text-2xl font-bold text-emerald-700 tabular-nums">
-                                    {formatoDinero(data.cobrado)}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-base text-gray-600">Por cobrar</dt>
-                                <dd
-                                    className={`text-2xl font-bold tabular-nums ${
-                                        data.porCobrar > 0 ? "text-amber-700" : "text-gray-900"
-                                    }`}
-                                >
-                                    {formatoDinero(data.porCobrar)}
-                                </dd>
-                            </div>
-                        </dl>
-                        <RepartoCobros reparto={data.reparto} cobrado={data.cobrado} />
-                    </div>
-
-                    {/* Desglose por tipo — solo pedidos con producto del catálogo vinculado */}
-                    {TIPOS_PRODUCTO.some((t) => data.desglosePorTipo[t].cantidad > 0) && (
-                        <div className="animate-rise-in bg-white rounded-2xl ring-1 ring-black/5 p-4">
-                            <p className="text-sm text-gray-500 uppercase tracking-wide font-medium mb-3">
-                                Por tipo de producto
+                <div className="space-y-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+                    <div className="space-y-5">
+                        {/* Total destacado */}
+                        <div className="animate-rise-in bg-white rounded-2xl ring-1 ring-black/5 p-5">
+                            <p className="text-sm text-gray-500 uppercase tracking-wide font-medium mb-1">
+                                Vendido en el período
                             </p>
-                            <div className="grid grid-cols-3 gap-2">
-                                {TIPOS_PRODUCTO.map((t) => {
-                                    const Icon = TIPO_PRODUCTO_ICON[t];
-                                    const bucket = data.desglosePorTipo[t];
-                                    return (
-                                        <div key={t} className="text-center">
-                                            <Icon className="mx-auto h-5 w-5 text-gray-500" />
-                                            <p className="mt-1 text-sm font-bold text-gray-900 tabular-nums">
-                                                {SIMBOLO_MONEDA}{bucket.total.toFixed(2)}
-                                            </p>
-                                            <p className="text-sm text-gray-500">
-                                                {TIPO_PRODUCTO_LABEL[t]} ({bucket.cantidad})
-                                            </p>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                            <p className="mt-3 text-sm text-gray-600 text-center">
-                                Solo pedidos vinculados a un producto del catálogo
+                            <p className="text-4xl font-bold tracking-[-0.02em] text-brand-purple-700 tabular-nums">
+                                {SIMBOLO_MONEDA}{Number(data.total).toFixed(2)}
                             </p>
+                            <p className="text-sm text-gray-500 mt-1">
+                                {data.cantidad} pedido{data.cantidad !== 1 ? "s" : ""} entregado{data.cantidad !== 1 ? "s" : ""}
+                            </p>
+                            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
+                                <div>
+                                    <dt className="text-base text-gray-600">Cobrado</dt>
+                                    <dd className="text-2xl font-bold text-emerald-700 tabular-nums">
+                                        {formatoDinero(data.cobrado)}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-base text-gray-600">Por cobrar</dt>
+                                    <dd
+                                        className={`text-2xl font-bold tabular-nums ${
+                                            data.porCobrar > 0 ? "text-amber-700" : "text-gray-900"
+                                        }`}
+                                    >
+                                        {formatoDinero(data.porCobrar)}
+                                    </dd>
+                                </div>
+                            </dl>
+                            <RepartoCobros reparto={data.reparto} cobrado={data.cobrado} />
                         </div>
-                    )}
+
+                        {/* Desglose por tipo — solo pedidos con producto del catálogo vinculado */}
+                        {TIPOS_PRODUCTO.some((t) => data.desglosePorTipo[t].cantidad > 0) && (
+                            <div className="animate-rise-in bg-white rounded-2xl ring-1 ring-black/5 p-4">
+                                <p className="text-sm text-gray-500 uppercase tracking-wide font-medium mb-3">
+                                    Por tipo de producto
+                                </p>
+                                <div className="grid grid-cols-3 gap-2">
+                                    {TIPOS_PRODUCTO.map((t) => {
+                                        const Icon = TIPO_PRODUCTO_ICON[t];
+                                        const bucket = data.desglosePorTipo[t];
+                                        return (
+                                            <div key={t} className="text-center">
+                                                <Icon className="mx-auto h-5 w-5 text-gray-500" />
+                                                <p className="mt-1 text-sm font-bold text-gray-900 tabular-nums">
+                                                    {SIMBOLO_MONEDA}{bucket.total.toFixed(2)}
+                                                </p>
+                                                <p className="text-sm text-gray-500">
+                                                    {TIPO_PRODUCTO_LABEL[t]} ({bucket.cantidad})
+                                                </p>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                                <p className="mt-3 text-sm text-gray-600 text-center">
+                                    Solo pedidos vinculados a un producto del catálogo
+                                </p>
+                            </div>
+                        )}
+                    </div>
 
                     {/* Lista de pedidos */}
                     <section className="space-y-2">
@@ -220,7 +222,7 @@ function Ventas() {
                             </div>
                         )}
                     </section>
-                </>
+                </div>
             )}
         </>
     );
@@ -236,9 +238,9 @@ export default function Ingresos() {
         <div>
             {/* Header */}
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                <div className="max-w-lg mx-auto">
+                <div className="max-w-lg lg:max-w-[62rem] mx-auto">
                     <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Ingresos</h1>
-                    <div className="mt-3 flex rounded-xl bg-gray-100 p-1">
+                    <div className="mt-3 flex rounded-xl bg-gray-100 p-1 lg:max-w-lg">
                         {[
                             { label: "Ventas", activo: !verPorCobrar, ver: "" },
                             { label: "Por cobrar", activo: verPorCobrar, ver: "?ver=por-cobrar" },
@@ -259,7 +261,7 @@ export default function Ingresos() {
                 </div>
             </header>
 
-            <main className="px-4 py-6 max-w-lg mx-auto space-y-5">
+            <main className="px-4 py-6 max-w-lg lg:max-w-5xl mx-auto space-y-5">
                 {verPorCobrar ? <PorCobrar /> : <Ventas />}
                 <div className="h-6" />
             </main>

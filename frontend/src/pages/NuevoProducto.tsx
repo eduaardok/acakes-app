@@ -76,7 +76,7 @@ export default function NuevoProducto() {
     return (
         <div className="min-h-dvh bg-gray-50">
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                <div className="flex items-center gap-3 max-w-lg mx-auto">
+                <div className="flex items-center gap-3 max-w-lg lg:max-w-[40rem] mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                              viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -88,7 +88,7 @@ export default function NuevoProducto() {
                 </div>
             </header>
 
-            <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
+            <main className="px-4 py-6 max-w-lg lg:max-w-2xl mx-auto space-y-4">
                 <section className="space-y-3">
                     <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
                         Datos del producto

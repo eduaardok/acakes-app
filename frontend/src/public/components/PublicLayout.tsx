@@ -16,7 +16,7 @@ export function PublicLayout({ children }: Props) {
         <div className="min-h-screen bg-gray-50">
             {/* Chrome translúcido sin borde duro — el scroll-edge lo dibuja .material-chrome-top */}
             <header className="material-chrome material-chrome-top sticky top-0 z-20">
-                <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
+                <div className="mx-auto flex max-w-3xl lg:max-w-6xl items-center justify-between px-4 py-3">
                     <Link to="/" className="flex items-center gap-2">
                         <img
                             src="/wordmark-184.webp"
@@ -48,7 +48,7 @@ export function PublicLayout({ children }: Props) {
             <main>{children}</main>
 
             <footer className="border-t border-gray-200 bg-white">
-                <div className="mx-auto flex max-w-3xl flex-col items-center gap-2 px-4 py-6 text-center text-sm text-gray-600 sm:flex-row sm:justify-between sm:text-left">
+                <div className="mx-auto flex max-w-3xl lg:max-w-6xl flex-col items-center gap-2 px-4 py-6 text-center text-sm text-gray-600 sm:flex-row sm:justify-between sm:text-left">
                     <p className="flex items-center gap-1.5">
                         <MapPinIcon className="h-4 w-4 shrink-0 text-gray-400" />
                         {UBICACION_TEXTO}

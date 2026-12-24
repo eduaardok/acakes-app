@@ -17,6 +17,7 @@ import { formatoTelefono, whatsappClienteUrl } from "../lib/telefono";
 import { FotosPedido } from "../components/FotosPedido";
 import { PagoPedido } from "../components/PagoPedido";
 import { WhatsAppPedido } from "../components/WhatsAppPedido";
+import { SIMBOLO_MONEDA } from "../negocio";
 import { AvisoFechaPedido } from "../components/AvisoFechaPedido";
 import { FormaDePago } from "../components/FormaDePago";
 import { estadoPago, FALTA_FORMA_PAGO, formatoDinero, muestraPago, saldo, type DetallePago } from "../lib/pago";
@@ -182,9 +183,9 @@ export default function DetallePedido() {
         return (
             <div className="min-h-dvh bg-gray-50">
                 <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                    <Skeleton className="h-6 w-40 max-w-lg mx-auto" />
+                    <Skeleton className="h-6 w-40 max-w-lg lg:max-w-[62rem] mx-auto" />
                 </header>
-                <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
+                <main className="px-4 py-6 max-w-lg lg:max-w-5xl mx-auto space-y-4">
                     <Skeleton className="h-7 w-24 rounded-full" />
                     <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
                         <Skeleton className="h-4 w-1/2" />
@@ -221,7 +222,7 @@ export default function DetallePedido() {
         <div className="min-h-dvh bg-gray-50">
             {/* Header */}
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                <div className="flex items-center gap-3 max-w-lg mx-auto">
+                <div className="flex items-center gap-3 max-w-lg lg:max-w-[62rem] mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                              viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -233,293 +234,297 @@ export default function DetallePedido() {
                 </div>
             </header>
 
-            <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
+            <main className="px-4 py-6 max-w-lg lg:max-w-5xl mx-auto space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
 
-                {recienCreado && (
-                    <div role="status" className="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
-                        <p className="text-base font-semibold text-emerald-900">Pedido guardado</p>
-                        {pedido.estado === "BORRADOR" && (
-                            <p className="mt-0.5 text-base text-emerald-900">
-                                Quedó como borrador. Cuando el cliente lo asegure, toca &quot;Confirmar pedido&quot;.
-                            </p>
-                        )}
-                        {pedido.estado === "CONFIRMADO" && urlConfirmacion && (
-                            <a
-                                href={urlConfirmacion}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-emerald-800 underline"
-                            >
-                                Enviar confirmación por WhatsApp
-                            </a>
-                        )}
-                    </div>
-                )}
-
-                {/* Chip de estado */}
-                <div>
-                    <span className={`inline-block text-base font-semibold px-4 py-1.5 rounded-full ${config.bg} ${config.text}`}>
-                        {config.label}
-                    </span>
-                </div>
-
-                {/* Card: Cliente */}
-                <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-1">
-                    <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Cliente</p>
-                    <p className="text-lg font-semibold text-gray-900">{pedido.cliente.nombre}</p>
-                    <p className="text-base text-gray-600">{formatoTelefono(pedido.cliente.telefono)}</p>
-                    {pedido.cliente.email && (
-                        <p className="text-sm text-gray-500">{pedido.cliente.email}</p>
-                    )}
-                    <div className="pt-2">
-                        <WhatsAppPedido pedido={pedido} />
-                    </div>
-                </div>
-
-                {/* Card: Pedido */}
-                <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
-                    <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Pedido</p>
-
-                    {!editandoPedido ? (
-                        <>
-                            <p className="text-base text-gray-900">{pedido.descripcion}</p>
-
-                            {/* El precio está en la tarjeta de pago; aquí solo si esa no se muestra. */}
-                            {!muestraPago(pedido.estado) && (
-                                <div className="flex justify-between items-center pt-1 border-t border-gray-50">
-                                    <span className="text-base text-gray-600">Precio</span>
-                                    <span className="font-bold text-gray-900 text-lg">{formatoDinero(pedido.precio)}</span>
-                                </div>
-                            )}
-
-                            <div className="flex justify-between items-start pt-1 border-t border-gray-50">
-                                <span className="text-base text-gray-600">Entrega</span>
-                                <span className="text-base text-gray-700 text-right">
-                                    {fechaEntregaCorta(pedido.fechaEntrega)}
-                                </span>
-                            </div>
-
-                            <div className="pt-1 border-t border-gray-50">
-                                <p className="text-sm text-gray-500 mb-1">Notas</p>
-                                <p className="text-base text-gray-700">{pedido.notas || "—"}</p>
-                            </div>
-
-                            <div className="pt-1 border-t border-gray-50">
-                                <p className="text-sm text-gray-500 mb-1">Producto del catálogo</p>
-                                <p className="text-sm text-gray-600">
-                                    {pedido.producto
-                                        ? `${pedido.producto.nombre} (${TIPO_PRODUCTO_LABEL[pedido.producto.tipo]})`
-                                        : "Sin vincular"}
+                <div className="space-y-4">
+                    {recienCreado && (
+                        <div role="status" className="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
+                            <p className="text-base font-semibold text-emerald-900">Pedido guardado</p>
+                            {pedido.estado === "BORRADOR" && (
+                                <p className="mt-0.5 text-base text-emerald-900">
+                                    Quedó como borrador. Cuando el cliente lo asegure, toca &quot;Confirmar pedido&quot;.
                                 </p>
-                            </div>
-                        </>
-                    ) : (
-                        <div className="space-y-3">
-                            <div>
-                                <label htmlFor="editar-descripcion" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                                    Descripción
-                                </label>
-                                <textarea
-                                    id="editar-descripcion"
-                                    value={descripcionEdit}
-                                    onChange={(e) => setDescripcionEdit(e.target.value)}
-                                    rows={3}
-                                    className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
-                                />
-                            </div>
-                            <div>
-                                <label htmlFor="editar-precio" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                                    Precio
-                                </label>
-                                <div className="relative mt-1">
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
-                                        $
-                                    </span>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        id="editar-precio"
-                                    value={precioEdit}
-                                        onChange={(e) => setPrecioEdit(e.target.value)}
-                                        className="w-full border border-gray-200 rounded-xl pl-7 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
-                                    />
-                                </div>
-                            </div>
-                            <div>
-                                <label htmlFor="editar-fecha" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                                    Fecha y hora de entrega
-                                </label>
-                                <input
-                                    type="datetime-local"
-                                    id="editar-fecha"
-                                    value={fechaEdit}
-                                    onChange={(e) => setFechaEdit(e.target.value)}
-                                    className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25"
-                                />
-                                <AvisoFechaPedido fecha={fechaEdit} excluirId={pedido.id} />
-                            </div>
-                            <div>
-                                <label htmlFor="editar-producto" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                                    Producto del catálogo (opcional)
-                                </label>
-                                <div className="mt-1">
-                                    <BuscadorProducto id="editar-producto" value={productoEdit} onChange={setProductoEdit} />
-                                </div>
-                            </div>
-                            <div>
-                                <label htmlFor="editar-notas" className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                                    Notas (opcional)
-                                </label>
-                                <textarea
-                                    id="editar-notas"
-                                    value={notasEdit}
-                                    onChange={(e) => setNotasEdit(e.target.value)}
-                                    rows={2}
-                                    placeholder="Vacío para quitar notas"
-                                    className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
-                                />
-                            </div>
-                            {errorEdicion && (
-                                <p className="text-xs text-red-700">{errorEdicion}</p>
                             )}
-                            <div className="flex gap-2">
-                                <Button
-                                    type="button"
-                                    variant="secondary"
-                                    size="sm"
-                                    className="flex-1"
-                                    onClick={() => {
-                                        setEditandoPedido(false);
-                                        setErrorEdicion(null);
-                                    }}
+                            {pedido.estado === "CONFIRMADO" && urlConfirmacion && (
+                                <a
+                                    href={urlConfirmacion}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-emerald-800 underline"
                                 >
-                                    Cancelar
-                                </Button>
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    className="flex-1"
-                                    onClick={handleGuardarPedido}
-                                    loading={guardandoPedido}
-                                >
-                                    {guardandoPedido ? "Guardando..." : "Guardar"}
-                                </Button>
-                            </div>
+                                    Enviar confirmación por WhatsApp
+                                </a>
+                            )}
                         </div>
                     )}
 
-                    {!editandoPedido && (
-                        <button
-                            type="button"
-                            onClick={abrirEdicionPedido}
-                            className="text-base font-semibold text-pink-700"
-                        >
-                            Editar detalles del pedido
-                        </button>
-                    )}
-                </div>
-
-                {muestraPago(pedido.estado) && (
-                    <PagoPedido pedido={pedido} onEditando={setEditandoPago} onGuardado={refetch} />
-                )}
-
-                <FotosPedido pedidoId={pedido.id} />
-
-                {pasosIntermedios[pedido.estado] && !confirmandoEntrega && (
+                    {/* Chip de estado */}
                     <div>
-                        <button
-                            type="button"
-                            onClick={() => setMasOpciones((v) => !v)}
-                            className="w-full text-center text-sm font-medium text-gray-600 py-2"
-                            aria-expanded={masOpciones}
-                        >
-                            {masOpciones ? "Ocultar opciones" : "Más opciones"}
-                        </button>
-                        {masOpciones && (
-                            <div className="space-y-2">
-                                {pasosIntermedios[pedido.estado]!.map((paso) => (
+                        <span className={`inline-block text-base font-semibold px-4 py-1.5 rounded-full ${config.bg} ${config.text}`}>
+                            {config.label}
+                        </span>
+                    </div>
+
+                    {/* Card: Cliente */}
+                    <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-1">
+                        <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Cliente</p>
+                        <p className="text-lg font-semibold text-gray-900">{pedido.cliente.nombre}</p>
+                        <p className="text-base text-gray-600">{formatoTelefono(pedido.cliente.telefono)}</p>
+                        {pedido.cliente.email && (
+                            <p className="text-sm text-gray-500">{pedido.cliente.email}</p>
+                        )}
+                        <div className="pt-2">
+                            <WhatsAppPedido pedido={pedido} />
+                        </div>
+                    </div>
+
+                    {/* Card: Pedido */}
+                    <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
+                        <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Pedido</p>
+
+                        {!editandoPedido ? (
+                            <>
+                                <p className="text-base text-gray-900">{pedido.descripcion}</p>
+
+                                {/* El precio está en la tarjeta de pago; aquí solo si esa no se muestra. */}
+                                {!muestraPago(pedido.estado) && (
+                                    <div className="flex justify-between items-center pt-1 border-t border-gray-50">
+                                        <span className="text-base text-gray-600">Precio</span>
+                                        <span className="font-bold text-gray-900 text-lg">{formatoDinero(pedido.precio)}</span>
+                                    </div>
+                                )}
+
+                                <div className="flex justify-between items-start pt-1 border-t border-gray-50">
+                                    <span className="text-base text-gray-600">Entrega</span>
+                                    <span className="text-base text-gray-700 text-right">
+                                        {fechaEntregaCorta(pedido.fechaEntrega)}
+                                    </span>
+                                </div>
+
+                                <div className="pt-1 border-t border-gray-50">
+                                    <p className="text-sm text-gray-500 mb-1">Notas</p>
+                                    <p className="text-base text-gray-700">{pedido.notas || "—"}</p>
+                                </div>
+
+                                <div className="pt-1 border-t border-gray-50">
+                                    <p className="text-sm text-gray-500 mb-1">Producto del catálogo</p>
+                                    <p className="text-sm text-gray-600">
+                                        {pedido.producto
+                                            ? `${pedido.producto.nombre} (${TIPO_PRODUCTO_LABEL[pedido.producto.tipo]})`
+                                            : "Sin vincular"}
+                                    </p>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="space-y-3">
+                                <div>
+                                    <label htmlFor="editar-descripcion" className="mb-1 block text-base font-medium text-gray-800">
+                                        Descripción
+                                    </label>
+                                    <textarea
+                                        id="editar-descripcion"
+                                        value={descripcionEdit}
+                                        onChange={(e) => setDescripcionEdit(e.target.value)}
+                                        rows={3}
+                                        className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="editar-precio" className="mb-1 block text-base font-medium text-gray-800">
+                                        Precio
+                                    </label>
+                                    <div className="relative">
+                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-base">
+                                            {SIMBOLO_MONEDA}
+                                        </span>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            id="editar-precio"
+                                        value={precioEdit}
+                                            onChange={(e) => setPrecioEdit(e.target.value)}
+                                            className="w-full border border-gray-300 rounded-xl pl-9 pr-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label htmlFor="editar-fecha" className="mb-1 block text-base font-medium text-gray-800">
+                                        Fecha y hora de entrega
+                                    </label>
+                                    <input
+                                        type="datetime-local"
+                                        id="editar-fecha"
+                                        value={fechaEdit}
+                                        onChange={(e) => setFechaEdit(e.target.value)}
+                                        className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                    />
+                                    <AvisoFechaPedido fecha={fechaEdit} excluirId={pedido.id} />
+                                </div>
+                                <div>
+                                    <label htmlFor="editar-producto" className="mb-1 block text-base font-medium text-gray-800">
+                                        Producto del catálogo (opcional)
+                                    </label>
+                                    <div>
+                                        <BuscadorProducto id="editar-producto" value={productoEdit} onChange={setProductoEdit} />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label htmlFor="editar-notas" className="mb-1 block text-base font-medium text-gray-800">
+                                        Notas (opcional)
+                                    </label>
+                                    <textarea
+                                        id="editar-notas"
+                                        value={notasEdit}
+                                        onChange={(e) => setNotasEdit(e.target.value)}
+                                        rows={2}
+                                        placeholder="Vacío para quitar notas"
+                                        className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
+                                    />
+                                </div>
+                                {errorEdicion && (
+                                    <p role="alert" className="text-base text-red-700">{errorEdicion}</p>
+                                )}
+                                <div className="flex gap-2">
                                     <Button
-                                        key={paso.estado}
                                         type="button"
                                         variant="secondary"
                                         size="sm"
-                                        fullWidth
-                                        disabled={cambiando}
-                                        onClick={() => cambiarEstado(paso.estado)}
+                                        className="flex-1"
+                                        onClick={() => {
+                                            setEditandoPedido(false);
+                                            setErrorEdicion(null);
+                                        }}
                                     >
-                                        {paso.label}
+                                        Cancelar
                                     </Button>
-                                ))}
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        className="flex-1"
+                                        onClick={handleGuardarPedido}
+                                        loading={guardandoPedido}
+                                    >
+                                        {guardandoPedido ? "Guardando..." : "Guardar"}
+                                    </Button>
+                                </div>
                             </div>
                         )}
+
+                        {!editandoPedido && (
+                            <button
+                                type="button"
+                                onClick={abrirEdicionPedido}
+                                className="text-base font-semibold text-pink-700"
+                            >
+                                Editar detalles del pedido
+                            </button>
+                        )}
                     </div>
-                )}
+                </div>
 
-                {puedeNoRetirado.has(pedido.estado) && !confirmandoEntrega && yaPasoLaEntrega(pedido.fechaEntrega) && (
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        fullWidth
-                        disabled={cambiando}
-                        onClick={async () => {
-                            const si = await confirmar({
-                                titulo: "¿El cliente no lo retiró?",
-                                texto: "Quedará anotado en su ficha y no se puede deshacer.",
-                                confirmar: "No lo retiró",
-                                cancelar: "Volver",
-                                destructivo: true,
-                            });
-                            if (si) void cambiarEstado("NO_RETIRADO");
-                        }}
-                    >
-                        No lo retiró
-                    </Button>
-                )}
+                <div className="space-y-4">
+                    {muestraPago(pedido.estado) && (
+                        <PagoPedido pedido={pedido} onEditando={setEditandoPago} onGuardado={refetch} />
+                    )}
 
-                {/* Botón cancelar — solo en estados donde tiene sentido */}
-                {puedeCancel.has(pedido.estado) && (
-                    <Button
-                        variant="danger"
-                        size="sm"
-                        fullWidth
-                        disabled={cambiando}
-                        onClick={async () => {
-                            const si = await confirmar({
-                                titulo: "¿Cancelar este pedido?",
-                                texto: "No se puede deshacer.",
-                                confirmar: "Sí, cancelar",
-                                cancelar: "Volver",
-                                destructivo: true,
-                            });
-                            if (si) void cambiarEstado("CANCELADO");
-                        }}
-                    >
-                        Cancelar pedido
-                    </Button>
-                )}
+                    <FotosPedido pedidoId={pedido.id} />
 
-                {pedido.estado === "ENTREGADO" && (
-                    <Button variant="secondary" size="sm" fullWidth disabled={cambiando} onClick={() => void deshacerEntrega()}>
-                        Deshacer entrega
-                    </Button>
-                )}
+                    {pasosIntermedios[pedido.estado] && !confirmandoEntrega && (
+                        <div>
+                            <button
+                                type="button"
+                                onClick={() => setMasOpciones((v) => !v)}
+                                className="w-full text-center text-sm font-medium text-gray-600 py-2"
+                                aria-expanded={masOpciones}
+                            >
+                                {masOpciones ? "Ocultar opciones" : "Más opciones"}
+                            </button>
+                            {masOpciones && (
+                                <div className="space-y-2">
+                                    {pasosIntermedios[pedido.estado]!.map((paso) => (
+                                        <Button
+                                            key={paso.estado}
+                                            type="button"
+                                            variant="secondary"
+                                            size="sm"
+                                            fullWidth
+                                            disabled={cambiando}
+                                            onClick={() => cambiarEstado(paso.estado)}
+                                        >
+                                            {paso.label}
+                                        </Button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
 
-                {["ENTREGADO", "CANCELADO", "NO_RETIRADO"].includes(pedido.estado) && (
-                    <p className="text-center text-sm text-gray-500 py-1">
-                        El estado del pedido ya no avanza desde aquí; puedes corregir descripción,
-                        precio, fecha o notas con &quot;Editar detalles del pedido&quot; si hubo un
-                        error al registrar.
-                    </p>
-                )}
+                    {puedeNoRetirado.has(pedido.estado) && !confirmandoEntrega && yaPasoLaEntrega(pedido.fechaEntrega) && (
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            fullWidth
+                            disabled={cambiando}
+                            onClick={async () => {
+                                const si = await confirmar({
+                                    titulo: "¿El cliente no lo retiró?",
+                                    texto: "Quedará anotado en su ficha y no se puede deshacer.",
+                                    confirmar: "No lo retiró",
+                                    cancelar: "Volver",
+                                    destructivo: true,
+                                });
+                                if (si) void cambiarEstado("NO_RETIRADO");
+                            }}
+                        >
+                            No lo retiró
+                        </Button>
+                    )}
+
+                    {/* Botón cancelar — solo en estados donde tiene sentido */}
+                    {puedeCancel.has(pedido.estado) && (
+                        <Button
+                            variant="danger"
+                            size="sm"
+                            fullWidth
+                            disabled={cambiando}
+                            onClick={async () => {
+                                const si = await confirmar({
+                                    titulo: "¿Cancelar este pedido?",
+                                    texto: "No se puede deshacer.",
+                                    confirmar: "Sí, cancelar",
+                                    cancelar: "Volver",
+                                    destructivo: true,
+                                });
+                                if (si) void cambiarEstado("CANCELADO");
+                            }}
+                        >
+                            Cancelar pedido
+                        </Button>
+                    )}
+
+                    {pedido.estado === "ENTREGADO" && (
+                        <Button variant="secondary" size="sm" fullWidth disabled={cambiando} onClick={() => void deshacerEntrega()}>
+                            Deshacer entrega
+                        </Button>
+                    )}
+
+                    {["ENTREGADO", "CANCELADO", "NO_RETIRADO"].includes(pedido.estado) && (
+                        <p className="text-center text-sm text-gray-500 py-1">
+                            El estado del pedido ya no avanza desde aquí; puedes corregir descripción,
+                            precio, fecha o notas con &quot;Editar detalles del pedido&quot; si hubo un
+                            error al registrar.
+                        </p>
+                    )}
+                </div>
 
                 {/* Espacio para que la barra fija no tape lo último */}
-                <div className={mostrarBarra ? "h-28" : "h-6"} />
+                <div className={`${mostrarBarra ? "h-28" : "h-6"} lg:col-span-2`} />
             </main>
 
             {/* La acción del momento siempre a la vista, sin bajar toda la pantalla. */}
             {mostrarBarra && (
-                <div className="material-chrome material-chrome-bottom fixed inset-x-0 bottom-0 z-20 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <div className="material-chrome material-chrome-bottom fixed inset-x-0 bottom-0 z-20 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:left-56">
                     <div className="mx-auto max-w-lg space-y-3">
                         {/* Error de acción */}
                         {errorAccion && (

@@ -121,7 +121,7 @@ export default function NuevoPedido() {
         <div className="min-h-dvh bg-gray-50">
             {/* Header */}
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                <div className="flex items-center gap-3 max-w-lg mx-auto">
+                <div className="flex items-center gap-3 max-w-lg lg:max-w-[40rem] mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -141,7 +141,7 @@ export default function NuevoPedido() {
                 </div>
             </header>
 
-            <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
+            <main className="px-4 py-6 max-w-lg lg:max-w-2xl mx-auto space-y-6">
                 {recuperado && (
                     <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-black/10">
                         <p className="text-base text-gray-800">Recuperamos el pedido que no terminaste.</p>

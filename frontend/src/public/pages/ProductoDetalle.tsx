@@ -197,18 +197,20 @@ export default function ProductoDetalle() {
     if (loading) {
         return (
             <PublicLayout>
-                <div className="mx-auto max-w-3xl px-4 py-6">
+                <div className="mx-auto max-w-3xl px-4 py-6 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-12 lg:py-10">
                     <div className="aspect-square animate-pulse rounded-2xl bg-gray-100" />
-                    <div className="mt-5 flex items-start justify-between gap-3">
-                        <div className="flex-1 space-y-2">
-                            <div className="h-6 w-2/3 animate-pulse rounded bg-gray-200" />
-                            <div className="h-5 w-1/3 animate-pulse rounded-full bg-gray-100" />
+                    <div>
+                        <div className="mt-5 flex items-start lg:mt-0 justify-between gap-3">
+                            <div className="flex-1 space-y-2">
+                                <div className="h-6 w-2/3 animate-pulse rounded bg-gray-200" />
+                                <div className="h-5 w-1/3 animate-pulse rounded-full bg-gray-100" />
+                            </div>
+                            <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-gray-100" />
                         </div>
-                        <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-gray-100" />
+                        <div className="mt-3 h-4 w-full animate-pulse rounded bg-gray-100" />
+                        <div className="mt-1.5 h-4 w-2/3 animate-pulse rounded bg-gray-100" />
+                        <div className="mt-5 h-12 w-full animate-pulse rounded-xl bg-gray-100" />
                     </div>
-                    <div className="mt-3 h-4 w-full animate-pulse rounded bg-gray-100" />
-                    <div className="mt-1.5 h-4 w-2/3 animate-pulse rounded bg-gray-100" />
-                    <div className="mt-5 h-12 w-full animate-pulse rounded-xl bg-gray-100" />
                 </div>
             </PublicLayout>
         );
@@ -242,129 +244,136 @@ export default function ProductoDetalle() {
 
     return (
         <PublicLayout>
-            <div className="animate-rise-in mx-auto max-w-3xl px-4 py-6">
-                {/* Galería */}
-                {imagenes[imagenActiva] ? (
-                    <button
-                        type="button"
-                        onClick={() => setIsLightboxOpen(true)}
-                        aria-label={`Ampliar la foto de ${producto.nombre}`}
-                        className="block aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl bg-gray-100 ring-1 ring-black/5"
-                    >
-                        <img
-                            {...imagenResponsive(imagenes[imagenActiva].url, "(min-width: 1024px) 50vw, 100vw")}
-                            alt={producto.nombre}
-                            width={800}
-                            height={800}
-                            loading="eager"
-                            fetchPriority="high"
-                            decoding="async"
-                            className="h-full w-full object-contain"
-                        />
-                    </button>
-                ) : (
-                    <div className="flex aspect-square w-full items-center justify-center rounded-3xl bg-gray-100 text-gray-300 ring-1 ring-black/5">
-                        <CakeIcon className="h-16 w-16" />
-                    </div>
-                )}
-
-                {isLightboxOpen && imagenes[imagenActiva] && (
-                    <FotoAmpliada
-                        url={imagenes[imagenActiva].url}
-                        nombre={producto.nombre}
-                        onCerrar={() => setIsLightboxOpen(false)}
-                    />
-                )}
-
-                {imagenes.length > 1 && (
-                    <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-                        {imagenes.map((img, i) => (
+            <div className="animate-rise-in mx-auto max-w-3xl px-4 py-6 lg:max-w-6xl lg:py-10">
+                {/* En computadora: foto a la izquierda, datos y "Cotizar" a la derecha. */}
+                <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-12">
+                    <div>
+                        {/* Galería */}
+                        {imagenes[imagenActiva] ? (
                             <button
-                                key={img.id}
                                 type="button"
-                                onClick={() => setImagenActiva(i)}
-                                aria-label={`Ver foto ${i + 1} de ${imagenes.length}`}
-                                aria-pressed={i === imagenActiva}
-                                className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-2 transition-[box-shadow,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
-                                    i === imagenActiva ? "ring-pink-600" : "ring-transparent"
-                                }`}
+                                onClick={() => setIsLightboxOpen(true)}
+                                aria-label={`Ampliar la foto de ${producto.nombre}`}
+                                className="block aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl bg-gray-100 ring-1 ring-black/5"
                             >
                                 <img
-                                    src={urlVariante(img.url, 400)}
-                                    alt=""
-                                    loading="lazy"
+                                    {...imagenResponsive(imagenes[imagenActiva].url, "(min-width: 1024px) 50vw, 100vw")}
+                                    alt={producto.nombre}
+                                    width={800}
+                                    height={800}
+                                    loading="eager"
+                                    fetchPriority="high"
                                     decoding="async"
-                                    className="h-full w-full object-cover"
+                                    className="h-full w-full object-contain"
                                 />
                             </button>
-                        ))}
-                    </div>
-                )}
+                        ) : (
+                            <div className="flex aspect-square w-full items-center justify-center rounded-3xl bg-gray-100 text-gray-300 ring-1 ring-black/5">
+                                <CakeIcon className="h-16 w-16" />
+                            </div>
+                        )}
 
-                {/* Info */}
-                <div className="mt-5 flex items-start justify-between gap-3">
+                        {isLightboxOpen && imagenes[imagenActiva] && (
+                            <FotoAmpliada
+                                url={imagenes[imagenActiva].url}
+                                nombre={producto.nombre}
+                                onCerrar={() => setIsLightboxOpen(false)}
+                            />
+                        )}
+
+                        {imagenes.length > 1 && (
+                            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                                {imagenes.map((img, i) => (
+                                    <button
+                                        key={img.id}
+                                        type="button"
+                                        onClick={() => setImagenActiva(i)}
+                                        aria-label={`Ver foto ${i + 1} de ${imagenes.length}`}
+                                        aria-pressed={i === imagenActiva}
+                                        className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-2 transition-[box-shadow,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                                            i === imagenActiva ? "ring-pink-600" : "ring-transparent"
+                                        }`}
+                                    >
+                                        <img
+                                            src={urlVariante(img.url, 400)}
+                                            alt=""
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="h-full w-full object-cover"
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">{producto.nombre}</h1>
-                        {(() => {
-                            const TipoIcon = TIPO_PRODUCTO_ICON[producto.tipo];
-                            return (
-                                <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
-                                    <TipoIcon className="h-3.5 w-3.5" />
-                                    {TIPO_PRODUCTO_LABEL[producto.tipo]}
-                                </p>
-                            );
-                        })()}
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                            {producto.tematicas.map((tematica) => (
-                                <span
-                                    key={tematica.id}
-                                    className="rounded-full bg-pink-100 px-2.5 py-1 text-xs font-medium text-pink-800"
-                                >
-                                    {tematica.nombre}
-                                </span>
-                            ))}
-                            {producto.ocasiones.map((ocasion) => (
-                                <span
-                                    key={ocasion.id}
-                                    className="rounded-full bg-brand-purple-100 px-2.5 py-1 text-xs font-medium text-brand-purple-700"
-                                >
-                                    {ocasion.nombre}
-                                </span>
-                            ))}
+                        {/* Info */}
+                        <div className="mt-5 flex items-start lg:mt-0 justify-between gap-3">
+                            <div>
+                                <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">{producto.nombre}</h1>
+                                {(() => {
+                                    const TipoIcon = TIPO_PRODUCTO_ICON[producto.tipo];
+                                    return (
+                                        <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
+                                            <TipoIcon className="h-3.5 w-3.5" />
+                                            {TIPO_PRODUCTO_LABEL[producto.tipo]}
+                                        </p>
+                                    );
+                                })()}
+                                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                    {producto.tematicas.map((tematica) => (
+                                        <span
+                                            key={tematica.id}
+                                            className="rounded-full bg-pink-100 px-2.5 py-1 text-xs font-medium text-pink-800"
+                                        >
+                                            {tematica.nombre}
+                                        </span>
+                                    ))}
+                                    {producto.ocasiones.map((ocasion) => (
+                                        <span
+                                            key={ocasion.id}
+                                            className="rounded-full bg-brand-purple-100 px-2.5 py-1 text-xs font-medium text-brand-purple-700"
+                                        >
+                                            {ocasion.nombre}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={toggleCorazon}
+                                aria-pressed={corazon}
+                                aria-label={corazon ? "Quitar me gusta" : "Me gusta"}
+                                className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-90 active:duration-100 ${
+                                    corazon ? "border-pink-600 bg-pink-50 text-pink-600" : "border-black/10 bg-white text-gray-500"
+                                }`}
+                            >
+                                <HeartIcon className="h-5 w-5" filled={corazon} />
+                                {totalCorazones > 0 && <span className="text-sm font-semibold">{totalCorazones}</span>}
+                            </button>
                         </div>
+
+                        {producto.descripcion && (
+                            <p className="mt-3 text-gray-600 leading-relaxed">{producto.descripcion}</p>
+                        )}
+
+                        {/* Cotizar por WhatsApp — único mecanismo de contacto, nunca precio. Verde de
+                            WhatsApp a propósito (señal de conversión), igual que en la landing. */}
+                        <button
+                            type="button"
+                            onClick={() => setCotizando(true)}
+                            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 py-3.5 text-base font-semibold text-white shadow-md shadow-emerald-700/20 transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100"
+                        >
+                            <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
+                            Cotizar
+                        </button>
+                        {cotizando && <CotizarDialogo producto={producto} onCerrar={() => setCotizando(false)} />}
+
+                        <ComoPedir className="mt-10" />
                     </div>
-
-                    <button
-                        type="button"
-                        onClick={toggleCorazon}
-                        aria-pressed={corazon}
-                        aria-label={corazon ? "Quitar me gusta" : "Me gusta"}
-                        className={`flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-90 active:duration-100 ${
-                            corazon ? "border-pink-600 bg-pink-50 text-pink-600" : "border-black/10 bg-white text-gray-500"
-                        }`}
-                    >
-                        <HeartIcon className="h-5 w-5" filled={corazon} />
-                        {totalCorazones > 0 && <span className="text-sm font-semibold">{totalCorazones}</span>}
-                    </button>
                 </div>
-
-                {producto.descripcion && (
-                    <p className="mt-3 text-gray-600 leading-relaxed">{producto.descripcion}</p>
-                )}
-
-                {/* Cotizar por WhatsApp — único mecanismo de contacto, nunca precio. Verde de
-                    WhatsApp a propósito (señal de conversión), igual que en la landing. */}
-                <button
-                    type="button"
-                    onClick={() => setCotizando(true)}
-                    className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 py-3.5 text-base font-semibold text-white shadow-md shadow-emerald-700/20 transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100"
-                >
-                    <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
-                    Cotizar
-                </button>
-                {cotizando && <CotizarDialogo producto={producto} onCerrar={() => setCotizando(false)} />}
-
-                <ComoPedir className="mt-10" />
 
                 {/* Reseñas: solo si ya hay alguna o si el cliente tiene sesión para dejar la suya */}
                 {!parcial && (resenas.length > 0 || logueado) && (

@@ -66,104 +66,106 @@ export function CalendarioPedidos() {
     const pedidosDelDia = diaSeleccionado ? porDia.get(diaSeleccionado) ?? [] : [];
 
     return (
-        <div className="space-y-4">
-            <div className="flex items-center gap-1">
-                <IconButton onClick={() => cambiarMes(-1)} aria-label="Mes anterior">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M15 18l-6-6 6-6" />
-                    </svg>
-                </IconButton>
-                <p className="min-w-0 flex-1 text-center text-base font-semibold text-gray-800">
-                    {labelMesAncla(ancla.y, ancla.m)}
-                </p>
-                <IconButton onClick={() => cambiarMes(1)} aria-label="Mes siguiente">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M9 18l6-6-6-6" />
-                    </svg>
-                </IconButton>
-            </div>
-
-            <div className="flex gap-1.5">
-                <button
-                    type="button"
-                    onClick={() => setSoloPendientes(true)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
-                        soloPendientes ? "bg-pink-600 text-white" : "bg-gray-100 text-gray-600"
-                    }`}
-                >
-                    Pendientes
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setSoloPendientes(false)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
-                        !soloPendientes ? "bg-pink-600 text-white" : "bg-gray-100 text-gray-600"
-                    }`}
-                >
-                    Todos
-                </button>
-            </div>
-
-            {error && (
-                <div className="bg-red-50 rounded-2xl p-4 text-center">
-                    <p className="text-sm text-red-700">{error}</p>
+        <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0">
+            <div className="space-y-4">
+                <div className="flex items-center gap-1">
+                    <IconButton onClick={() => cambiarMes(-1)} aria-label="Mes anterior">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </IconButton>
+                    <p className="min-w-0 flex-1 text-center text-base font-semibold text-gray-800">
+                        {labelMesAncla(ancla.y, ancla.m)}
+                    </p>
+                    <IconButton onClick={() => cambiarMes(1)} aria-label="Mes siguiente">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M9 18l6-6-6-6" />
+                        </svg>
+                    </IconButton>
                 </div>
-            )}
 
-            {!error && (
-                <div className="animate-rise-in grid grid-cols-7 gap-1">
-                    {DIAS_SEMANA.map((d, i) => (
-                        <p key={i} className="text-center text-xs font-semibold text-gray-600 uppercase pb-1">
-                            {d}
-                        </p>
-                    ))}
+                <div className="flex gap-1.5">
+                    <button
+                        type="button"
+                        onClick={() => setSoloPendientes(true)}
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                            soloPendientes ? "bg-pink-600 text-white" : "bg-gray-100 text-gray-600"
+                        }`}
+                    >
+                        Pendientes
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setSoloPendientes(false)}
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                            !soloPendientes ? "bg-pink-600 text-white" : "bg-gray-100 text-gray-600"
+                        }`}
+                    >
+                        Todos
+                    </button>
+                </div>
 
-                    {loading &&
-                        grid.map((_, i) => <Skeleton key={i} className="aspect-square rounded-xl" />)}
+                {error && (
+                    <div className="bg-red-50 rounded-2xl p-4 text-center">
+                        <p className="text-sm text-red-700">{error}</p>
+                    </div>
+                )}
 
-                    {!loading &&
-                        grid.map((celda, i) => {
-                            if (!celda) return <div key={i} />;
-                            const pedidosDia = porDia.get(celda.fechaKey) ?? [];
-                            const esHoy = celda.fechaKey === hoyKey;
-                            const llena = llenas.has(celda.fechaKey);
-                            const seleccionado = celda.fechaKey === diaSeleccionado;
+                {!error && (
+                    <div className="animate-rise-in grid grid-cols-7 gap-1">
+                        {DIAS_SEMANA.map((d, i) => (
+                            <p key={i} className="text-center text-xs font-semibold text-gray-600 uppercase pb-1">
+                                {d}
+                            </p>
+                        ))}
 
-                            return (
-                                <button
-                                    key={celda.fechaKey}
-                                    aria-pressed={seleccionado}
-                                    aria-label={`${formatFechaSelectorLabel(celda.fechaKey)}, ${pedidosDia.length} pedido${pedidosDia.length !== 1 ? "s" : ""}${llena ? ", lleno" : ""}`}
-                                    type="button"
-                                    onClick={() =>
-                                        setDiaSeleccionado((actual) =>
-                                            actual === celda.fechaKey ? null : celda.fechaKey
-                                        )
-                                    }
-                                    className={`aspect-square rounded-xl border p-1 flex flex-col items-center justify-center gap-0.5 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
-                                        seleccionado
-                                            ? "border-pink-500 bg-pink-50"
-                                            : esHoy
-                                                ? "border-pink-200 bg-white"
-                                                : "border-gray-100 bg-white"
-                                    }`}
-                                >
-                                    <span className={`text-sm ${esHoy ? "font-bold text-pink-600" : "text-gray-700"}`}>
-                                        {celda.dia}
-                                    </span>
-                                    {llena && <span className="text-[11px] font-semibold leading-none text-red-700">Lleno</span>}
-                                    {pedidosDia.length > 0 && (
-                                        <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-pink-600 px-1 text-[10px] font-semibold text-white">
-                                            {pedidosDia.length}
+                        {loading &&
+                            grid.map((_, i) => <Skeleton key={i} className="aspect-square rounded-xl" />)}
+
+                        {!loading &&
+                            grid.map((celda, i) => {
+                                if (!celda) return <div key={i} />;
+                                const pedidosDia = porDia.get(celda.fechaKey) ?? [];
+                                const esHoy = celda.fechaKey === hoyKey;
+                                const llena = llenas.has(celda.fechaKey);
+                                const seleccionado = celda.fechaKey === diaSeleccionado;
+
+                                return (
+                                    <button
+                                        key={celda.fechaKey}
+                                        aria-pressed={seleccionado}
+                                        aria-label={`${formatFechaSelectorLabel(celda.fechaKey)}, ${pedidosDia.length} pedido${pedidosDia.length !== 1 ? "s" : ""}${llena ? ", lleno" : ""}`}
+                                        type="button"
+                                        onClick={() =>
+                                            setDiaSeleccionado((actual) =>
+                                                actual === celda.fechaKey ? null : celda.fechaKey
+                                            )
+                                        }
+                                        className={`aspect-square rounded-xl border p-1 flex flex-col items-center justify-center gap-0.5 transition-[background-color,border-color,transform] duration-150 ease-out active:scale-95 active:duration-100 ${
+                                            seleccionado
+                                                ? "border-pink-500 bg-pink-50"
+                                                : esHoy
+                                                    ? "border-pink-200 bg-white"
+                                                    : "border-gray-100 bg-white"
+                                        }`}
+                                    >
+                                        <span className={`text-sm ${esHoy ? "font-bold text-pink-600" : "text-gray-700"}`}>
+                                            {celda.dia}
                                         </span>
-                                    )}
-                                </button>
-                            );
-                        })}
-                </div>
-            )}
+                                        {llena && <span className="text-[11px] font-semibold leading-none text-red-700">Lleno</span>}
+                                        {pedidosDia.length > 0 && (
+                                            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-pink-600 px-1 text-[10px] font-semibold text-white">
+                                                {pedidosDia.length}
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
+                    </div>
+                )}
+            </div>
 
             {diaSeleccionado && (
                 <section className="animate-rise-in space-y-2">

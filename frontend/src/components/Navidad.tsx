@@ -101,17 +101,7 @@ export function NieveNavidad() {
     );
 }
 
-/** Píldora corta de temporada para el hero de la landing. */
-export function AvisoNavidad() {
-    return (
-        <p className="inline-flex items-center gap-2 rounded-full bg-red-50 px-3.5 py-1.5 text-sm font-medium text-red-800 ring-1 ring-red-600/15">
-            <EstrellaIcon className="h-4 w-4 text-amber-500" />
-            Felices fiestas · Pide tu pastel navideño
-        </p>
-    );
-}
-
-function EstrellaIcon({ className = "" }: { className?: string }) {
+export function EstrellaIcon({ className = "" }: { className?: string }) {
     return (
         <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />

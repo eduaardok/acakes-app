@@ -91,7 +91,7 @@ export function SistemaLayout({ children }: { children: React.ReactNode }) {
                             variant="secondary"
                             size="sm"
                             onClick={() => navigate("/panel")}
-                            className="shrink-0"
+                            className="shrink-0 lg:hidden"
                             aria-label="Volver al Panel"
                         >
                             <CakeIcon className="h-4 w-4" />

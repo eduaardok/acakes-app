@@ -20,7 +20,7 @@ export function ProductosParecidos({ productoId }: { productoId: number }) {
 
     if (productos.length === 0) return null;
     return (
-        <section className="mt-12" aria-labelledby="parecidos">
+        <section className="mt-12 lg:mt-16" aria-labelledby="parecidos">
             <div className="flex items-baseline justify-between gap-3">
                 <h2 id="parecidos" className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">
                     También te puede gustar

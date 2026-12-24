@@ -16,7 +16,7 @@ export default function Productos() {
     return (
         <div>
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
+                <div className="max-w-lg lg:max-w-[62rem] mx-auto flex items-center justify-between gap-2">
                     <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Productos</h1>
                     <div className="flex items-center gap-1">
                         <IconButton
@@ -62,10 +62,10 @@ export default function Productos() {
                 </div>
             </header>
 
-            <main className="px-4 py-4 max-w-lg mx-auto">
+            <main className="px-4 py-4 max-w-lg lg:max-w-5xl mx-auto">
                 <InteresCatalogo />
                 {loading && productos.length === 0 && (
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-5">
                         {[1, 2, 3, 4].map((i) => (
                             <div key={i} className="bg-white rounded-2xl ring-1 ring-black/5 overflow-hidden">
                                 <Skeleton className="h-28 w-full rounded-none" />
@@ -96,14 +96,14 @@ export default function Productos() {
                         <p className="text-sm text-gray-500 font-medium uppercase tracking-wide px-1">
                             {total} producto{total !== 1 ? "s" : ""}
                         </p>
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-5">
                             {productos.map((p) => (
                                 <button
                                     key={p.id}
                                     onClick={() => navigate(`/panel/productos/${p.id}`)}
                                     className="text-left bg-white rounded-2xl ring-1 ring-black/5 overflow-hidden transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
                                 >
-                                    <div className="relative h-28 w-full bg-gray-100 flex items-center justify-center overflow-hidden">
+                                    <div className="relative h-28 w-full lg:h-44 bg-gray-100 flex items-center justify-center overflow-hidden">
                                         {p.imagenes[0] ? (
                                             <img
                                                 src={urlVariante(p.imagenes[0].url, 400)}

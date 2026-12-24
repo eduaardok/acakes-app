@@ -203,13 +203,13 @@ export default function Cuenta() {
     return (
         <div>
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900 max-w-lg mx-auto">Mi cuenta</h1>
-                <p className="text-sm text-gray-500 max-w-lg mx-auto mt-0.5">
+                <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900 max-w-lg lg:max-w-[40rem] mx-auto">Mi cuenta</h1>
+                <p className="text-sm text-gray-500 max-w-lg lg:max-w-[40rem] mx-auto mt-0.5">
                     Datos de acceso a la app
                 </p>
             </header>
 
-            <main className="px-4 py-6 max-w-lg mx-auto space-y-6">
+            <main className="px-4 py-6 max-w-lg lg:max-w-2xl mx-auto space-y-6">
                 {cargandoPerfil && (
                     <div className="space-y-3">
                         <Skeleton className="h-28 rounded-2xl" />

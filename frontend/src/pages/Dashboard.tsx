@@ -12,6 +12,7 @@ import {
     labelMesAncla,
 } from "../lib/fechasPeriodo";
 import { PedidoCard } from "../components/PedidoCard";
+import { REJILLA_PEDIDOS } from "../lib/rejillas";
 import { ProximosPedidos } from "../components/ProximosPedidos";
 import { CalendarioPedidos } from "../components/CalendarioPedidos";
 import { usePageTitle } from "../hooks/usePageTitle";
@@ -132,7 +133,7 @@ export default function Dashboard() {
     return (
         <div>
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
-                <div className="max-w-lg mx-auto">
+                <div className="max-w-lg lg:max-w-[62rem] mx-auto">
                     <div className="flex items-center justify-between">
                         <h1 className="text-2xl font-bold tracking-[-0.01em] text-gray-900">Pedidos</h1>
                         <div className="flex items-center gap-1">
@@ -150,7 +151,7 @@ export default function Dashboard() {
                         </div>
                     </div>
 
-                    <div className="mt-3 flex rounded-xl bg-gray-100 p-1">
+                    <div className="mt-3 flex rounded-xl bg-gray-100 p-1 lg:max-w-lg">
                         <button
                             type="button"
                             onClick={() => setVista("proximos")}
@@ -190,7 +191,7 @@ export default function Dashboard() {
                     </div>
 
                     {vista === "listado" && (
-                        <div className="mt-3 space-y-3">
+                        <div className="mt-3 space-y-3 lg:max-w-lg">
                             <div className="flex flex-wrap gap-1.5">
                                 {(
                                     [
@@ -266,7 +267,7 @@ export default function Dashboard() {
                 </div>
             </header>
 
-            <main className="px-4 py-4 max-w-lg mx-auto">
+            <main className="px-4 py-4 max-w-lg lg:max-w-5xl mx-auto">
                 {vista === "calendario" && <CalendarioPedidos />}
 
                 {vista !== "calendario" && loading && (
@@ -334,15 +335,17 @@ export default function Dashboard() {
 
                 {vista === "listado" && !loading && !error && pedidos.length > 0 && (
                     <div className="space-y-3">
-                        {pedidos.map((pedido, i) => (
-                            <PedidoCard
-                                key={pedido.id}
-                                pedido={pedido}
-                                onClick={() => navigate(`/panel/pedidos/${pedido.id}`)}
-                                mostrarFechaDeEntrega={listadoPeriodo !== "día"}
-                                animationDelayMs={Math.min(i, 8) * 35}
-                            />
-                        ))}
+                        <div className={REJILLA_PEDIDOS}>
+                            {pedidos.map((pedido, i) => (
+                                <PedidoCard
+                                    key={pedido.id}
+                                    pedido={pedido}
+                                    onClick={() => navigate(`/panel/pedidos/${pedido.id}`)}
+                                    mostrarFechaDeEntrega={listadoPeriodo !== "día"}
+                                    animationDelayMs={Math.min(i, 8) * 35}
+                                />
+                            ))}
+                        </div>
 
                         {listado.hayMas && (
                             <div className="pt-1 flex justify-center">

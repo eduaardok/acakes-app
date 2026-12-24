@@ -44,7 +44,7 @@ export default function Clientes() {
         <div>
             {/* Header */}
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                <div className="max-w-lg mx-auto">
+                <div className="max-w-lg lg:max-w-[62rem] mx-auto">
                     <div className="flex items-center justify-between gap-2 mb-3">
                         <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Clientes</h1>
                         <IconButton
@@ -73,12 +73,12 @@ export default function Clientes() {
                         onChange={(e) => setQ(e.target.value)}
                         aria-label="Buscar cliente por nombre o teléfono"
                         placeholder="Buscar por nombre o teléfono..."
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-gray-50"
+                        className="w-full border border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-gray-50 lg:max-w-lg"
                     />
                 </div>
             </header>
 
-            <main className="px-4 py-4 max-w-lg mx-auto">
+            <main className="px-4 py-4 max-w-lg lg:max-w-5xl mx-auto">
 
                 {/* Carga inicial */}
                 {loading && clientes.length === 0 && (
@@ -132,21 +132,26 @@ export default function Clientes() {
                                 ))}
                             </div>
                         </div>
-                        {grupos.map((g) => (
-                            <section key={g.letra} aria-label={g.letra || undefined} className="space-y-2">
-                                {g.letra && <h2 className="px-1 pt-1 text-base font-bold text-pink-700">{g.letra}</h2>}
-                                {g.clientes.map((c) => (
-                                    <button
-                                        key={c.id}
-                                        onClick={() => navigate(`/panel/clientes/${c.id}`)}
-                                        className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
-                                    >
-                                        <p className="font-semibold text-gray-900">{c.nombre}</p>
-                                        <p className="text-sm text-gray-500 mt-0.5">{formatoTelefono(c.telefono)}</p>
-                                    </button>
-                                ))}
-                            </section>
-                        ))}
+                        {/* En computadora las letras llenan dos o tres columnas, de arriba hacia abajo. */}
+                        <div className={`space-y-3 lg:space-y-0 ${orden === "nombre" ? "lg:columns-2 lg:gap-4 xl:columns-3" : ""}`}>
+                            {grupos.map((g) => (
+                                <section key={g.letra} aria-label={g.letra || undefined} className="space-y-2 lg:mb-4 lg:break-inside-avoid">
+                                    {g.letra && <h2 className="px-1 pt-1 text-base font-bold text-pink-700">{g.letra}</h2>}
+                                    <div className={`grid grid-cols-1 gap-2 ${g.letra ? "" : "lg:grid-cols-2 xl:grid-cols-3"}`}>
+                                        {g.clientes.map((c) => (
+                                            <button
+                                                key={c.id}
+                                                onClick={() => navigate(`/panel/clientes/${c.id}`)}
+                                                className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
+                                            >
+                                                <p className="font-semibold text-gray-900">{c.nombre}</p>
+                                                <p className="text-sm text-gray-500 mt-0.5">{formatoTelefono(c.telefono)}</p>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </section>
+                            ))}
+                        </div>
 
                         {hayMas && (
                             <div className="pt-1 flex justify-center">

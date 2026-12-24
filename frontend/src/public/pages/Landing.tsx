@@ -13,7 +13,8 @@ import { useInView } from "../../hooks/useInView";
 import type { ProductoResumen } from "../hooks/useCatalogo";
 import { CakeIcon, MapPinIcon, PaletteIcon } from "../../components/icons";
 import { imagenResponsive } from "../../lib/imagen";
-import { AvisoNavidad, NieveNavidad } from "../../components/Navidad";
+import { EnlaceNavidad } from "../components/EnlaceNavidad";
+import { NieveNavidad } from "../../components/Navidad";
 import { esTemporadaNavidad } from "../../lib/temporada";
 import { NEGOCIO_LEMA } from "../../negocio";
 
@@ -89,7 +90,7 @@ export default function Landing() {
                     <div className="animate-fade-left reduced-fade relative z-10">
                         {navidad && (
                             <div className="mb-5">
-                                <AvisoNavidad />
+                                <EnlaceNavidad />
                             </div>
                         )}
                         {NEGOCIO_LEMA && (
@@ -148,7 +149,7 @@ export default function Landing() {
                             </g>
                         </svg>
 
-                        {loading && <Skeleton className="aspect-[4/5] rounded-[2rem]" />}
+                        {loading && <Skeleton className="aspect-[4/5] lg:mx-auto lg:h-[min(40rem,calc(100dvh-10rem))] lg:min-h-[24rem] lg:max-w-full rounded-[2rem]" />}
 
                         {/* Superficie grande = material "grueso": sombra profunda y difusa +
                             hairline de contorno, sin marco blanco. El hover es contenido
@@ -156,7 +157,7 @@ export default function Landing() {
                         {!loading && heroProducto && (
                             <Link
                                 to={`/producto/${heroProducto.id}`}
-                                className="group block aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl shadow-gray-900/15 ring-1 ring-black/5 transition-transform duration-300 ease-out hover:scale-[1.01] active:scale-[0.99] active:duration-100"
+                                className="group block aspect-[4/5] lg:mx-auto lg:h-[min(40rem,calc(100dvh-10rem))] lg:min-h-[24rem] lg:max-w-full overflow-hidden rounded-[2rem] shadow-2xl shadow-gray-900/15 ring-1 ring-black/5 transition-transform duration-300 ease-out hover:scale-[1.01] active:scale-[0.99] active:duration-100"
                             >
                                 <img
                                     {...imagenResponsive(heroProducto.imagenes[0].url, "(min-width: 1024px) 40vw, 100vw")}

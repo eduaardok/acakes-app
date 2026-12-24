@@ -110,9 +110,9 @@ export default function DetalleCliente() {
         return (
             <div className="min-h-dvh bg-gray-50">
                 <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                    <Skeleton className="h-6 w-32 max-w-lg mx-auto" />
+                    <Skeleton className="h-6 w-32 max-w-lg lg:max-w-[62rem] mx-auto" />
                 </header>
-                <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
+                <main className="px-4 py-6 max-w-lg lg:max-w-5xl mx-auto space-y-4">
                     <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
                         <Skeleton className="h-5 w-1/2" />
                         <Skeleton className="h-4 w-1/3" />
@@ -143,7 +143,7 @@ export default function DetalleCliente() {
         <div className="min-h-dvh bg-gray-50">
             {/* Header */}
             <header className="material-chrome material-chrome-top sticky top-0 z-10 px-4 py-4">
-                <div className="flex items-center gap-3 max-w-lg mx-auto">
+                <div className="flex items-center gap-3 max-w-lg lg:max-w-[62rem] mx-auto">
                     <IconButton onClick={() => navigate(-1)} className="-ml-2" aria-label="Volver">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                              viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -155,7 +155,7 @@ export default function DetalleCliente() {
                 </div>
             </header>
 
-            <main className="px-4 py-6 max-w-lg mx-auto space-y-4">
+            <main className="px-4 py-6 max-w-lg lg:max-w-5xl mx-auto space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
 
                 {/* Card: Info del cliente */}
                 <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-2">
@@ -284,127 +284,129 @@ export default function DetalleCliente() {
                     </div>
                 </div>
 
-                {/* Historial de pedidos */}
-                <section className="space-y-2">
-                    <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1">
-                        Historial de pedidos
-                    </p>
-                    {cliente.pedidos.length === 0 ? (
-                        <p className="text-sm text-gray-500 px-1">Sin pedidos aún</p>
-                    ) : (
-                        <div className="space-y-2">
-                            {cliente.pedidos.map((p) => (
-                                <button
-                                    key={p.id}
-                                    onClick={() => navigate(`/panel/pedidos/${p.id}`)}
-                                    className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
-                                >
-                                    <div className="flex justify-between items-start gap-2">
-                                        <p className="text-sm text-gray-900 flex-1 truncate">{p.descripcion}</p>
-                                        <p className="text-sm font-semibold text-gray-900 shrink-0">
-                                            {SIMBOLO_MONEDA}{Number(p.precio).toFixed(2)}
-                                        </p>
-                                    </div>
-                                    <div className="flex justify-between items-center mt-1">
-                                        <p className="text-sm text-gray-500">{formatFecha(p.fechaEntrega)}</p>
-                                        <span className={`text-sm font-medium px-2 py-0.5 rounded-full ${ESTADO_CONFIG[p.estado].bg} ${ESTADO_CONFIG[p.estado].text}`}>
-                                            {ESTADO_CONFIG[p.estado].label}
-                                        </span>
-                                    </div>
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                </section>
-
-                {/* Observaciones */}
-                <section className="space-y-2">
-                    <div className="flex items-center justify-between px-1">
-                        <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                            Observaciones
+                <div className="space-y-4">
+                    {/* Historial de pedidos */}
+                    <section className="space-y-2">
+                        <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1">
+                            Historial de pedidos
                         </p>
-                        {!mostrarForm && (
-                            <button
-                                onClick={() => setMostrarForm(true)}
-                                className="text-sm font-medium text-pink-700"
-                            >
-                                + Agregar
-                            </button>
-                        )}
-                    </div>
-
-                    {/* Form de nueva observación */}
-                    {mostrarForm && (
-                        <div className="bg-pink-50 border border-pink-100 rounded-2xl p-4 space-y-3">
-                            <select
-                                aria-label="Tipo de observación"
-                                value={tipo}
-                                onChange={(e) => setTipo(e.target.value as TipoObservacion)}
-                                className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-600/25"
-                            >
-                                <option value="POSITIVA">Positiva</option>
-                                <option value="PAGO_TARDIO">Pago tardío</option>
-                                <option value="NO_RETIRO">No retiró</option>
-                                <option value="CANCELACION_TARDE">Canceló tarde</option>
-                                <option value="OTRO">Otro</option>
-                            </select>
-                            <textarea
-                                value={descripcion}
-                                onChange={(e) => setDescripcion(e.target.value)}
-                                aria-label="Descripción de la observación"
-                                placeholder="Descripción de la observación..."
-                                rows={3}
-                                className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
-                            />
-                            {errorForm && <p className="text-sm text-red-700">{errorForm}</p>}
-                            <div className="flex gap-2">
-                                <Button
-                                    type="button"
-                                    variant="secondary"
-                                    size="sm"
-                                    className="flex-1"
-                                    onClick={() => { setMostrarForm(false); setErrorForm(null); }}
-                                >
-                                    Cancelar
-                                </Button>
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    className="flex-1"
-                                    onClick={handleGuardarObservacion}
-                                    loading={guardando}
-                                >
-                                    {guardando ? "Guardando..." : "Guardar"}
-                                </Button>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Lista de observaciones */}
-                    {cliente.observaciones.length === 0 && !mostrarForm ? (
-                        <p className="text-sm text-gray-500 px-1">Sin observaciones</p>
-                    ) : (
-                        <div className="space-y-2">
-                            {cliente.observaciones.map((o) => {
-                                const cfg = obsConfig[o.tipo];
-                                return (
-                                    <div key={o.id} className="bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3">
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <span className={`text-sm font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
-                                                {cfg.label}
-                                            </span>
-                                            {o.autoGenerada && (
-                                                <span className="text-sm text-gray-600">automática</span>
-                                            )}
+                        {cliente.pedidos.length === 0 ? (
+                            <p className="text-sm text-gray-500 px-1">Sin pedidos aún</p>
+                        ) : (
+                            <div className="space-y-2">
+                                {cliente.pedidos.map((p) => (
+                                    <button
+                                        key={p.id}
+                                        onClick={() => navigate(`/panel/pedidos/${p.id}`)}
+                                        className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
+                                    >
+                                        <div className="flex justify-between items-start gap-2">
+                                            <p className="text-sm text-gray-900 flex-1 truncate">{p.descripcion}</p>
+                                            <p className="text-sm font-semibold text-gray-900 shrink-0">
+                                                {SIMBOLO_MONEDA}{Number(p.precio).toFixed(2)}
+                                            </p>
                                         </div>
-                                        <p className="text-sm text-gray-700">{o.descripcion}</p>
-                                        <p className="text-sm text-gray-600 mt-1">{formatFecha(o.fecha)}</p>
-                                    </div>
-                                );
-                            })}
+                                        <div className="flex justify-between items-center mt-1">
+                                            <p className="text-sm text-gray-500">{formatFecha(p.fechaEntrega)}</p>
+                                            <span className={`text-sm font-medium px-2 py-0.5 rounded-full ${ESTADO_CONFIG[p.estado].bg} ${ESTADO_CONFIG[p.estado].text}`}>
+                                                {ESTADO_CONFIG[p.estado].label}
+                                            </span>
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+
+                    {/* Observaciones */}
+                    <section className="space-y-2">
+                        <div className="flex items-center justify-between px-1">
+                            <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                                Observaciones
+                            </p>
+                            {!mostrarForm && (
+                                <button
+                                    onClick={() => setMostrarForm(true)}
+                                    className="text-sm font-medium text-pink-700"
+                                >
+                                    + Agregar
+                                </button>
+                            )}
                         </div>
-                    )}
-                </section>
+
+                        {/* Form de nueva observación */}
+                        {mostrarForm && (
+                            <div className="bg-pink-50 border border-pink-100 rounded-2xl p-4 space-y-3">
+                                <select
+                                    aria-label="Tipo de observación"
+                                    value={tipo}
+                                    onChange={(e) => setTipo(e.target.value as TipoObservacion)}
+                                    className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-600/25"
+                                >
+                                    <option value="POSITIVA">Positiva</option>
+                                    <option value="PAGO_TARDIO">Pago tardío</option>
+                                    <option value="NO_RETIRO">No retiró</option>
+                                    <option value="CANCELACION_TARDE">Canceló tarde</option>
+                                    <option value="OTRO">Otro</option>
+                                </select>
+                                <textarea
+                                    value={descripcion}
+                                    onChange={(e) => setDescripcion(e.target.value)}
+                                    aria-label="Descripción de la observación"
+                                    placeholder="Descripción de la observación..."
+                                    rows={3}
+                                    className="w-full border border-pink-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
+                                />
+                                {errorForm && <p className="text-sm text-red-700">{errorForm}</p>}
+                                <div className="flex gap-2">
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        size="sm"
+                                        className="flex-1"
+                                        onClick={() => { setMostrarForm(false); setErrorForm(null); }}
+                                    >
+                                        Cancelar
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        className="flex-1"
+                                        onClick={handleGuardarObservacion}
+                                        loading={guardando}
+                                    >
+                                        {guardando ? "Guardando..." : "Guardar"}
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Lista de observaciones */}
+                        {cliente.observaciones.length === 0 && !mostrarForm ? (
+                            <p className="text-sm text-gray-500 px-1">Sin observaciones</p>
+                        ) : (
+                            <div className="space-y-2">
+                                {cliente.observaciones.map((o) => {
+                                    const cfg = obsConfig[o.tipo];
+                                    return (
+                                        <div key={o.id} className="bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3">
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <span className={`text-sm font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
+                                                    {cfg.label}
+                                                </span>
+                                                {o.autoGenerada && (
+                                                    <span className="text-sm text-gray-600">automática</span>
+                                                )}
+                                            </div>
+                                            <p className="text-sm text-gray-700">{o.descripcion}</p>
+                                            <p className="text-sm text-gray-600 mt-1">{formatFecha(o.fecha)}</p>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </section>
+                </div>
 
                 <div className="h-6" />
             </main>

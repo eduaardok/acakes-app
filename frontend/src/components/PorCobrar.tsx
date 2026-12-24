@@ -87,7 +87,7 @@ export function PorCobrar() {
                         <h2 className="text-xl font-bold tracking-[-0.01em] text-gray-900">{g.titulo}</h2>
                         <span className="text-base font-semibold text-gray-700 tabular-nums">{formatoDinero(g.total)}</span>
                     </div>
-                    <ul className="space-y-3">
+                    <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
                         {g.pedidos.map((p) => {
                             const url = whatsappClienteUrl(p.cliente.telefono, mensajeSaldo(p));
                             return (

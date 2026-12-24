@@ -8,6 +8,7 @@ import {
     type PedidoHoy,
 } from "../hooks/usePedidosHoy";
 import { PedidoCard } from "./PedidoCard";
+import { REJILLA_PEDIDOS } from "../lib/rejillas";
 
 interface Props {
     pedidos: PedidoHoy[];
@@ -89,14 +90,16 @@ export function ProximosPedidos({ pedidos, despues, onVerCalendario }: Props) {
                             Nada pendiente
                         </p>
                     ) : (
-                        g.pedidos.map((p) => (
-                            <PedidoCard
-                                key={p.id}
-                                pedido={p}
-                                mostrarFechaDeEntrega={g.clave === "atrasados"}
-                                onClick={() => navigate(`/panel/pedidos/${p.id}`)}
-                            />
-                        ))
+                        <div className={REJILLA_PEDIDOS}>
+                            {g.pedidos.map((p) => (
+                                <PedidoCard
+                                    key={p.id}
+                                    pedido={p}
+                                    mostrarFechaDeEntrega={g.clave === "atrasados"}
+                                    onClick={() => navigate(`/panel/pedidos/${p.id}`)}
+                                />
+                            ))}
+                        </div>
                     )}
                 </section>
             ))}

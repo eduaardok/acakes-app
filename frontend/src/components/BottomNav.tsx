@@ -2,6 +2,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { ShieldIcon } from "./icons";
 import { esSystemAdmin } from "../lib/authAdmin";
 import { GuirnaldaNavidad } from "./Navidad";
+import { Button } from "./Button";
+import { NEGOCIO_NOMBRE } from "../negocio";
 import { esTemporadaNavidad } from "../lib/temporada";
 
 const iconWrap =
@@ -128,8 +130,16 @@ const itemSistema = {
 } as const;
 
 const itemBtn =
-    "flex min-h-[4rem] min-w-0 w-full flex-col items-center justify-center gap-0.5 px-0 py-2 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-[color,transform] duration-200 ease-out active:scale-95 active:duration-100";
+    "flex min-h-[4rem] min-w-0 w-full flex-col items-center justify-center gap-0.5 px-0 py-2 touch-manipulation [-webkit-tap-highlight-color:transparent] transition-[color,transform] duration-200 ease-out active:scale-95 active:duration-100 lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:active:scale-100";
 
+// "Pedidos" es la raíz del panel: su sección incluye /panel/pedidos/…
+function estaActiva(path: string, pathname: string): boolean {
+    if (path === "/panel") return pathname === path || pathname.startsWith("/panel/pedidos/");
+    if (path === "/panel/productos" && pathname === "/panel/categorias") return true;
+    return pathname === path || pathname.startsWith(`${path}/`);
+}
+
+/** Menú del panel: barra inferior en el celular y columna a la izquierda en computadora (lg). */
 export function BottomNav() {
     const navigate = useNavigate();
     const { pathname } = useLocation();
@@ -139,28 +149,30 @@ export function BottomNav() {
     const items = esSystemAdmin() ? [...navItems, itemSistema] : navItems;
 
     return (
-        <nav className="material-chrome material-chrome-bottom fixed bottom-0 left-0 right-0 z-20 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <nav className="material-chrome material-chrome-bottom fixed bottom-0 left-0 right-0 z-20 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:right-auto lg:top-0 lg:w-56 lg:border-r lg:border-black/10 lg:px-3 lg:py-5 lg:before:hidden"
+            aria-label="Panel">
             {/* Luces sobre el borde superior de la nav, solo en temporada (se apagan solas el 7 de enero) */}
-            {esTemporadaNavidad() && <GuirnaldaNavidad className="absolute inset-x-0 bottom-full" />}
+            {esTemporadaNavidad() && <GuirnaldaNavidad className="absolute inset-x-0 bottom-full lg:hidden" />}
+            <div className="hidden space-y-5 pb-4 lg:block">
+                <img src="/wordmark-184.webp" alt={NEGOCIO_NOMBRE} width={76} height={40} className="ml-3 h-10 w-auto" />
+                <Button type="button" size="sm" fullWidth onClick={() => navigate("/panel/pedidos/nuevo")}>
+                    + Nuevo pedido
+                </Button>
+            </div>
             <div
-                className={`mx-auto grid w-full max-w-lg ${
+                className={`mx-auto grid w-full max-w-lg lg:grid-cols-1 lg:gap-1 ${
                     items.length === 6 ? "grid-cols-6" : "grid-cols-5"
                 }`}
             >
                 {items.map((item) => {
-                    // La mayoría son rutas exactas; "Productos" también cubre sus
-                    // subrutas (/nuevo, /:id) para que el ítem quede activo ahí.
-                    const active =
-                        item.path === "/panel/productos" || item.path === "/panel/sistema"
-                            ? pathname === item.path || pathname.startsWith(`${item.path}/`)
-                            : pathname === item.path;
+                    const active = estaActiva(item.path, pathname);
                     return (
                         <button
                             key={item.path}
                             type="button"
                             onClick={() => navigate(item.path)}
                             className={`${itemBtn} ${
-                                active ? "text-pink-700" : "text-gray-500"
+                                active ? "text-pink-700 lg:bg-pink-50" : "text-gray-500 lg:text-gray-700 lg:hover:bg-black/5"
                             }`}
                             aria-current={active ? "page" : undefined}
                         >
@@ -169,7 +181,7 @@ export function BottomNav() {
                             >
                                 {item.icon}
                             </span>
-                            <span className="w-full min-w-0 truncate px-0 text-center text-xs font-medium leading-tight tracking-tight">
+                            <span className="w-full min-w-0 truncate px-0 text-center text-xs font-medium leading-tight tracking-tight lg:text-left lg:text-base lg:font-semibold lg:tracking-normal">
                                 {item.label}
                             </span>
                         </button>
