@@ -1,6 +1,6 @@
 import { Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
-import { Prisma, EstadoPedido, TipoProducto } from '@prisma/client'
+import { Prisma, EstadoPedido, TipoProducto, type Pedido } from '@prisma/client'
 import { esTransicionValida } from '../lib/transiciones'
 import { claveDiaLocal, formatearFechaNegocio, offsetNegocioMin, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
 import { resumirCobros } from '../lib/cobros'
@@ -470,7 +470,7 @@ export const updateEstadoPedido = conPagoInvalido(async (req, res) => {
             // Condicionado al estado leído: dos toques seguidos no lo entregan dos veces.
             const { count } = await tx.pedido.updateMany({
                 where: { id: pedido.id, estado: pedido.estado },
-                data: { estado: 'ENTREGADO', estadoAntesDeEntregar: pedido.estado },
+                data: { estado: 'ENTREGADO', estadoAntesDeCerrar: pedido.estado },
             })
             if (count === 0) throw new PagoInvalido('El pedido cambió. Vuelve a abrirlo', 409)
             if (detalle) await agregarPago(tx, pedido.id, null, detalle)
@@ -482,7 +482,11 @@ export const updateEstadoPedido = conPagoInvalido(async (req, res) => {
 
     const cambio = prisma.pedido.update({
         where: { id: Number(id) },
-        data: { estado: estado as EstadoPedido },
+        data: {
+            estado: estado as EstadoPedido,
+            // Cancelado y No retirado cierran el pedido: se recuerda de dónde venía.
+            estadoAntesDeCerrar: ESTADOS_CERRADOS.includes(estado) ? pedido.estado : null
+        },
         include: { cliente: true, producto: true }
     })
 
@@ -499,7 +503,7 @@ export const updateEstadoPedido = conPagoInvalido(async (req, res) => {
             data: {
                 clienteId: pedido.clienteId,
                 tipo: 'NO_RETIRO',
-                descripcion: `Pedido #${pedido.id} no fue retirado. Entrega programada: ${formatearFechaNegocio(pedido.fechaEntrega)}`,
+                descripcion: `${inicioAvisoNoRetiro(pedido.id)} Entrega programada: ${formatearFechaNegocio(pedido.fechaEntrega)}`,
                 autoGenerada: true
             }
         })
@@ -508,25 +512,44 @@ export const updateEstadoPedido = conPagoInvalido(async (req, res) => {
     res.json(pedidoActualizado)
 })
 
-// POST /pedidos/:id/deshacer-entrega — vuelve al estado que tenía. Los pagos no se tocan.
-export async function deshacerEntrega(req: Request, res: Response) {
-    const id = Number(req.params.id) || 0
-    const pedido = await prisma.pedido.findUnique({ where: { id } })
-    if (!pedido) {
-        res.status(404).json({ message: 'Pedido no encontrado' })
-        return
-    }
-    if (pedido.estado !== 'ENTREGADO') {
-        res.status(400).json({ message: 'El pedido no está entregado' })
-        return
-    }
-    // Los entregados antes de que existiera el campo vuelven a Confirmado.
-    res.json(await prisma.pedido.update({
-        where: { id },
-        data: { estado: pedido.estadoAntesDeEntregar ?? 'CONFIRMADO', estadoAntesDeEntregar: null },
-        include: { cliente: true, producto: true, ...incluirPagos },
-    }))
+/** Con esto empieza la observación automática de No retirado; reabrir la busca por aquí. */
+const inicioAvisoNoRetiro = (pedidoId: number) => `Pedido #${pedidoId} no fue retirado.`
+
+/** A qué estado vuelve un pedido cerrado. Los cerrados antes de guardarlo se deducen por el abono. */
+function estadoAlReabrir(pedido: Pedido): EstadoPedido {
+    if (pedido.estadoAntesDeCerrar) return pedido.estadoAntesDeCerrar
+    return pedido.estado === 'CANCELADO' && pedido.abono.isZero() ? 'BORRADOR' : 'CONFIRMADO'
 }
+
+// POST /pedidos/:id/reabrir — deshace entregado, cancelado o no retirado: vuelve al estado que
+// tenía. Los pagos no se tocan. `/deshacer-entrega` es el nombre anterior, para paneles ya abiertos.
+export const reabrirPedido = conPagoInvalido(async (req, res) => {
+    const id = Number(req.params.id) || 0
+    const reabierto = await prisma.$transaction(async (tx) => {
+        const pedido = await tx.pedido.findUnique({ where: { id } })
+        if (!pedido) throw new PagoInvalido('Pedido no encontrado', 404)
+        if (!ESTADOS_CERRADOS.includes(pedido.estado)) throw new PagoInvalido('El pedido no está cerrado')
+
+        const { count } = await tx.pedido.updateMany({
+            where: { id, estado: pedido.estado },
+            data: { estado: estadoAlReabrir(pedido), estadoAntesDeCerrar: null },
+        })
+        if (count === 0) throw new PagoInvalido('El pedido cambió. Vuelve a abrirlo', 409)
+        // El aviso automático en la ficha del cliente era por este error: se va con él.
+        if (pedido.estado === 'NO_RETIRADO') {
+            await tx.observacion.deleteMany({
+                where: {
+                    clienteId: pedido.clienteId,
+                    tipo: 'NO_RETIRO',
+                    autoGenerada: true,
+                    descripcion: { startsWith: inicioAvisoNoRetiro(id) },
+                },
+            })
+        }
+        return tx.pedido.findUnique({ where: { id }, include: { cliente: true, producto: true, ...incluirPagos } })
+    })
+    res.json(reabierto)
+})
 
 // GET /pedidos/ingresos?desde=&hasta= — reporte de ingresos por pedidos ENTREGADOs
 // en el rango de fechaEntrega, con desglose por TipoProducto. Vive en pedidos.controller.ts

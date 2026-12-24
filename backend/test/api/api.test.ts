@@ -283,6 +283,39 @@ test('deshacer la entrega vuelve al estado anterior y conserva los pagos', async
     assert.deepEqual([body.estado, body.abono, body.pagos.length], ['LISTO', '10', 1])
 })
 
+test('reabrir un cancelado o no retirado por error lo devuelve a donde estaba', async () => {
+    const { body: c } = await pedir('POST', '/clientes', { nombre: 'Inés', telefono: '0987000009' })
+    const crear = async (extra: object) => (await pedir('POST', '/pedidos', {
+        clienteId: c.id, descripcion: 'Pastel', precio: 20, fechaEntrega: '2026-10-12T15:00:00-05:00', ...extra,
+    })).body.id as number
+    const cerrar = (id: number, estado: string) => pedir('PATCH', `/pedidos/${id}/estado`, { estado })
+    const reabrir = async (id: number) => (await pedir('POST', `/pedidos/${id}/reabrir`)).body
+
+    const listo = await crear({ abono: 10, metodo: 'EFECTIVO', estado: 'CONFIRMADO' })
+    await cerrar(listo, 'LISTO')
+    await cerrar(listo, 'CANCELADO')
+    const vuelto = await reabrir(listo)
+    assert.deepEqual([vuelto.estado, vuelto.abono, vuelto.pagos.length], ['LISTO', '10', 1])
+    assert.equal((await pedir('POST', `/pedidos/${listo}/reabrir`)).status, 400)
+    assert.equal((await pedir('POST', '/pedidos/999999/reabrir')).status, 404)
+
+    // No retirado: se va solo el aviso de ese pedido, no los demás ni los escritos a mano.
+    const otro = await crear({ estado: 'CONFIRMADO' })
+    await cerrar(listo, 'NO_RETIRADO')
+    await cerrar(otro, 'NO_RETIRADO')
+    await pedir('POST', `/clientes/${c.id}/observaciones`, { tipo: 'NO_RETIRO', descripcion: 'A mano' })
+    assert.equal((await reabrir(listo)).estado, 'LISTO')
+    const avisos = (await pedir('GET', `/clientes/${c.id}`)).body.observaciones.map((o: { descripcion: string }) => o.descripcion)
+    assert.equal(avisos.length, 2)
+    assert.ok(avisos.includes('A mano') && avisos.some((a: string) => a.startsWith(`Pedido #${otro} `)))
+
+    // Cancelados antes de guardar el estado anterior: sin abono, borrador; con abono, confirmado.
+    const viejo = await crear({})
+    await prisma.pedido.updateMany({ where: { id: { in: [viejo, listo] } }, data: { estado: 'CANCELADO', estadoAntesDeCerrar: null } })
+    assert.equal((await reabrir(viejo)).estado, 'BORRADOR')
+    assert.equal((await reabrir(listo)).estado, 'CONFIRMADO')
+})
+
 test('el panel anterior sigue funcionando mientras se despliega el nuevo', async () => {
     const { body: c } = await pedir('POST', '/clientes', { nombre: 'Iván', telefono: '0987000003' })
     const { body: p } = await pedir('POST', '/pedidos', {

@@ -40,6 +40,24 @@ const pasosIntermedios: Partial<Record<EstadoPedido, { label: string; estado: Es
     EN_PROCESO: [{ label: "Pasar a Listo", estado: "LISTO" }],
 };
 
+interface CierreReversible {
+    boton: string;
+    titulo: string;
+    texto: string;
+}
+
+// Un toque equivocado no debe ser definitivo: todo pedido cerrado se puede devolver a como estaba.
+const PAGOS_IGUAL = "El pedido vuelve a la lista de pendientes. Los pagos registrados no cambian.";
+const cierresReversibles: Partial<Record<EstadoPedido, CierreReversible>> = {
+    ENTREGADO: { boton: "Deshacer entrega", titulo: "¿Deshacer la entrega?", texto: PAGOS_IGUAL },
+    CANCELADO: { boton: "Deshacer cancelación", titulo: "¿Recuperar este pedido?", texto: PAGOS_IGUAL },
+    NO_RETIRADO: {
+        boton: "Sí lo retiró o fue un error",
+        titulo: "¿Deshacer \"No lo retiró\"?",
+        texto: `${PAGOS_IGUAL} También se quita el aviso de la ficha del cliente.`,
+    },
+};
+
 // Estados donde aún tiene sentido ofrecer cancelar
 const puedeCancel = new Set<EstadoPedido>(["BORRADOR", "CONFIRMADO", "EN_PROCESO", "LISTO"]);
 
@@ -158,10 +176,10 @@ export default function DetallePedido() {
         await cambiarEstado("ENTREGADO", cobrarTodo && cobro ? { cobro } : {});
     };
 
-    const deshacerEntrega = async () => {
+    const reabrir = async (cierre: CierreReversible) => {
         const si = await confirmar({
-            titulo: "¿Deshacer la entrega?",
-            texto: "El pedido vuelve a la lista de pendientes. Los pagos registrados no cambian.",
+            titulo: cierre.titulo,
+            texto: cierre.texto,
             confirmar: "Deshacer",
             cancelar: "Volver",
         });
@@ -169,7 +187,7 @@ export default function DetallePedido() {
         setCambiando(true);
         setErrorAccion(null);
         try {
-            await api.post(`/pedidos/${id}/deshacer-entrega`, {});
+            await api.post(`/pedidos/${id}/reabrir`, {});
             await refetch();
         } catch (err) {
             setErrorAccion(err instanceof Error ? err.message : "No se pudo deshacer");
@@ -214,8 +232,9 @@ export default function DetallePedido() {
 
     const config = ESTADO_CONFIG[pedido.estado];
     const accion = siguienteAccion[pedido.estado];
+    const cierre = cierresReversibles[pedido.estado];
     // Al escribir se oculta: con el teclado abierto taparía el campo.
-    const mostrarBarra = !editandoPedido && !editandoPago && (accion !== undefined || errorAccion !== null);
+    const mostrarBarra = !editandoPedido && !editandoPago && !cierre && (accion !== undefined || errorAccion !== null);
     const urlConfirmacion = whatsappClienteUrl(pedido.cliente.telefono, mensajeConfirmado(pedido));
 
     return (
@@ -469,7 +488,7 @@ export default function DetallePedido() {
                             onClick={async () => {
                                 const si = await confirmar({
                                     titulo: "¿El cliente no lo retiró?",
-                                    texto: "Quedará anotado en su ficha y no se puede deshacer.",
+                                    texto: "Quedará anotado en su ficha. Si fue un error, después lo puedes deshacer.",
                                     confirmar: "No lo retiró",
                                     cancelar: "Volver",
                                     destructivo: true,
@@ -491,7 +510,7 @@ export default function DetallePedido() {
                             onClick={async () => {
                                 const si = await confirmar({
                                     titulo: "¿Cancelar este pedido?",
-                                    texto: "No se puede deshacer.",
+                                    texto: "Sale de la lista de pendientes. Si fue un error, después lo puedes deshacer.",
                                     confirmar: "Sí, cancelar",
                                     cancelar: "Volver",
                                     destructivo: true,
@@ -503,18 +522,17 @@ export default function DetallePedido() {
                         </Button>
                     )}
 
-                    {pedido.estado === "ENTREGADO" && (
-                        <Button variant="secondary" size="sm" fullWidth disabled={cambiando} onClick={() => void deshacerEntrega()}>
-                            Deshacer entrega
-                        </Button>
-                    )}
-
-                    {["ENTREGADO", "CANCELADO", "NO_RETIRADO"].includes(pedido.estado) && (
-                        <p className="text-center text-sm text-gray-500 py-1">
-                            El estado del pedido ya no avanza desde aquí; puedes corregir descripción,
-                            precio, fecha o notas con &quot;Editar detalles del pedido&quot; si hubo un
-                            error al registrar.
-                        </p>
+                    {cierre && (
+                        <div className="space-y-2">
+                            {errorAccion && (
+                                <p role="alert" className="rounded-xl bg-red-50 p-3 text-center text-base text-red-700">
+                                    {errorAccion}
+                                </p>
+                            )}
+                            <Button variant="secondary" size="sm" fullWidth disabled={cambiando} onClick={() => void reabrir(cierre)}>
+                                {cierre.boton}
+                            </Button>
+                        </div>
                     )}
                 </div>
 

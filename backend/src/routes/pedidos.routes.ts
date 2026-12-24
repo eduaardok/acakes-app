@@ -8,7 +8,7 @@ import {
     createPedido,
     updatePedido,
     updateEstadoPedido,
-    deshacerEntrega
+    reabrirPedido
 } from '../controllers/pedidos.controller'
 import { getIngresos } from "../controllers/pedidos.controller";
 import {
@@ -33,7 +33,7 @@ router.get("/ingresos", getIngresos);
 router.get('/:id', getPedidoById)
 router.post('/', createPedido)
 router.patch('/:id/estado', updateEstadoPedido)
-router.post('/:id/deshacer-entrega', deshacerEntrega)
+router.post(['/:id/reabrir', '/:id/deshacer-entrega'], reabrirPedido)
 router.post('/:id/pagos', crearPago)
 router.patch('/:id/pagos/:pagoId', editarPago)
 router.delete('/:id/pagos/:pagoId', eliminarPago)
