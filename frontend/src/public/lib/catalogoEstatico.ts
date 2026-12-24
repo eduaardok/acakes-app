@@ -2,6 +2,7 @@
 // docs/catalogo-estatico.md. Si la variable VITE_CATALOGO_URL no está definida o la
 // descarga falla, devuelve null y cada pantalla usa el API como antes.
 import type { TipoProducto } from "../../lib/tipoProducto";
+import { getTodayLocalKey } from "../../hooks/usePedidosHoy";
 import type { ProductoResumen } from "../hooks/useCatalogo";
 
 export interface CategoriaFiltro {
@@ -15,6 +16,10 @@ export interface ProductoEstatico {
     descripcion: string | null;
     tipo: TipoProducto;
     vistas: number;
+    /** Desde cuándo está destacado; null o ausente = no lo está. */
+    destacadoEn?: string | null;
+    /** Último día destacado (YYYY-MM-DD); null = sin fecha de fin. */
+    destacadoHasta?: string | null;
     createdAt: string;
     tematicas: CategoriaFiltro[];
     ocasiones: CategoriaFiltro[];
@@ -55,6 +60,17 @@ export function cargarCatalogoEstatico(): Promise<ProductoEstatico[] | null> {
 /** Días (YYYY-MM-DD) sin cupo, según el último catálogo descargado. */
 export function fechasLlenas(): readonly string[] {
     return diasLlenos;
+}
+
+/**
+ * Pone primero los destacados vigentes, el más reciente arriba, y deja el resto en su orden.
+ * La fecha se revisa aquí porque el archivo pudo generarse antes de que venciera.
+ */
+export function destacadosPrimero(productos: ProductoEstatico[]): ProductoEstatico[] {
+    const hoy = getTodayLocalKey();
+    const desde = (p: ProductoEstatico) =>
+        p.destacadoEn && (!p.destacadoHasta || p.destacadoHasta >= hoy) ? Date.parse(p.destacadoEn) : 0;
+    return [...productos].sort((a, b) => desde(b) - desde(a));
 }
 
 /** Los más parecidos primero: compartir temática pesa más que compartir ocasión. */

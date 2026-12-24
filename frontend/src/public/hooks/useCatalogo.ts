@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import { publicApi } from "../lib/publicApi";
 import type { CategoriaFiltro } from "./useFiltrosCatalogo";
 import type { TipoProducto } from "../../lib/tipoProducto";
-import { aResumen, cargarCatalogoEstatico, filtrarProductos, type ProductoEstatico } from "../lib/catalogoEstatico";
+import { aResumen, cargarCatalogoEstatico, destacadosPrimero, filtrarProductos, type ProductoEstatico } from "../lib/catalogoEstatico";
 
 const PAGE_SIZE = 12;
 
@@ -110,18 +110,16 @@ export function useCatalogo(tematicaIds: string[], ocasionIds: string[], tipo: T
     const refetch = useCallback(() => setReloadToken((n) => n + 1), []);
 
     // Modo estático: filtra y pagina localmente.
-    const filtrados = useMemo(
-        () =>
-            estatico
-                ? filtrarProductos(
-                      estatico,
-                      tematicaIdsKey ? tematicaIdsKey.split(",") : [],
-                      ocasionIdsKey ? ocasionIdsKey.split(",") : [],
-                      tipo
-                  )
-                : [],
-        [estatico, tematicaIdsKey, ocasionIdsKey, tipo]
-    );
+    const filtrados = useMemo(() => {
+        if (!estatico) return [];
+        if (!tematicaIdsKey && !ocasionIdsKey && !tipo) return destacadosPrimero(estatico);
+        return filtrarProductos(
+            estatico,
+            tematicaIdsKey ? tematicaIdsKey.split(",") : [],
+            ocasionIdsKey ? ocasionIdsKey.split(",") : [],
+            tipo
+        );
+    }, [estatico, tematicaIdsKey, ocasionIdsKey, tipo]);
 
     if (estatico === undefined) {
         return { productos: [], loading: true, error: null, hayMas: false, cargarMas: () => {}, refetch: () => {} };

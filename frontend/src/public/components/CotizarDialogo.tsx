@@ -1,16 +1,21 @@
 import { useLayoutEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { XIcon } from "../../components/icons";
 import { addDaysLocalKey, getTodayLocalKey } from "../../hooks/usePedidosHoy";
 import type { TipoProducto } from "../../lib/tipoProducto";
 import { fechasLlenas } from "../lib/catalogoEstatico";
 import { NEGOCIO_MASAS, NEGOCIO_MASAS_NOTA } from "../../negocio";
-import { registrarCotizar, urlCotizacion, type DatosCotizacion } from "../lib/cotizar";
-import { whatsappCotizarUrl } from "../lib/whatsapp";
+import { registrarCotizar, TIPOS_IDEA, urlCotizacion, type DatosCotizacion, type ProductoCotizable } from "../lib/cotizar";
+import { whatsappContactoUrl, whatsappCotizarUrl } from "../lib/whatsapp";
 
 interface Props {
-    producto: { id: number; nombre: string; tipo: TipoProducto };
+    /** Sin producto: el cliente cuenta su propia idea. */
+    producto?: ProductoCotizable;
     onCerrar: () => void;
 }
+
+const OPCION =
+    "flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-1 text-center text-base font-medium text-gray-700 ring-1 ring-black/15 has-checked:bg-gray-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pink-600";
 
 const CAMPO =
     "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 focus:border-pink-600/50 focus:outline-none focus:ring-2 focus:ring-pink-600/25";
@@ -34,6 +39,8 @@ function avisoFecha(fecha: string): { texto: string; alerta: boolean } {
 export function CotizarDialogo({ producto, onCerrar }: Props) {
     const ref = useRef<HTMLDialogElement>(null);
     const id = useId();
+    const [tipoIdea, setTipoIdea] = useState<TipoProducto>("PASTEL");
+    const tipo = producto?.tipo ?? tipoIdea;
     const [datos, setDatos] = useState<DatosCotizacion>({ fecha: "", cantidad: "", masa: NEGOCIO_MASAS[0] ?? "", detalles: "" });
     const cambiar = (cambio: Partial<DatosCotizacion>) => setDatos((d) => ({ ...d, ...cambio }));
 
@@ -51,11 +58,12 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
 
     const aviso = avisoFecha(datos.fecha);
     const alIr = () => {
-        registrarCotizar(producto.id);
+        registrarCotizar(producto?.id);
         onCerrar();
     };
 
-    return (
+    // En <body>: así no hereda el estilo del encabezado ni de donde esté el botón.
+    return createPortal(
         <dialog
             ref={ref}
             aria-labelledby={`${id}-titulo`}
@@ -73,7 +81,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <h2 id={`${id}-titulo`} className="text-xl font-semibold tracking-[-0.02em] text-gray-900">
-                            Cotizar {producto.nombre}
+                            {producto ? `Cotizar ${producto.nombre}` : "Cuéntanos tu idea"}
                         </h2>
                         <p className="mt-1 text-base text-gray-600">Llena lo que sepas; lo demás lo vemos por WhatsApp.</p>
                     </div>
@@ -86,6 +94,45 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                         <XIcon className="h-5 w-5" />
                     </button>
                 </div>
+
+                {!producto && (
+                    <>
+                        <fieldset>
+                            <legend className="mb-1 text-base font-medium text-gray-800">¿Qué quieres?</legend>
+                            <div className="grid grid-cols-3 gap-2">
+                                {TIPOS_IDEA.map((o) => (
+                                    <label key={o.tipo} className={OPCION}>
+                                        <input
+                                            type="radio"
+                                            name={`${id}-tipo`}
+                                            checked={tipoIdea === o.tipo}
+                                            onChange={() => setTipoIdea(o.tipo)}
+                                            className="sr-only"
+                                        />
+                                        {o.texto}
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
+                        <div>
+                            <label htmlFor={`${id}-idea`} className="mb-1 block text-base font-medium text-gray-800">
+                                ¿Cómo lo imaginas?
+                            </label>
+                            <textarea
+                                id={`${id}-idea`}
+                                rows={3}
+                                maxLength={400}
+                                value={datos.detalles}
+                                onChange={(e) => cambiar({ detalles: e.target.value })}
+                                placeholder="Ej: de dinosaurios, verde, con el nombre Mateo y un 5"
+                                className={`${CAMPO} resize-none`}
+                            />
+                            <p className="mt-1 text-base text-gray-600">
+                                Si tienes una foto de referencia, envíala en el chat después de este mensaje.
+                            </p>
+                        </div>
+                    </>
+                )}
 
                 <div>
                     <label htmlFor={`${id}-fecha`} className="mb-1 block text-base font-medium text-gray-800">
@@ -111,7 +158,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
 
                 <div>
                     <label htmlFor={`${id}-cantidad`} className="mb-1 block text-base font-medium text-gray-800">
-                        {producto.tipo === "PASTEL" ? "¿Para cuántas personas?" : "¿Cuántos quieres?"}
+                        {tipo === "PASTEL" ? "¿Para cuántas personas?" : "¿Cuántos quieres?"}
                     </label>
                     <input
                         id={`${id}-cantidad`}
@@ -125,15 +172,12 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                     />
                 </div>
 
-                {producto.tipo !== "OTRO" && NEGOCIO_MASAS.length > 0 && (
+                {tipo !== "OTRO" && NEGOCIO_MASAS.length > 0 && (
                     <fieldset>
                         <legend className="mb-1 text-base font-medium text-gray-800">Sabor de la masa</legend>
                         <div className="grid grid-cols-3 gap-2">
                             {NEGOCIO_MASAS.map((m) => (
-                                <label
-                                    key={m}
-                                    className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-1 text-center text-base font-medium text-gray-700 ring-1 ring-black/15 has-checked:bg-gray-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pink-600"
-                                >
+                                <label key={m} className={OPCION}>
                                     <input
                                         type="radio"
                                         name={`${id}-masa`}
@@ -149,24 +193,26 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                     </fieldset>
                 )}
 
-                <div>
-                    <label htmlFor={`${id}-detalles`} className="mb-1 block text-base font-medium text-gray-800">
-                        Nombre, edad, colores…
-                    </label>
-                    <textarea
-                        id={`${id}-detalles`}
-                        rows={2}
-                        maxLength={400}
-                        value={datos.detalles}
-                        onChange={(e) => cambiar({ detalles: e.target.value })}
-                        className={`${CAMPO} resize-none`}
-                    />
-                    <p className="mt-1 text-sm text-gray-600">¿Tienes una foto de idea? Envíala en el chat.</p>
-                </div>
+                {producto && (
+                    <div>
+                        <label htmlFor={`${id}-detalles`} className="mb-1 block text-base font-medium text-gray-800">
+                            Nombre, edad, colores…
+                        </label>
+                        <textarea
+                            id={`${id}-detalles`}
+                            rows={2}
+                            maxLength={400}
+                            value={datos.detalles}
+                            onChange={(e) => cambiar({ detalles: e.target.value })}
+                            className={`${CAMPO} resize-none`}
+                        />
+                        <p className="mt-1 text-sm text-gray-600">¿Tienes una foto de idea? Envíala en el chat.</p>
+                    </div>
+                )}
 
                 <div className="space-y-1">
                     <a
-                        href={urlCotizacion(producto, datos)}
+                        href={urlCotizacion(producto ?? null, tipo, datos)}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={alIr}
@@ -176,7 +222,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                         Continuar en WhatsApp
                     </a>
                     <a
-                        href={whatsappCotizarUrl(producto.nombre, producto.tipo, producto.id)}
+                        href={producto ? whatsappCotizarUrl(producto.nombre, producto.tipo, producto.id) : whatsappContactoUrl()}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={alIr}
@@ -186,6 +232,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                     </a>
                 </div>
             </div>
-        </dialog>
+        </dialog>,
+        document.body
     );
 }

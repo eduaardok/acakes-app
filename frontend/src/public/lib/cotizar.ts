@@ -1,6 +1,6 @@
 import type { TipoProducto } from "../../lib/tipoProducto";
 import { fechaDiaLarga } from "../../lib/fechaPedido";
-import { whatsappCotizarUrl } from "./whatsapp";
+import { whatsappContactoUrl, whatsappCotizarUrl } from "./whatsapp";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -32,16 +32,31 @@ export interface DatosCotizacion {
     detalles: string;
 }
 
-/** Enlace de WhatsApp con el producto y lo que el cliente haya llenado. */
-export function urlCotizacion(producto: { id: number; nombre: string; tipo: TipoProducto }, d: DatosCotizacion): string {
+export const TIPOS_IDEA: { tipo: TipoProducto; texto: string }[] = [
+    { tipo: "PASTEL", texto: "Pastel" },
+    { tipo: "CUPCAKE", texto: "Cupcakes" },
+    { tipo: "OTRO", texto: "Otra cosa" },
+];
+
+export interface ProductoCotizable {
+    id: number;
+    nombre: string;
+    tipo: TipoProducto;
+}
+
+/** Enlace de WhatsApp con lo que el cliente haya llenado. Sin producto es una idea propia, del tipo elegido. */
+export function urlCotizacion(producto: ProductoCotizable | null, tipo: TipoProducto, d: DatosCotizacion): string {
     const cantidad = d.cantidad.trim();
     const detalles = d.detalles.trim();
     const lineas = [
+        ...(producto ? [] : [`Quiero: ${TIPOS_IDEA.find((o) => o.tipo === tipo)!.texto.toLowerCase()}`]),
+        ...(detalles && !producto ? [`Mi idea: ${detalles}`] : []),
         ...(d.fecha ? [`Fecha: ${fechaDiaLarga(d.fecha)}`] : []),
-        ...(cantidad ? [producto.tipo === "PASTEL" ? `Para: ${cantidad} personas` : `Cantidad: ${cantidad}`] : []),
-        ...(producto.tipo === "OTRO" || !d.masa ? [] : [`Masa: ${d.masa.toLowerCase()}`]),
-        ...(detalles ? [`Detalles: ${detalles}`] : []),
+        ...(cantidad ? [tipo === "PASTEL" ? `Para: ${cantidad} personas` : `Cantidad: ${cantidad}`] : []),
+        ...(tipo === "OTRO" || !d.masa ? [] : [`Masa: ${d.masa.toLowerCase()}`]),
+        ...(detalles && producto ? [`Detalles: ${detalles}`] : []),
     ];
     if (d.fecha) lineas.push("", "¿Tienen disponibilidad para esa fecha?");
-    return whatsappCotizarUrl(producto.nombre, producto.tipo, producto.id, lineas.join("\n"));
+    const texto = lineas.join("\n");
+    return producto ? whatsappCotizarUrl(producto.nombre, producto.tipo, producto.id, texto) : whatsappContactoUrl(texto);
 }

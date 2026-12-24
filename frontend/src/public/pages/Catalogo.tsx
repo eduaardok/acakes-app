@@ -1,4 +1,6 @@
+import { useId } from "react";
 import { useSearchParams } from "react-router-dom";
+import { BotonCotizar } from "../components/BotonCotizar";
 import { PublicLayout } from "../components/PublicLayout";
 import { ProductoCard } from "../components/ProductoCard";
 import { useCatalogo } from "../hooks/useCatalogo";
@@ -17,63 +19,58 @@ const ACENTO_ACTIVO: Record<"pink" | "purple", string> = {
     purple: "bg-brand-purple-700 text-white",
 };
 
-// Una sola fila de categorías (temáticas + ocasiones). Por dentro siguen siendo dos
-// listas de ids con AND entre las elegidas; el color solo distingue el origen.
+// Una fila por grupo: ocasión (para qué es) y tema (de qué es). Entre todo lo elegido el
+// filtro es AND: el producto debe tenerlo todo.
 function FiltroCategorias({
-    tematicas,
-    ocasiones,
-    tematicaIds,
-    ocasionIds,
-    onToggleTematica,
-    onToggleOcasion,
+    titulo,
+    todas,
+    acento,
+    categorias,
+    activas,
+    onToggle,
     onLimpiar,
 }: {
-    tematicas: CategoriaFiltro[];
-    ocasiones: CategoriaFiltro[];
-    tematicaIds: string[];
-    ocasionIds: string[];
-    onToggleTematica: (id: string) => void;
-    onToggleOcasion: (id: string) => void;
+    titulo: string;
+    /** Texto para quitar el filtro: "Todas" las ocasiones, "Todos" los temas. */
+    todas: string;
+    acento: "pink" | "purple";
+    categorias: CategoriaFiltro[];
+    activas: string[];
+    onToggle: (id: string) => void;
     onLimpiar: () => void;
 }) {
-    if (tematicas.length === 0 && ocasiones.length === 0) return null;
-    const ninguna = tematicaIds.length === 0 && ocasionIds.length === 0;
+    const idTitulo = useId();
+    if (categorias.length === 0) return null;
     const base =
         "shrink-0 rounded-full min-h-11 px-4 py-2 text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-95 active:duration-100";
     const inactivo = "bg-white text-gray-700 ring-1 ring-black/10";
 
     return (
-        <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1">
-            <button
-                type="button"
-                onClick={onLimpiar}
-                aria-pressed={ninguna}
-                className={`${base} ${ninguna ? "bg-gray-800 text-white" : inactivo}`}
-            >
-                Todas
-            </button>
-            {tematicas.map((o) => (
+        <div role="group" aria-labelledby={idTitulo}>
+            <p id={idTitulo} className="mb-1.5 text-sm font-semibold text-gray-700">
+                {titulo}
+            </p>
+            <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 py-1">
                 <button
-                    key={`t${o.id}`}
                     type="button"
-                    onClick={() => onToggleTematica(o.id)}
-                    aria-pressed={tematicaIds.includes(o.id)}
-                    className={`${base} ${tematicaIds.includes(o.id) ? ACENTO_ACTIVO.pink : inactivo}`}
+                    onClick={onLimpiar}
+                    aria-pressed={activas.length === 0}
+                    className={`${base} ${activas.length === 0 ? "bg-gray-800 text-white" : inactivo}`}
                 >
-                    {o.nombre}
+                    {todas}
                 </button>
-            ))}
-            {ocasiones.map((o) => (
-                <button
-                    key={`o${o.id}`}
-                    type="button"
-                    onClick={() => onToggleOcasion(o.id)}
-                    aria-pressed={ocasionIds.includes(o.id)}
-                    className={`${base} ${ocasionIds.includes(o.id) ? ACENTO_ACTIVO.purple : inactivo}`}
-                >
-                    {o.nombre}
-                </button>
-            ))}
+                {categorias.map((c) => (
+                    <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => onToggle(c.id)}
+                        aria-pressed={activas.includes(c.id)}
+                        className={`${base} ${activas.includes(c.id) ? ACENTO_ACTIVO[acento] : inactivo}`}
+                    >
+                        {c.nombre}
+                    </button>
+                ))}
+            </div>
         </div>
     );
 }
@@ -167,7 +164,7 @@ export default function Catalogo() {
                     Cotiza el pastel perfecto para tu ocasión especial
                 </p>
 
-                <div className="mt-4 space-y-2">
+                <div className="mt-4 space-y-3">
                     {/* Con un solo tipo de producto no hay nada que filtrar. */}
                     {tipos.length > 1 && (
                         <FiltroTipoChips
@@ -177,13 +174,22 @@ export default function Catalogo() {
                         />
                     )}
                     <FiltroCategorias
-                        tematicas={tematicas}
-                        ocasiones={ocasiones}
-                        tematicaIds={tematicaIds}
-                        ocasionIds={ocasionIds}
-                        onToggleTematica={alternar("tema", tematicas, tematicaIds)}
-                        onToggleOcasion={alternar("ocasion", ocasiones, ocasionIds)}
-                        onLimpiar={() => cambiar({ tema: null, ocasion: null })}
+                        titulo="Ocasión"
+                        todas="Todas"
+                        acento="purple"
+                        categorias={ocasiones}
+                        activas={ocasionIds}
+                        onToggle={alternar("ocasion", ocasiones, ocasionIds)}
+                        onLimpiar={() => cambiar({ ocasion: null })}
+                    />
+                    <FiltroCategorias
+                        titulo="Tema"
+                        todas="Todos"
+                        acento="pink"
+                        categorias={tematicas}
+                        activas={tematicaIds}
+                        onToggle={alternar("tema", tematicas, tematicaIds)}
+                        onLimpiar={() => cambiar({ tema: null })}
                     />
                 </div>
 
@@ -236,6 +242,19 @@ export default function Catalogo() {
                             {loading ? "Cargando..." : "Cargar más"}
                         </button>
                     </div>
+                )}
+
+                {!loading && !hayMas && (
+                    <section className="mt-10 rounded-3xl bg-white p-6 text-center ring-1 ring-black/5">
+                        <h2 className="text-xl font-semibold tracking-[-0.02em] text-gray-900">¿No ves lo que buscas?</h2>
+                        <p className="mx-auto mt-1 max-w-sm text-base text-gray-600">
+                            Cuéntanos tu idea y la hacemos. Cada pastel es a pedido.
+                        </p>
+                        <BotonCotizar className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 text-base font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100">
+                            <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
+                            Cotizar mi idea
+                        </BotonCotizar>
+                    </section>
                 )}
             </div>
         </PublicLayout>

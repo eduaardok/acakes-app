@@ -16,7 +16,7 @@ export function whatsappCotizarUrl(nombreProducto: string, tipo?: TipoProducto, 
 // Contacto genérico (landing) — sin producto puntual todavía, por eso no
 // asume un tipo específico ("pastel", "cupcake"): el negocio ahora vende
 // varios tipos de producto.
-export function whatsappContactoUrl(): string {
-    const mensaje = "Hola, quisiera cotizar un pedido personalizado.";
+export function whatsappContactoUrl(extra = ""): string {
+    const mensaje = `Hola, quisiera cotizar un pedido personalizado.${extra ? `\n\n${extra}` : ""}`;
     return `https://wa.me/${NUMERO}?text=${encodeURIComponent(mensaje)}`;
 }

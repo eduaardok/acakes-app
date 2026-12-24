@@ -3,11 +3,10 @@ import { Link } from "react-router-dom";
 import { PublicLayout } from "../components/PublicLayout";
 import { ProductoCard } from "../components/ProductoCard";
 import { publicApi } from "../lib/publicApi";
-import { aResumen, cargarCatalogoEstatico } from "../lib/catalogoEstatico";
+import { aResumen, cargarCatalogoEstatico, destacadosPrimero } from "../lib/catalogoEstatico";
 import { ComoPedir } from "../components/ComoPedir";
-import { registrarCotizar } from "../lib/cotizar";
 import { UBICACION_TEXTO } from "../lib/ubicacion";
-import { whatsappContactoUrl } from "../lib/whatsapp";
+import { BotonCotizar } from "../components/BotonCotizar";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { Skeleton } from "../../components/Skeleton";
 import { useInView } from "../../hooks/useInView";
@@ -54,8 +53,9 @@ export default function Landing() {
         cargarCatalogoEstatico()
             .then((estatico) => {
                 if (estatico) {
-                    // Más vistas primero; a igual número, el más nuevo (el JSON ya viene así).
-                    const top = [...estatico].sort((a, b) => b.vistas - a.vistas).slice(0, 6).map(aResumen);
+                    // Destacados a mano primero; se completa con los más vistos (a igual número, el más nuevo).
+                    const porVistas = [...estatico].sort((a, b) => b.vistas - a.vistas);
+                    const top = destacadosPrimero(porVistas).slice(0, 6).map(aResumen);
                     if (!cancelado) setDestacados(top);
                     return;
                 }
@@ -119,17 +119,10 @@ export default function Landing() {
                             <Link to="/catalogo" className={CTA_PRIMARY}>
                                 Ver catálogo
                             </Link>
-                            <a
-                                href={whatsappContactoUrl()}
-                                onClick={() => registrarCotizar()}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="Cotizar por WhatsApp"
-                                className={CTA_WHATSAPP}
-                            >
+                            <BotonCotizar className={CTA_WHATSAPP}>
                                 <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
                                 Cotizar
-                            </a>
+                            </BotonCotizar>
                         </div>
                     </div>
 
@@ -213,7 +206,7 @@ export default function Landing() {
                                     Nuestros favoritos
                                 </h2>
                                 <p className="mt-1.5 text-gray-500">
-                                    Los diseños más vistos del catálogo, elegidos por ustedes.
+                                    Una selección del catálogo para inspirarte.
                                 </p>
                             </div>
                             <Link
@@ -252,16 +245,10 @@ export default function Landing() {
                         Los pasteles personalizados se preparan a pedido — escríbenos y te confirmamos si tu fecha está
                         disponible.
                     </p>
-                    <a
-                        href={whatsappContactoUrl()}
-                        onClick={() => registrarCotizar()}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`${CTA_WHATSAPP} mt-8`}
-                    >
+                    <BotonCotizar className={`${CTA_WHATSAPP} mt-8`}>
                         <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
                         Cotizar por WhatsApp
-                    </a>
+                    </BotonCotizar>
                 </div>
             </section>
         </PublicLayout>
