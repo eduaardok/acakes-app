@@ -98,6 +98,20 @@
         font-size: max(1rem, 16px);
     }
 
+    /* iOS Safari da a los campos de fecha un ancho propio que ignora el 100 % y se salen de la
+       tarjeta; vacíos, además, quedan más bajos que los demás campos. */
+    input[type="date"],
+    input[type="datetime-local"] {
+        -webkit-appearance: none;
+        appearance: none;
+        min-width: 0;
+        max-width: 100%;
+    }
+    input::-webkit-date-and-time-value {
+        min-height: 1.5em;
+        text-align: left;
+    }
+
     :root {
         --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
         --ease-out-cubic: cubic-bezier(0.33, 1, 0.68, 1);

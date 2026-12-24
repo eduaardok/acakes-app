@@ -67,7 +67,7 @@ function Ventas() {
             {/* Selector de fechas custom */}
             {esCustom && (
                 <div className="animate-rise-in flex gap-3">
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1">
                         <label htmlFor="ingresos-desde" className="text-sm text-gray-500 mb-1 block">Desde</label>
                         <input
                             type="date"
@@ -78,7 +78,7 @@ function Ventas() {
                             className="w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                         />
                     </div>
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1">
                         <label htmlFor="ingresos-hasta" className="text-sm text-gray-500 mb-1 block">Hasta</label>
                         <input
                             type="date"
