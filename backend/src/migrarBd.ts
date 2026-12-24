@@ -47,6 +47,8 @@ const TABLAS: { modelo: string; tabla: string; autoincremental: boolean }[] = [
     { modelo: 'ocasion', tabla: 'Ocasion', autoincremental: false },
     { modelo: 'usuarioCliente', tabla: 'UsuarioCliente', autoincremental: true },
     { modelo: 'pedido', tabla: 'Pedido', autoincremental: true },
+    { modelo: 'cuentaCobro', tabla: 'CuentaCobro', autoincremental: true },
+    { modelo: 'pago', tabla: 'Pago', autoincremental: true },
     { modelo: 'pedidoImagen', tabla: 'PedidoImagen', autoincremental: true },
     { modelo: 'observacion', tabla: 'Observacion', autoincremental: true },
     { modelo: 'passwordResetToken', tabla: 'PasswordResetToken', autoincremental: true },
@@ -78,6 +80,9 @@ async function contar(c: PrismaClient): Promise<Record<string, number>> {
     return r
 }
 
+// Columnas que calcula la base: insertarlas es un error.
+const sinGeneradas = (filas: Record<string, unknown>[]) => filas.map(({ nombreBusqueda: _, ...fila }) => fila)
+
 async function copiarTabla(t: (typeof TABLAS)[number]): Promise<number> {
     const o = del(origen, t.modelo)
     const d = del(destino, t.modelo)
@@ -97,7 +102,7 @@ async function copiarTabla(t: (typeof TABLAS)[number]): Promise<number> {
             ...(cursor !== undefined ? { cursor: { id: cursor }, skip: 1 } : {}),
         })
         if (filas.length === 0) break
-        await d.createMany({ data: filas })
+        await d.createMany({ data: sinGeneradas(filas) })
         total += filas.length
         cursor = filas[filas.length - 1].id as number
         if (filas.length < LOTE) break

@@ -2,6 +2,7 @@
 // Los visitantes lo leen directo de la CDN: no pasan por Render ni por la BD.
 import crypto from 'crypto'
 import { prisma } from './prisma'
+import { apagarDestacadosVencidos } from './destacados'
 import { includeCategorias, aplanarCategorias } from './categoriasProducto'
 import { claveDiaLocal, offsetNegocioMin } from './fechas'
 import { subirJsonPublico } from './supabaseStorage'
@@ -27,6 +28,7 @@ export const estadoCatalogo = () => ({ ...estado })
 
 async function construir() {
     const hoy = claveDiaLocal(new Date(), offsetNegocioMin())
+    await apagarDestacadosVencidos()
     const [productos, llenas] = await Promise.all([
         buscarProductos(),
         prisma.fechaLlena.findMany({ where: { dia: { gte: hoy } }, orderBy: { dia: 'asc' }, select: { dia: true } }),
@@ -43,6 +45,8 @@ function buscarProductos() {
             descripcion: true,
             tipo: true,
             vistas: true,
+            destacadoEn: true,
+            destacadoHasta: true,
             createdAt: true,
             imagenes: { orderBy: { orden: 'asc' }, select: { id: true, url: true, orden: true } },
             ...includeCategorias,

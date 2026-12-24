@@ -7,10 +7,12 @@ import clientesRoutes from './routes/clientes.routes'
 import pedidosRoutes from './routes/pedidos.routes'
 import productoRoutes from './routes/producto.routes'
 import categoriasRoutes from './routes/categorias.routes'
+import cuentasRoutes from './routes/cuentas.routes'
 import publicRoutes from './routes/public.routes'
 import usuariosClienteRoutes from './routes/usuariosCliente.routes'
 import adminRoutes from './routes/admin.routes'
 import { authenticateToken } from './middleware/auth.middleware'
+import { CABECERA_TOKEN_NUEVO } from './lib/sesionAdmin'
 import { requireRole } from './middleware/requireRole.middleware'
 import { RolUsuario } from '@prisma/client'
 import { auditLogMiddleware } from './middleware/auditLog.middleware'
@@ -34,6 +36,8 @@ app.use(helmet({
 app.use(cors({
     origin: ORIGENES_PERMITIDOS,
     credentials: true,
+    // Sin esto el navegador no deja leer el token renovado (ver auth.middleware.ts).
+    exposedHeaders: [CABECERA_TOKEN_NUEVO],
 }));
 app.use(express.json())
 
@@ -69,6 +73,7 @@ app.use('/clientes', authenticateToken, auditLogMiddleware, clientesRoutes)
 app.use('/pedidos', authenticateToken, auditLogMiddleware, pedidosRoutes)
 app.use('/productos', authenticateToken, auditLogMiddleware, productoRoutes)
 app.use('/categorias', authenticateToken, auditLogMiddleware, categoriasRoutes)
+app.use('/cuentas', authenticateToken, auditLogMiddleware, cuentasRoutes)
 app.use('/usuarios-cliente', authenticateToken, auditLogMiddleware, usuariosClienteRoutes)
 
 // Gestión de usuarios y roles — SYSTEM_ADMIN únicamente. auditLogMiddleware

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import { Prisma, TipoProducto } from '@prisma/client'
 import { prisma } from '../lib/prisma'
+import { apagarDestacadosVencidos } from '../lib/destacados'
 import { includeCategorias, aplanarCategorias } from '../lib/categoriasProducto'
 import { catalogoCache, productoDetalleCache, productoCacheKey } from '../lib/publicCache'
 import { regenerarSiVencido } from '../lib/catalogoEstatico'
@@ -80,9 +81,14 @@ export async function getCatalogo(req: Request, res: Response) {
         ...(tipo ? { tipo } : {}),
     }
 
-    // ordenarPor=vistas — usado por la landing pública para "destacados"
-    const orderBy: Prisma.ProductoOrderByWithRelationInput =
-        ordenarPor === 'vistas' ? { vistas: 'desc' } : { createdAt: 'desc' }
+    // Los destacados van primero en la portada (ordenarPor=vistas) y en el catálogo sin filtros.
+    await apagarDestacadosVencidos()
+    const sinFiltros = and.length === 0 && !tipo
+    const orderBy: Prisma.ProductoOrderByWithRelationInput[] = [
+        ...(sinFiltros ? [{ destacadoEn: { sort: 'desc', nulls: 'last' } } as const] : []),
+        ordenarPor === 'vistas' ? { vistas: 'desc' } : { createdAt: 'desc' },
+        { id: 'desc' },
+    ]
 
     const [productos, total] = await Promise.all([
         prisma.producto.findMany({

@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import type { RolUsuario } from "@prisma/client";
-import { buscarSesion, registrarAcceso } from "../lib/sesionAdmin";
+import { buscarSesion, CABECERA_TOKEN_NUEVO, firmarTokenAdmin, registrarAcceso, tocaRenovar } from "../lib/sesionAdmin";
 
 export interface TokenPayload {
     usuarioId: number;
@@ -28,7 +28,7 @@ export const authenticateToken = async (
         return res.status(401).json({ error: "Token requerido" });
     }
 
-    let payload: { usuarioId?: unknown; email?: unknown; role?: unknown; v?: unknown };
+    let payload: { usuarioId?: unknown; email?: unknown; role?: unknown; v?: unknown; iat?: unknown };
     try {
         payload = jwt.verify(token, process.env.JWT_SECRET as string) as typeof payload;
     } catch {
@@ -51,5 +51,8 @@ export const authenticateToken = async (
 
     req.usuario = { usuarioId, email: String(payload.email ?? ""), role: sesion.role };
     registrarAcceso(usuarioId);
+    if (tocaRenovar(payload.iat)) {
+        res.setHeader(CABECERA_TOKEN_NUEVO, firmarTokenAdmin({ id: usuarioId, email: req.usuario.email, ...sesion }));
+    }
     next();
 };

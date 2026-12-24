@@ -30,6 +30,11 @@ enum EstadoPedido {
   NO_RETIRADO
 }
 
+enum MetodoPago {
+  EFECTIVO
+  TRANSFERENCIA
+}
+
 enum TipoObservacion {
   PAGO_TARDIO
   NO_RETIRO
@@ -70,6 +75,9 @@ model Usuario {
 model Cliente {
   id             Int             @id @default(autoincrement())
   nombre         String
+  // Minúsculas y sin tildes, para buscar y ordenar. Es una columna generada por PostgreSQL
+  // (ver la migración 20261224170000): nunca se escribe desde el código.
+  nombreBusqueda String?         @default(dbgenerated())
   telefono       String          @unique
   email          String?
   creadoEn       DateTime        @default(now())
@@ -84,10 +92,13 @@ model Pedido {
   productoId    Int?
   descripcion   String
   precio        Decimal        @db.Decimal(10, 2)
-  // Lo que el cliente ya pagó (0 = sin abono; igual al precio = pagado completo).
+  // Suma de sus pagos (0 = sin abono; igual al precio = pagado completo). Solo la escribe
+  // lib/pagos.ts, junto con el pago que la cambia.
   abono         Decimal        @default(0) @db.Decimal(10, 2)
   fechaEntrega  DateTime
   estado        EstadoPedido   @default(BORRADOR)
+  // De dónde venía al entregarlo, para poder deshacer la entrega.
+  estadoAntesDeEntregar EstadoPedido?
   notas         String?
   creadoEn      DateTime       @default(now())
   actualizadoEn DateTime       @updatedAt
@@ -97,10 +108,37 @@ model Pedido {
   // borrar el producto no debe romper ni borrar el pedido histórico.
   producto      Producto?      @relation(fields: [productoId], references: [id], onDelete: SetNull)
   imagenes      PedidoImagen[]
+  pagos         Pago[]
 
   @@index([fechaEntrega])
   @@index([estado, fechaEntrega])
   @@index([clienteId])
+}
+
+// Quién recibe transferencias. Solo un nombre para distinguirlas: nunca números de cuenta.
+model CuentaCobro {
+  id       Int      @id @default(autoincrement())
+  nombre   String   @unique
+  // false = ya no se ofrece al registrar pagos, pero los anteriores la conservan.
+  activa   Boolean  @default(true)
+  creadoEn DateTime @default(now())
+  pagos    Pago[]
+}
+
+model Pago {
+  id       Int          @id @default(autoincrement())
+  pedidoId Int
+  monto    Decimal      @db.Decimal(10, 2)
+  // null = sin detalle: abonos anteriores a esta tabla.
+  metodo   MetodoPago?
+  // Solo en transferencias.
+  cuentaId Int?
+  creadoEn DateTime     @default(now())
+  pedido   Pedido       @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  cuenta   CuentaCobro? @relation(fields: [cuentaId], references: [id], onDelete: Restrict)
+
+  @@index([pedidoId])
+  @@index([cuentaId])
 }
 
 // Fotos de referencia/evidencia subidas por el admin (ej. al entregar el
@@ -194,6 +232,10 @@ model Producto {
   // los reclasifique.
   tipo        TipoProducto       @default(PASTEL)
   vistas      Int                @default(0)
+  // Sale primero en la portada y el catálogo. Sin fecha = hasta que se quite.
+  destacado      Boolean   @default(false)
+  destacadoHasta String? // YYYY-MM-DD, hora del negocio, inclusive
+  destacadoEn    DateTime?
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
   imagenes    ProductoImagen[]

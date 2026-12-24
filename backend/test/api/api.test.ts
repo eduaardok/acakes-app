@@ -43,6 +43,10 @@ before(async () => {
     await prisma.observacion.deleteMany()
     await prisma.pedido.deleteMany()
     await prisma.cliente.deleteMany()
+    await prisma.cuentaCobro.deleteMany()
+    await prisma.producto.deleteMany()
+    await prisma.tematica.deleteMany()
+    await prisma.ocasion.deleteMany()
     await prisma.clicCotizar.deleteMany()
     await prisma.fechaLlena.deleteMany()
     await prisma.usuario.deleteMany()
@@ -215,6 +219,163 @@ test('el detalle trae el corazón de cada visitante sin mezclarlos en el caché'
     assert.deepEqual(await corazon(luis), { total: 1, activo: false })
     assert.deepEqual(await corazon({}), { total: 1, activo: false })
     await prisma.producto.delete({ where: { id } })
+})
+
+test('pagos: cada uno con su forma y cuenta, y el abono siempre es la suma', async () => {
+    const { body: g } = await pedir('POST', '/cuentas', { nombre: 'Cuenta A' })
+    const { body: e } = await pedir('POST', '/cuentas', { nombre: 'Cuenta B' })
+    assert.equal((await pedir('POST', '/cuentas', { nombre: ' Cuenta  A ' })).status, 409)
+    assert.equal((await pedir('POST', '/cuentas', { nombre: 'Banco 2201234567' })).status, 400)
+
+    const { body: c } = await pedir('POST', '/clientes', { nombre: 'Rosa', telefono: '0987000001' })
+    const { body: p } = await pedir('POST', '/pedidos', {
+        clienteId: c.id, descripcion: 'Pastel', precio: 40, abono: 10.1, metodo: 'TRANSFERENCIA', cuentaId: e.id,
+        estado: 'CONFIRMADO', fechaEntrega: '2026-11-10T15:00:00-05:00',
+    })
+    const pagos = `/pedidos/${p.id}/pagos`
+    assert.equal((await pedir('POST', pagos, { monto: 5 })).status, 400) // sin forma de pago
+    assert.equal((await pedir('POST', pagos, { monto: -5, metodo: 'EFECTIVO' })).status, 400)
+    assert.equal((await pedir('POST', pagos, { monto: 29.91, metodo: 'EFECTIVO' })).status, 400) // supera el precio
+    assert.equal((await pedir('POST', pagos, { monto: 1, metodo: 'TRANSFERENCIA', cuentaId: 99999 })).status, 400)
+    assert.equal((await pedir('POST', pagos, { monto: 9.9, metodo: 'EFECTIVO' })).body.abono, '20')
+
+    // Dos toques a la vez por todo lo que falta: solo uno cuenta.
+    await Promise.all([1, 2].map(() => pedir('POST', pagos, { metodo: 'TRANSFERENCIA', cuentaId: g.id })))
+    const lleno = (await pedir('GET', `/pedidos/${p.id}`)).body
+    assert.equal(lleno.abono, '40')
+    assert.deepEqual(lleno.pagos.map((x: { monto: string; metodo: string; cuenta: { nombre: string } | null }) =>
+        [x.monto, x.metodo, x.cuenta?.nombre ?? null]),
+    [['10.1', 'TRANSFERENCIA', 'Cuenta B'], ['9.9', 'EFECTIVO', null], ['20', 'TRANSFERENCIA', 'Cuenta A']])
+
+    // Quitar uno baja el abono; corregir uno no lo cambia.
+    assert.equal((await pedir('DELETE', `${pagos}/${lleno.pagos[2].id}`)).body.abono, '20')
+    assert.equal((await pedir('DELETE', `${pagos}/${lleno.pagos[2].id}`)).status, 404)
+    const corregido = (await pedir('PATCH', `${pagos}/${lleno.pagos[1].id}`, { metodo: 'TRANSFERENCIA', cuentaId: g.id })).body
+    assert.deepEqual([corregido.abono, corregido.pagos[1].cuenta.nombre], ['20', 'Cuenta A'])
+
+    // Entregar cobrando lo que falta, todo en una operación.
+    const entrega = await pedir('PATCH', `/pedidos/${p.id}/estado`, { estado: 'ENTREGADO', cobro: { metodo: 'EFECTIVO' } })
+    assert.deepEqual([entrega.body.estado, entrega.body.abono], ['ENTREGADO', '40'])
+    const nov = (await pedir('GET', '/pedidos/ingresos?desde=2026-11-01&hasta=2026-11-30')).body
+    assert.equal(nov.cobrado, 40)
+    assert.deepEqual(nov.reparto, [
+        { tipo: 'EFECTIVO', cuenta: null, monto: 20 },
+        { tipo: 'TRANSFERENCIA', cuenta: 'Cuenta B', monto: 10.1 },
+        { tipo: 'TRANSFERENCIA', cuenta: 'Cuenta A', monto: 9.9 },
+    ])
+
+    // Una cuenta con pagos no se borra, se oculta; renombrarla conserva sus pagos.
+    assert.equal((await pedir('DELETE', `/cuentas/${g.id}`)).status, 409)
+    assert.equal((await pedir('PATCH', `/cuentas/${g.id}`, { nombre: 'Otro nombre', activa: false })).status, 204)
+    assert.deepEqual((await pedir('GET', '/cuentas')).body.map((x: { nombre: string; activa: boolean; pagos: number }) =>
+        [x.nombre, x.activa, x.pagos]), [['Cuenta B', true, 1], ['Otro nombre', false, 1]])
+})
+
+test('deshacer la entrega vuelve al estado anterior y conserva los pagos', async () => {
+    const { body: c } = await pedir('POST', '/clientes', { nombre: 'Eva', telefono: '0987000002' })
+    const { body: p } = await pedir('POST', '/pedidos', {
+        clienteId: c.id, descripcion: 'Pastel', precio: 10, abono: 10, estado: 'CONFIRMADO', fechaEntrega: '2026-10-10T15:00:00-05:00',
+    })
+    assert.equal((await pedir('POST', `/pedidos/${p.id}/deshacer-entrega`)).status, 400)
+    await pedir('PATCH', `/pedidos/${p.id}/estado`, { estado: 'LISTO' })
+    await pedir('PATCH', `/pedidos/${p.id}/estado`, { estado: 'ENTREGADO' })
+    const { body } = await pedir('POST', `/pedidos/${p.id}/deshacer-entrega`)
+    assert.deepEqual([body.estado, body.abono, body.pagos.length], ['LISTO', '10', 1])
+})
+
+test('el panel anterior sigue funcionando mientras se despliega el nuevo', async () => {
+    const { body: c } = await pedir('POST', '/clientes', { nombre: 'Iván', telefono: '0987000003' })
+    const { body: p } = await pedir('POST', '/pedidos', {
+        clienteId: c.id, descripcion: 'Pastel', precio: 30, fechaEntrega: '2026-10-11T15:00:00-05:00',
+    })
+    const sube = await pedir('PATCH', `/pedidos/${p.id}`, { abono: 15 })
+    assert.deepEqual([sube.body.abono, sube.body.pagos[0].metodo], ['15', null])
+    assert.equal((await pedir('PATCH', `/pedidos/${p.id}`, { descripcion: 'Otro', abono: 15 })).body.pagos.length, 1)
+    assert.equal((await pedir('PATCH', `/pedidos/${p.id}`, { abono: 5 })).status, 400)
+    assert.equal((await pedir('PATCH', `/pedidos/${p.id}`, { precio: 14 })).status, 400)
+})
+
+test('clientes: orden alfabético, búsqueda sin tildes y por número', async () => {
+    await prisma.pedido.deleteMany()
+    await prisma.observacion.deleteMany()
+    await prisma.cliente.deleteMany()
+    for (const [i, nombre] of ['Zoila', 'álvaro', 'María Pérez', 'Beatriz', 'Ñusta'].entries()) {
+        await pedir('POST', '/clientes', { nombre, telefono: `098800000${i}` })
+    }
+    const nombres = async (q: string) =>
+        (await pedir('GET', `/clientes?${q}`)).body.clientes.map((c: { nombre: string }) => c.nombre)
+    assert.deepEqual(await nombres(''), ['álvaro', 'Beatriz', 'María Pérez', 'Ñusta', 'Zoila'])
+    assert.equal((await nombres('orden=recientes'))[0], 'Ñusta')
+    assert.deepEqual(await nombres('q=maria'), ['María Pérez'])
+    assert.deepEqual(await nombres('q=PEREZ%20mar%C3%ADa'), ['María Pérez'])
+    assert.deepEqual(await nombres('q=0988%20000%20003'), ['Beatriz'])
+
+    const id = (await prisma.cliente.findFirstOrThrow({ where: { nombre: 'Zoila' } })).id
+    await pedir('PATCH', `/clientes/${id}`, { nombre: 'Ámbar' })
+    assert.deepEqual((await nombres('')).slice(0, 2), ['álvaro', 'Ámbar'])
+
+    const por = (t: string) => pedir('GET', `/clientes/por-telefono?telefono=${encodeURIComponent(t)}`)
+    assert.equal((await por('+593 98 800 0002')).body.nombre, 'María Pérez')
+    assert.equal((await por('0988000009')).body, null)
+    assert.equal((await por('098')).status, 400)
+})
+
+test('destacados: primero en el catálogo, y se apagan solos al vencer', async () => {
+    const { claveDiaLocal, offsetNegocioMin } = await import('../../src/lib/fechas')
+    const dia = (n: number) => claveDiaLocal(new Date(), offsetNegocioMin(), n)
+    const { catalogoCache } = await import('../../src/lib/publicCache')
+    const [viejo, medio, nuevo] = await Promise.all(['viejo', 'medio', 'nuevo'].map((nombre, i) =>
+        prisma.producto.create({ data: { nombre, createdAt: new Date(2026, 0, i + 1) } })))
+    const orden = async () => {
+        catalogoCache.clear()
+        return (await pedir('GET', '/api/public/catalogo')).body.productos.map((p: { nombre: string }) => p.nombre)
+    }
+    assert.deepEqual(await orden(), ['nuevo', 'medio', 'viejo'])
+    assert.equal((await pedir('PATCH', `/productos/${viejo.id}`, { destacado: true, destacadoHasta: dia(-1) })).status, 400)
+    assert.equal((await pedir('PATCH', `/productos/${viejo.id}`, { destacado: true, destacadoHasta: 'mañana' })).status, 400)
+    assert.equal((await pedir('PATCH', `/productos/${viejo.id}`, { destacado: true, destacadoHasta: dia(0) })).status, 200)
+    assert.equal((await pedir('PATCH', `/productos/${medio.id}`, { destacado: true })).status, 200)
+    assert.deepEqual(await orden(), ['medio', 'viejo', 'nuevo'])
+
+    await prisma.producto.update({ where: { id: viejo.id }, data: { destacadoHasta: dia(-1) } })
+    assert.deepEqual(await orden(), ['medio', 'nuevo', 'viejo'])
+    assert.equal((await prisma.producto.findUniqueOrThrow({ where: { id: viejo.id } })).destacado, false)
+    // Editar otros datos no lo quita.
+    assert.equal((await pedir('PATCH', `/productos/${medio.id}`, { nombre: 'medio 2' })).body.destacado, true)
+    await prisma.producto.deleteMany({ where: { id: { in: [viejo.id, medio.id, nuevo.id] } } })
+})
+
+test('mover una categoría de grupo conserva sus productos', async () => {
+    const { body: tema } = await pedir('POST', '/categorias/tematicas', { nombre: 'Bautizo' })
+    const { body: ocasion } = await pedir('POST', '/categorias/ocasiones', { nombre: 'Bautizo' })
+    const a = await prisma.producto.create({ data: { nombre: 'a', tematicas: { create: { tematicaId: tema.id } } } })
+    const b = await prisma.producto.create({
+        data: { nombre: 'b', tematicas: { create: { tematicaId: tema.id } }, ocasiones: { create: { ocasionId: ocasion.id } } },
+    })
+    const movida = await pedir('POST', `/categorias/tematicas/${tema.id}/mover`)
+    assert.equal(movida.body.id, ocasion.id) // ya existía allá: se juntan
+    assert.deepEqual((await pedir('GET', '/categorias/tematicas')).body, [])
+    for (const { id } of [a, b]) {
+        const p = (await pedir('GET', `/productos/${id}`)).body
+        assert.deepEqual([p.tematicas.length, p.ocasiones.map((o: { nombre: string }) => o.nombre)], [0, ['Bautizo']])
+    }
+    assert.equal((await pedir('POST', `/categorias/tematicas/${tema.id}/mover`)).status, 404)
+    await prisma.producto.deleteMany({ where: { id: { in: [a.id, b.id] } } })
+})
+
+test('con uso, la sesión se renueva sola después de un día', async () => {
+    const { id } = await prisma.usuario.findFirstOrThrow()
+    const con = async (horas: number) => {
+        const iat = Math.floor(Date.now() / 1000) - horas * 3600
+        const t = jwt.sign({ usuarioId: id, email: 'prueba', role: 'ADMIN', v: 0, iat }, process.env.JWT_SECRET!, { expiresIn: '7d' })
+        return fetch(`${base}/auth/me`, { headers: { Authorization: `Bearer ${t}`, Origin: 'http://localhost:5173' } })
+    }
+    assert.equal((await con(1)).headers.get('X-Token-Nuevo'), null)
+    const res = await con(48)
+    assert.match(res.headers.get('Access-Control-Expose-Headers') ?? '', /X-Token-Nuevo/)
+    const nuevo = res.headers.get('X-Token-Nuevo')!
+    assert.equal((await pedir('GET', '/auth/me', undefined, { Authorization: `Bearer ${nuevo}` })).status, 200)
+    assert.equal((await con(8 * 24)).status, 401) // vencida no se renueva
 })
 
 test('cambiar la contraseña cierra las demás sesiones y conserva la propia', async () => {

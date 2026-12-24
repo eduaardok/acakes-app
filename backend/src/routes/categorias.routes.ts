@@ -6,6 +6,7 @@ import {
     actualizarCategoria,
     eliminarCategoria,
     resolverCategoria,
+    moverCategoria,
 } from '../controllers/categoria.controller'
 
 const router = Router()
@@ -24,12 +25,14 @@ router.use((req, res, next) => {
 router.get('/tematicas', listarCategorias('tematica'))
 router.post('/tematicas', crearCategoria('tematica'))
 router.post('/tematicas/resolver', resolverCategoria('tematica'))
+router.post('/tematicas/:id/mover', moverCategoria('tematica'))
 router.patch('/tematicas/:id', actualizarCategoria('tematica'))
 router.delete('/tematicas/:id', eliminarCategoria('tematica'))
 
 router.get('/ocasiones', listarCategorias('ocasion'))
 router.post('/ocasiones', crearCategoria('ocasion'))
 router.post('/ocasiones/resolver', resolverCategoria('ocasion'))
+router.post('/ocasiones/:id/mover', moverCategoria('ocasion'))
 router.patch('/ocasiones/:id', actualizarCategoria('ocasion'))
 router.delete('/ocasiones/:id', eliminarCategoria('ocasion'))
 

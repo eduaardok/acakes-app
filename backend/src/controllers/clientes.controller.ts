@@ -1,6 +1,7 @@
 import { Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
 import { TipoObservacion } from '@prisma/client'
+import { palabrasBusqueda } from '../lib/texto'
 import { busquedaTelefono, normalizarTelefono, variantesTelefono } from '../lib/telefono'
 
 const PAGE_SIZE_DEFAULT = 30
@@ -8,7 +9,7 @@ const PAGE_SIZE_MAX = 100
 const MENSAJE_TELEFONO_INVALIDO =
     'Teléfono inválido. Si es de otro país, escríbelo con + y el código (ej. +57 300 123 4567)'
 
-// GET /clientes?q=nombre_o_telefono&page=1&pageSize=30
+// GET /clientes?q=nombre_o_telefono&orden=nombre|recientes&page=1&pageSize=30
 export async function getClientes(req: Request, res: Response) {
     const { q } = req.query
 
@@ -21,7 +22,8 @@ export async function getClientes(req: Request, res: Response) {
     const telefonoBuscado = q ? busquedaTelefono(String(q)) : null
     const where = q ? {
         OR: [
-            { nombre: { contains: String(q), mode: 'insensitive' as const } },
+            // Sin tildes y con las palabras en cualquier orden: "perez maria" encuentra "María Pérez".
+            { AND: palabrasBusqueda(String(q)).map((p) => ({ nombreBusqueda: { contains: p } })) },
             // El texto tal cual cubre teléfonos antiguos guardados con espacios o guiones.
             { telefono: { contains: String(q) } },
             ...(telefonoBuscado ? [{ telefono: { contains: telefonoBuscado } }] : [])
@@ -31,7 +33,10 @@ export async function getClientes(req: Request, res: Response) {
     const [clientes, total] = await Promise.all([
         prisma.cliente.findMany({
             where,
-            orderBy: { creadoEn: 'desc' },
+            // El id desempata: sin él, dos páginas podrían repetir o saltarse a alguien.
+            orderBy: req.query.orden === 'recientes'
+                ? [{ creadoEn: 'desc' }, { id: 'desc' }]
+                : [{ nombreBusqueda: 'asc' }, { id: 'asc' }],
             skip: (page - 1) * pageSize,
             take: pageSize,
         }),
@@ -45,6 +50,20 @@ export async function getClientes(req: Request, res: Response) {
         total,
         totalPages: Math.ceil(total / pageSize),
     })
+}
+
+// GET /clientes/por-telefono?telefono=0991234567 — el cliente con ese número, o null.
+export async function getClientePorTelefono(req: Request, res: Response) {
+    const telefono = normalizarTelefono(req.query.telefono)
+    if (!telefono) {
+        res.status(400).json({ message: MENSAJE_TELEFONO_INVALIDO })
+        return
+    }
+    const cliente = await prisma.cliente.findFirst({
+        where: { telefono: { in: variantesTelefono(telefono) } },
+        select: { id: true, nombre: true, telefono: true, email: true },
+    })
+    res.json(cliente)
 }
 
 // GET /clientes/:id

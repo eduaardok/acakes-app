@@ -23,6 +23,14 @@ export function firmarTokenAdmin(u: { id: number; email: string; role: RolUsuari
     )
 }
 
+export const CABECERA_TOKEN_NUEVO = 'X-Token-Nuevo'
+const RENOVAR_DESDE_S = 24 * 60 * 60
+
+/** Con uso diario la sesión no vence: pasado un día se entrega un token nuevo, por 7 días más. */
+export function tocaRenovar(emitidoEn: unknown): boolean {
+    return typeof emitidoEn === 'number' && Date.now() / 1000 - emitidoEn > RENOVAR_DESDE_S
+}
+
 export async function buscarSesion(usuarioId: number): Promise<SesionVigente | null> {
     const clave = String(usuarioId)
     const guardada = sesiones.get(clave)

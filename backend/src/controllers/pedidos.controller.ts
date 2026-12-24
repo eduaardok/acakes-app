@@ -4,6 +4,8 @@ import { Prisma, EstadoPedido, TipoProducto } from '@prisma/client'
 import { esTransicionValida } from '../lib/transiciones'
 import { claveDiaLocal, formatearFechaNegocio, offsetNegocioMin, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
 import { resumirCobros } from '../lib/cobros'
+import { agregarPago, type DetallePago, incluirPagos, leerDetalle, PagoInvalido, repartirCobros } from '../lib/pagos'
+import { conPagoInvalido } from './pagos.controller'
 
 const PAGE_SIZE_DEFAULT = 30
 const PAGE_SIZE_MAX = 100
@@ -223,7 +225,7 @@ export async function getPedidoById(req: Request, res: Response) {
 
     const pedido = await prisma.pedido.findUnique({
         where: { id: Number(id) },
-        include: { cliente: true, producto: true }
+        include: { cliente: true, producto: true, ...incluirPagos }
     })
 
     if (!pedido) {
@@ -234,8 +236,9 @@ export async function getPedidoById(req: Request, res: Response) {
     res.json(pedido)
 }
 
-// PATCH /pedidos/:id — corregir descripción, precio, fecha de entrega o notas (sin cambiar estado)
-export async function updatePedido(req: Request, res: Response) {
+// PATCH /pedidos/:id — corregir descripción, precio, fecha de entrega o notas (sin cambiar estado).
+// `abono` solo lo envía la versión anterior del panel: subirlo registra un pago sin detalle.
+export const updatePedido = conPagoInvalido(async (req, res) => {
     const { id } = req.params
     const { descripcion, precio, abono, fechaEntrega, notas, productoId } = req.body
 
@@ -248,7 +251,6 @@ export async function updatePedido(req: Request, res: Response) {
     const data: {
         descripcion?: string
         precio?: number
-        abono?: number
         fechaEntrega?: Date
         notas?: string | null
         productoId?: number | null
@@ -269,20 +271,21 @@ export async function updatePedido(req: Request, res: Response) {
         }
         data.precio = n
     }
-    if (abono !== undefined) {
-        const n = Number(abono)
-        if (abono === null || abono === '' || Number.isNaN(n) || n < 0) {
-            res.status(400).json({ message: 'Abono inválido' })
-            return
-        }
-        data.abono = n
+    const abonoActual = pedido.abono.toNumber()
+    const abonoNuevo = abono === undefined ? abonoActual : Number(abono)
+    if (abono === null || abono === '' || !Number.isFinite(abonoNuevo) || abonoNuevo < 0) {
+        res.status(400).json({ message: 'Abono inválido' })
+        return
+    }
+    if (abonoNuevo < abonoActual) {
+        res.status(400).json({ message: 'Para bajar lo abonado, elimina el pago en la tarjeta Pago' })
+        return
     }
     // Lo abonado nunca puede superar el precio (ni al corregir el precio hacia abajo).
     const precioFinal = data.precio ?? pedido.precio.toNumber()
-    const abonoFinal = data.abono ?? pedido.abono.toNumber()
-    if (abonoFinal > precioFinal) {
+    if (abonoNuevo > precioFinal) {
         res.status(400).json({
-            message: data.abono !== undefined
+            message: abonoNuevo !== abonoActual
                 ? 'El abono no puede ser mayor que el precio'
                 : 'El precio no puede ser menor que lo ya abonado'
         })
@@ -326,24 +329,30 @@ export async function updatePedido(req: Request, res: Response) {
         }
     }
 
-    if (Object.keys(data).length === 0) {
+    const abonoSube = abonoNuevo > abonoActual
+    if (Object.keys(data).length === 0 && !abonoSube) {
+        // La versión anterior del panel reenvía el abono aunque no cambie.
+        if (abono !== undefined) {
+            res.json(await prisma.pedido.findUnique({ where: { id: pedido.id }, include: { cliente: true, producto: true } }))
+            return
+        }
         res.status(400).json({ message: 'No hay datos para actualizar' })
         return
     }
 
-    const actualizado = await prisma.pedido.update({
-        where: { id: Number(id) },
-        data,
-        include: { cliente: true, producto: true }
+    const actualizado = await prisma.$transaction(async (tx) => {
+        await tx.pedido.update({ where: { id: pedido.id }, data })
+        if (abonoSube) await agregarPago(tx, pedido.id, abonoNuevo - abonoActual, { metodo: null, cuentaId: null })
+        return tx.pedido.findUnique({ where: { id: pedido.id }, include: { cliente: true, producto: true, ...incluirPagos } })
     })
 
     res.json(actualizado)
-}
+})
 
 // POST /pedidos
 // productoId es opcional: un pedido custom sin match en el catálogo público
-// sigue siendo válido sin vincularlo a un Producto.
-export async function createPedido(req: Request, res: Response) {
+// sigue siendo válido sin vincularlo a un Producto. Con abono, `metodo` y `cuentaId` dicen cómo se pagó.
+export const createPedido = conPagoInvalido(async (req, res) => {
     const { clienteId, descripcion, precio, abono, fechaEntrega, notas, estado, productoId } = req.body
 
     if (!clienteId || !descripcion || !precio || !fechaEntrega) {
@@ -382,6 +391,10 @@ export async function createPedido(req: Request, res: Response) {
         }
     }
 
+    abonoValidado = Math.round(abonoValidado * 100) / 100
+    let detalleAbono: DetallePago = { metodo: null, cuentaId: null }
+    if (abonoValidado > 0 && req.body.metodo != null) detalleAbono = await leerDetalle(req.body)
+
     let productoIdValidado: number | undefined
     if (productoId !== undefined && productoId !== null && productoId !== '') {
         productoIdValidado = Number(productoId)
@@ -404,7 +417,8 @@ export async function createPedido(req: Request, res: Response) {
                 abono: abonoValidado,
                 fechaEntrega: fechaValidada,
                 notas,
-                estado: estadoInicial
+                estado: estadoInicial,
+                ...(abonoValidado > 0 ? { pagos: { create: { monto: abonoValidado, ...detalleAbono } } } : {})
             },
             include: { cliente: true, producto: true }
         })
@@ -424,9 +438,11 @@ export async function createPedido(req: Request, res: Response) {
         }
         throw err
     }
-}
-// PATCH /pedidos/:id/estado
-export async function updateEstadoPedido(req: Request, res: Response) {
+})
+
+// PATCH /pedidos/:id/estado — { estado, cobro?: { metodo, cuentaId? } }
+// `cobro` solo al entregar: registra lo que falta en la misma operación.
+export const updateEstadoPedido = conPagoInvalido(async (req, res) => {
     const { id } = req.params
     const { estado } = req.body
 
@@ -445,6 +461,22 @@ export async function updateEstadoPedido(req: Request, res: Response) {
         res.status(400).json({
             message: `Transición inválida: no se puede pasar de ${pedido.estado} a ${estado}`
         })
+        return
+    }
+
+    if (estado === 'ENTREGADO') {
+        const detalle = req.body.cobro ? await leerDetalle(req.body.cobro) : null
+        const entregado = await prisma.$transaction(async (tx) => {
+            // Condicionado al estado leído: dos toques seguidos no lo entregan dos veces.
+            const { count } = await tx.pedido.updateMany({
+                where: { id: pedido.id, estado: pedido.estado },
+                data: { estado: 'ENTREGADO', estadoAntesDeEntregar: pedido.estado },
+            })
+            if (count === 0) throw new PagoInvalido('El pedido cambió. Vuelve a abrirlo', 409)
+            if (detalle) await agregarPago(tx, pedido.id, null, detalle)
+            return tx.pedido.findUnique({ where: { id: pedido.id }, include: { cliente: true, producto: true, ...incluirPagos } })
+        })
+        res.json(entregado)
         return
     }
 
@@ -474,6 +506,26 @@ export async function updateEstadoPedido(req: Request, res: Response) {
     ])
 
     res.json(pedidoActualizado)
+})
+
+// POST /pedidos/:id/deshacer-entrega — vuelve al estado que tenía. Los pagos no se tocan.
+export async function deshacerEntrega(req: Request, res: Response) {
+    const id = Number(req.params.id) || 0
+    const pedido = await prisma.pedido.findUnique({ where: { id } })
+    if (!pedido) {
+        res.status(404).json({ message: 'Pedido no encontrado' })
+        return
+    }
+    if (pedido.estado !== 'ENTREGADO') {
+        res.status(400).json({ message: 'El pedido no está entregado' })
+        return
+    }
+    // Los entregados antes de que existiera el campo vuelven a Confirmado.
+    res.json(await prisma.pedido.update({
+        where: { id },
+        data: { estado: pedido.estadoAntesDeEntregar ?? 'CONFIRMADO', estadoAntesDeEntregar: null },
+        include: { cliente: true, producto: true, ...incluirPagos },
+    }))
 }
 
 // GET /pedidos/ingresos?desde=&hasta= — reporte de ingresos por pedidos ENTREGADOs
@@ -508,13 +560,18 @@ export const getIngresos = async (req: Request, res: Response) => {
                 lte: fechaHasta,
             },
         },
-        include: { cliente: true, producto: true },
+        include: { cliente: true, producto: true, ...incluirPagos },
         orderBy: { fechaEntrega: "desc" },
     });
 
     // total = vendido (precio de lo entregado); cobrado = lo que ya pagaron de esos pedidos.
     const { total, cobrado, porCobrar } = resumirCobros(
         pedidos.map((p) => ({ precio: p.precio.toNumber(), abono: p.abono.toNumber() }))
+    );
+
+    // A dónde llegó lo cobrado de esos mismos pedidos: suma exactamente `cobrado`.
+    const reparto = repartirCobros(
+        pedidos.flatMap((p) => p.pagos.map((g) => ({ ...g, monto: g.monto.toNumber() })))
     );
 
     // Desglose por tipo de producto — solo pedidos CON productoId vinculado.
@@ -539,7 +596,8 @@ export const getIngresos = async (req: Request, res: Response) => {
         total,
         cobrado,
         porCobrar,
+        reparto,
         desglosePorTipo,
-        pedidos,
+        pedidos: pedidos.map(({ pagos: _, ...p }) => p),
     });
 };

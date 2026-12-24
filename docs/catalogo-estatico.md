@@ -29,6 +29,8 @@ a Render ni toca la BD.
       "tipo": "PASTEL",               // valor del enum TipoProducto
       "vistas": 120,                  // snapshot al generar (se refresca como máximo cada hora)
       "createdAt": "2026-09-01T12:00:00.000Z",
+      "destacadoEn": "2026-12-24T17:00:00.000Z", // null = no destacado; el más reciente va primero
+      "destacadoHasta": "2027-01-06", // último día destacado, o null = sin fecha de fin; pueden faltar en archivos antiguos
       "tematicas": [{ "id": "...", "nombre": "..." }],
       "ocasiones": [{ "id": "...", "nombre": "..." }],
       "imagenes": [                   // TODAS las fotos, por `orden` ascendente
@@ -48,6 +50,8 @@ Reglas:
   propio JSON, igual que antes se derivaban del listado del API.
 - Filtro AND en cliente: un producto aparece si tiene TODAS las temáticas y TODAS las ocasiones
   elegidas y, si se eligió tipo, coincide con él.
+- Destacados: van primero en la portada (que se completa con los más vistos) y en el catálogo sin
+  filtros. El sitio descarta los vencidos con la fecha del día, aunque el archivo sea anterior.
 - Lo que NO está en el JSON y se sigue pidiendo al API: reseñas, likes, favoritos, vistas en vivo.
 
 ## Cuándo se regenera (backend)

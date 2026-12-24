@@ -3,6 +3,7 @@ import { Prisma, TipoProducto } from '@prisma/client'
 import { prisma } from '../lib/prisma'
 import { ImagenInvalida, eliminarImagen, limpiarImagenes, subirImagen } from '../lib/supabaseStorage'
 import { includeCategorias, aplanarCategorias, parseIdsInput } from '../lib/categoriasProducto'
+import { apagarDestacadosVencidos, leerDestacado, type CambioDestacado } from '../lib/destacados'
 import { invalidarCatalogo, invalidarProducto } from '../lib/publicCache'
 
 const PAGE_SIZE_DEFAULT = 20
@@ -47,6 +48,7 @@ export async function getProductos(req: Request, res: Response) {
         ...ocasionIds.map((id): Prisma.ProductoWhereInput => ({ ocasiones: { some: { ocasionId: id } } })),
     ]
     const where: Prisma.ProductoWhereInput = and.length > 0 ? { AND: and } : {}
+    await apagarDestacadosVencidos()
 
     const [productos, total] = await Promise.all([
         prisma.producto.findMany({
@@ -150,7 +152,7 @@ export async function createProducto(req: Request, res: Response) {
         await Promise.allSettled(urlsSubidas.map((url) => eliminarImagen(url)))
 
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
-            res.status(400).json({ message: 'Temática u ocasión inválida' })
+            res.status(400).json({ message: 'Tema u ocasión inválida' })
             return
         }
         if (err instanceof ImagenInvalida) {
@@ -179,7 +181,7 @@ export async function updateProducto(req: Request, res: Response) {
         return
     }
 
-    const data: { nombre?: string; descripcion?: string | null; tipo?: TipoProducto } = {}
+    const data: { nombre?: string; descripcion?: string | null; tipo?: TipoProducto } & Partial<CambioDestacado> = {}
 
     if (nombre !== undefined) {
         if (typeof nombre !== 'string' || !nombre.trim()) {
@@ -196,6 +198,17 @@ export async function updateProducto(req: Request, res: Response) {
         return
     }
     if (tipoResultado.valor !== undefined) data.tipo = tipoResultado.valor
+
+    const destacado = leerDestacado(req.body)
+    if (typeof destacado === 'string') {
+        res.status(400).json({ message: destacado })
+        return
+    }
+    if (destacado) {
+        // Cambiar solo la fecha no lo pasa al primer lugar.
+        if (destacado.destacado && existente.destacado) destacado.destacadoEn = existente.destacadoEn
+        Object.assign(data, destacado)
+    }
 
     if (Object.keys(data).length === 0 && tematicaIds === undefined && ocasionIds === undefined) {
         res.status(400).json({ message: 'No hay datos para actualizar' })
@@ -241,7 +254,7 @@ export async function updateProducto(req: Request, res: Response) {
         res.json(aplanarCategorias(actualizado))
     } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
-            res.status(400).json({ message: 'Temática u ocasión inválida' })
+            res.status(400).json({ message: 'Tema u ocasión inválida' })
             return
         }
         throw err

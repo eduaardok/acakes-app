@@ -1,7 +1,7 @@
 import { Request, Response } from 'express'
 import { Prisma } from '@prisma/client'
 import { prisma } from '../lib/prisma'
-import { invalidarCatalogo } from '../lib/publicCache'
+import { invalidarCatalogo, productoDetalleCache } from '../lib/publicCache'
 
 export type TipoCategoria = 'tematica' | 'ocasion'
 
@@ -20,7 +20,9 @@ function delegateFor(tipo: TipoCategoria): CategoriaDelegate {
     return (tipo === 'tematica' ? prisma.tematica : prisma.ocasion) as unknown as CategoriaDelegate
 }
 
-const nombreLabel = (tipo: TipoCategoria) => (tipo === 'tematica' ? 'temática' : 'ocasión')
+const nombreLabel = (tipo: TipoCategoria) => (tipo === 'tematica' ? 'tema' : 'ocasión')
+
+const articulo = (tipo: TipoCategoria) => (tipo === 'tematica' ? 'un' : 'una')
 
 // GET /categorias/tematicas | /categorias/ocasiones
 export function listarCategorias(tipo: TipoCategoria) {
@@ -44,7 +46,7 @@ export function crearCategoria(tipo: TipoCategoria) {
             res.status(201).json(categoria)
         } catch (err) {
             if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-                res.status(409).json({ message: `Ya existe una ${nombreLabel(tipo)} con ese nombre` })
+                res.status(409).json({ message: `Ya existe ${articulo(tipo)} ${nombreLabel(tipo)} con ese nombre` })
                 return
             }
             throw err
@@ -73,7 +75,7 @@ export function actualizarCategoria(tipo: TipoCategoria) {
         } catch (err) {
             if (err instanceof Prisma.PrismaClientKnownRequestError) {
                 if (err.code === 'P2002') {
-                    res.status(409).json({ message: `Ya existe una ${nombreLabel(tipo)} con ese nombre` })
+                    res.status(409).json({ message: `Ya existe ${articulo(tipo)} ${nombreLabel(tipo)} con ese nombre` })
                     return
                 }
                 if (err.code === 'P2025') {
@@ -105,7 +107,7 @@ export function eliminarCategoria(tipo: TipoCategoria) {
 
         if (categoria._count.productos > 0) {
             res.status(409).json({
-                message: `No se puede eliminar: ${categoria._count.productos} producto(s) usan esta ${nombreLabel(tipo)}`,
+                message: `No se puede eliminar: ${categoria._count.productos} producto(s) usan ${tipo === 'tematica' ? 'este' : 'esta'} ${nombreLabel(tipo)}`,
             })
             return
         }
@@ -134,5 +136,43 @@ export function resolverCategoria(tipo: TipoCategoria) {
             create: { nombre: nombreTrim },
         })
         res.status(200).json(categoria)
+    }
+}
+
+// POST /categorias/tematicas/:id/mover | /categorias/ocasiones/:id/mover — la pasa al otro
+// grupo con sus productos. Si allá ya hay una con el mismo nombre, se juntan.
+export function moverCategoria(desde: TipoCategoria) {
+    return async (req: Request, res: Response) => {
+        const id = String(req.params.id)
+        const movida = await prisma.$transaction(async (tx) => {
+            if (desde === 'tematica') {
+                const origen = await tx.tematica.findUnique({ where: { id }, include: { productos: true } })
+                if (!origen) return null
+                const { nombre } = origen
+                const destino = await tx.ocasion.upsert({ where: { nombre }, update: {}, create: { nombre } })
+                await tx.productoOcasion.createMany({
+                    data: origen.productos.map((p) => ({ productoId: p.productoId, ocasionId: destino.id })),
+                    skipDuplicates: true,
+                })
+                await tx.tematica.delete({ where: { id } })
+                return destino
+            }
+            const origen = await tx.ocasion.findUnique({ where: { id }, include: { productos: true } })
+            if (!origen) return null
+            const { nombre } = origen
+            const destino = await tx.tematica.upsert({ where: { nombre }, update: {}, create: { nombre } })
+            await tx.productoTematica.createMany({
+                data: origen.productos.map((p) => ({ productoId: p.productoId, tematicaId: destino.id })),
+                skipDuplicates: true,
+            })
+            await tx.ocasion.delete({ where: { id } })
+            return destino
+        })
+        if (!movida) {
+            res.status(404).json({ message: 'Categoría no encontrada' })
+            return
+        }
+        productoDetalleCache.clear()
+        res.json(movida)
     }
 }
