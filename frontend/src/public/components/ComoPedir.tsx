@@ -5,11 +5,11 @@ const PASOS = [
     { titulo: "Elige un diseño", texto: "O cuéntanos tu idea: cada pastel se hace a tu gusto." },
     {
         titulo: "Cotiza por WhatsApp",
-        texto: "Dinos la fecha y para cuántas personas. Mientras antes, mejor: las fechas se llenan.",
+        texto: "Dinos la fecha y para cuántas personas. Mientras antes nos escribas, mejor.",
     },
     {
         titulo: "Reserva con un abono",
-        texto: `${NEGOCIO_ABONO ? `Generalmente el ${NEGOCIO_ABONO} %. ` : ""}Con eso tu fecha queda separada.`,
+        texto: `${NEGOCIO_ABONO ? `Generalmente el ${NEGOCIO_ABONO} % para` : "Para"} confirmar tu pedido.`,
     },
 ];
 

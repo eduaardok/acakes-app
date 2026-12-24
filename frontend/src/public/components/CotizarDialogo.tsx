@@ -22,7 +22,7 @@ const CAMPO =
 
 /** Aviso según la fecha elegida. Nunca bloquea: la última palabra la da el negocio por WhatsApp. */
 function avisoFecha(fecha: string): { texto: string; alerta: boolean } {
-    if (!fecha) return { texto: "Mientras antes nos escribas, mejor: las fechas se llenan.", alerta: false };
+    if (!fecha) return { texto: "Mientras antes nos escribas, mejor.", alerta: false };
     if (fechasLlenas().includes(fecha)) {
         return { texto: "Ese día ya está lleno. Prueba con otra fecha, o escríbenos por si se libera.", alerta: true };
     }

@@ -112,7 +112,7 @@ export default function Landing() {
                             <span className="mt-2 block">para cada ocasión especial</span>
                         </h1>
                         <p className="mt-6 max-w-md text-lg leading-7 text-gray-600">
-                            Diseños únicos hechos a mano, para cumpleaños, quinceañeras o cualquier
+                            Diseños únicos para cumpleaños, quinceañeras o cualquier
                             fecha que quieras celebrar por todo lo alto.
                         </p>
 
