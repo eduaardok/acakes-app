@@ -5,7 +5,7 @@ const PASOS = [
     { titulo: "Elige un diseño", texto: "O cuéntanos tu idea: cada pastel se hace a tu gusto." },
     {
         titulo: "Cotiza por WhatsApp",
-        texto: "Dinos la fecha y para cuántas personas. Mientras antes nos escribas, mejor.",
+        texto: "Dinos la fecha y el tamaño. Mientras antes nos escribas, mejor.",
     },
     {
         titulo: "Reserva con un abono",

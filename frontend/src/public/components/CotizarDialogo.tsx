@@ -5,7 +5,7 @@ import { addDaysLocalKey, getTodayLocalKey } from "../../hooks/usePedidosHoy";
 import type { TipoProducto } from "../../lib/tipoProducto";
 import { fechasLlenas } from "../lib/catalogoEstatico";
 import { NEGOCIO_MASAS, NEGOCIO_MASAS_NOTA } from "../../negocio";
-import { registrarCotizar, TIPOS_IDEA, urlCotizacion, type DatosCotizacion, type ProductoCotizable } from "../lib/cotizar";
+import { registrarCotizar, TIPOS_IDEA, urlCotizacion, type DatosCotizacion, type MedidaPastel, type ProductoCotizable } from "../lib/cotizar";
 import { whatsappContactoUrl, whatsappCotizarUrl } from "../lib/whatsapp";
 
 interface Props {
@@ -13,6 +13,11 @@ interface Props {
     producto?: ProductoCotizable;
     onCerrar: () => void;
 }
+
+const MEDIDAS: { medida: MedidaPastel; texto: string }[] = [
+    { medida: "LIBRAS", texto: "Por libras" },
+    { medida: "PERSONAS", texto: "Por personas" },
+];
 
 const OPCION =
     "flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-1 text-center text-base font-medium text-gray-700 ring-1 ring-black/15 has-checked:bg-gray-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pink-600";
@@ -41,7 +46,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
     const id = useId();
     const [tipoIdea, setTipoIdea] = useState<TipoProducto>("PASTEL");
     const tipo = producto?.tipo ?? tipoIdea;
-    const [datos, setDatos] = useState<DatosCotizacion>({ fecha: "", cantidad: "", masa: NEGOCIO_MASAS[0] ?? "", detalles: "" });
+    const [datos, setDatos] = useState<DatosCotizacion>({ fecha: "", cantidad: "", medida: "LIBRAS", masa: NEGOCIO_MASAS[0] ?? "", detalles: "" });
     const cambiar = (cambio: Partial<DatosCotizacion>) => setDatos((d) => ({ ...d, ...cambio }));
 
     // Layout: al desmontar se cierra antes de salir del DOM, y así el foco vuelve a su botón.
@@ -56,6 +61,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
         };
     }, []);
 
+    const porLibras = datos.medida === "LIBRAS";
     const aviso = avisoFecha(datos.fecha);
     const alIr = () => {
         registrarCotizar(producto?.id);
@@ -106,7 +112,11 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                                             type="radio"
                                             name={`${id}-tipo`}
                                             checked={tipoIdea === o.tipo}
-                                            onChange={() => setTipoIdea(o.tipo)}
+                                            onChange={() => {
+                                                setTipoIdea(o.tipo);
+                                                // 20 personas no son 20 cupcakes.
+                                                cambiar({ cantidad: "" });
+                                            }}
                                             className="sr-only"
                                         />
                                         {o.texto}
@@ -156,21 +166,57 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                     </p>
                 </div>
 
-                <div>
-                    <label htmlFor={`${id}-cantidad`} className="mb-1 block text-base font-medium text-gray-800">
-                        {tipo === "PASTEL" ? "¿Para cuántas personas?" : "¿Cuántos quieres?"}
-                    </label>
-                    <input
-                        id={`${id}-cantidad`}
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={20}
-                        value={datos.cantidad}
-                        onChange={(e) => cambiar({ cantidad: e.target.value })}
-                        placeholder="Ej: 20"
-                        className={CAMPO}
-                    />
-                </div>
+                {tipo === "PASTEL" ? (
+                    <fieldset>
+                        <legend className="mb-1 text-base font-medium text-gray-800">¿De qué tamaño?</legend>
+                        <div className="grid grid-cols-2 gap-2">
+                            {MEDIDAS.map((m) => (
+                                <label key={m.medida} className={OPCION}>
+                                    <input
+                                        type="radio"
+                                        name={`${id}-medida`}
+                                        checked={datos.medida === m.medida}
+                                        onChange={() => cambiar({ medida: m.medida, cantidad: "" })}
+                                        className="sr-only"
+                                    />
+                                    {m.texto}
+                                </label>
+                            ))}
+                        </div>
+                        <input
+                            type="text"
+                            inputMode="decimal"
+                            maxLength={20}
+                            value={datos.cantidad}
+                            onChange={(e) => cambiar({ cantidad: e.target.value })}
+                            aria-label={porLibras ? "Cuántas libras" : "Para cuántas personas, aproximadamente"}
+                            aria-describedby={`${id}-medida-nota`}
+                            placeholder={porLibras ? "Ej: 3 libras" : "Ej: 20 personas"}
+                            className={`${CAMPO} mt-2`}
+                        />
+                        <p id={`${id}-medida-nota`} className="mt-1 text-sm text-gray-600">
+                            {porLibras
+                                ? "¿No sabes cuántas libras? Elige \"Por personas\"."
+                                : "Un número aproximado. Te recomendamos las libras por WhatsApp."}
+                        </p>
+                    </fieldset>
+                ) : (
+                    <div>
+                        <label htmlFor={`${id}-cantidad`} className="mb-1 block text-base font-medium text-gray-800">
+                            {tipo === "CUPCAKE" ? "¿Cuántos cupcakes?" : "¿Cuántos quieres?"}
+                        </label>
+                        <input
+                            id={`${id}-cantidad`}
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={20}
+                            value={datos.cantidad}
+                            onChange={(e) => cambiar({ cantidad: e.target.value })}
+                            placeholder={tipo === "CUPCAKE" ? "Ej: 24 unidades" : "Ej: 10"}
+                            className={CAMPO}
+                        />
+                    </div>
+                )}
 
                 {tipo !== "OTRO" && NEGOCIO_MASAS.length > 0 && (
                     <fieldset>
