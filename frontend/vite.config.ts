@@ -62,6 +62,40 @@ function datosDelNegocio(env: Record<string, string>): Plugin {
     }
 }
 
+/**
+ * Crea panel.html: el mismo index.html con otro ícono y nombre, para distinguir el panel de la
+ * página pública en la pantalla de inicio del celular. `_redirects` lo sirve en /login y /panel.
+ */
+function paginaDelPanel(): Plugin {
+    const cambios: [string, string][] = [
+        ['href="/favicon-16.png"', 'href="/panel-favicon-16.png"'],
+        ['href="/favicon-32.png"', 'href="/panel-favicon-32.png"'],
+        ['href="/favicon.png"', 'href="/panel-favicon.png"'],
+        [
+            '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
+            '<link rel="apple-touch-icon" href="/panel-apple-touch-icon.png" />\n    <meta name="apple-mobile-web-app-title" content="Panel" />',
+        ],
+    ]
+    return {
+        name: 'pagina-del-panel',
+        enforce: 'post',
+        generateBundle: {
+            order: 'post',
+            handler(_, bundle) {
+                const inicio = bundle['index.html']
+                if (inicio?.type !== 'asset') throw new Error('No se encontró index.html para crear panel.html')
+                let html = String(inicio.source)
+                for (const [antes, despues] of cambios) {
+                    // Si alguien cambia index.html, mejor que falle aquí a que el panel pierda su ícono.
+                    if (!html.includes(antes)) throw new Error(`panel.html: falta ${antes} en index.html`)
+                    html = html.replace(antes, despues)
+                }
+                this.emitFile({ type: 'asset', fileName: 'panel.html', source: html })
+            },
+        },
+    }
+}
+
 /** "usuario/repo" de GitHub, para consultar el último respaldo. Netlify define REPOSITORY_URL. */
 const repoGithub = (env: Record<string, string>) =>
     env.VITE_REPO_GITHUB?.trim() || env.REPOSITORY_URL?.match(/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?$/)?.[1] || ''
@@ -78,7 +112,7 @@ export default defineConfig(({ command, mode }) => {
             __VERSION_SITIO__: JSON.stringify((env.COMMIT_REF ?? '').slice(0, 7)),
             __REPO_GITHUB__: JSON.stringify(repoGithub(env)),
         },
-        plugins: [react(), tailwindcss(), datosDelNegocio(env)],
+        plugins: [react(), tailwindcss(), datosDelNegocio(env), paginaDelPanel()],
         server: {
             host: true, // agrega esta línea
         },

@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Caveat 700, recortada a caracteres latinos. Solo se descarga donde se usa (la portada).
+   Licencia: assets/fonts/OFL-Caveat.txt */
+@font-face {
+    font-family: "Caveat";
+    font-weight: 700;
+    font-display: swap;
+    src: url("./assets/fonts/caveat-700.woff2") format("woff2");
+}
+
 /* Morado de marca secundario, actualizado a #5F1880 (logo de referencia 2026).
    Escala oklch() derivada manteniendo el matiz (H≈312.0): el hex real ancla
    el escalón 700, que es donde cae su luminosidad real (L≈38.1%), no el 600.
@@ -22,8 +31,8 @@
        nombrado sin prefijo "brand-" a pedido explícito del brief. */
     --color-purple-100: oklch(80.674701% 0.052786 322.9886);
 
-    /* Fuente script del acento manuscrito del hero público (cargada en
-       index.html vía Google Fonts). Único uso tipográfico distinto del
+    /* Fuente script del acento manuscrito del hero público (archivo propio,
+       ver @font-face). Único uso tipográfico distinto del
        sitio — se reserva para ese momento de marca, no para UI general. */
     --font-script: "Caveat", cursive;
 }

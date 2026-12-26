@@ -12,7 +12,7 @@ import { Skeleton } from "../../components/Skeleton";
 import { useInView } from "../../hooks/useInView";
 import type { ProductoResumen } from "../hooks/useCatalogo";
 import { CakeIcon, MapPinIcon, PaletteIcon } from "../../components/icons";
-import { imagenResponsive } from "../../lib/imagen";
+import { estiloEncuadre, imagenResponsive } from "../../lib/imagen";
 import { EnlaceTemporada } from "../components/EnlaceTemporada";
 import { NieveNavidad } from "../../components/Navidad";
 import { avisoTemporada, esTemporadaNavidad } from "../../lib/temporada";
@@ -87,10 +87,10 @@ export default function Landing() {
                 foto, no en el fondo. La jerarquía la dan peso + tamaño + leading. */}
             <section className="relative overflow-hidden bg-white pb-10 sm:pb-12">
                 {navidad && <NieveNavidad />}
-                <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-10 pt-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pt-20">
+                <div className="relative mx-auto grid max-w-6xl gap-7 px-4 pb-10 pt-7 sm:gap-12 sm:pt-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pt-20">
                     <div className="animate-fade-left reduced-fade relative z-10">
                         {aviso && (
-                            <div className="mb-5">
+                            <div className="mb-4 sm:mb-5">
                                 <EnlaceTemporada aviso={aviso} />
                             </div>
                         )}
@@ -102,22 +102,22 @@ export default function Landing() {
 
                         {/* Tracking específico por tamaño: cuanto más grande el titular,
                             más negativo (-0.02em → -0.03em en desktop). Leading apretado. */}
-                        <h1 className="mt-4 text-4xl font-bold leading-[1.05] tracking-[-0.02em] text-gray-900 sm:text-5xl lg:text-6xl lg:tracking-[-0.03em]">
+                        <h1 className="mt-3 text-4xl sm:mt-4 font-bold leading-[1.05] tracking-[-0.02em] text-gray-900 sm:text-5xl lg:text-6xl lg:tracking-[-0.03em]">
                             Pasteles y cupcakes
-                            <span className="mt-2 block">
+                            <span className="mt-1 block sm:mt-2">
                                 {/* Resaltado tipo marcador, recto: color de marca + subrayado grueso */}
                                 <span className="bg-gradient-to-t from-pink-200 to-pink-200 bg-[length:100%_0.32em] bg-bottom bg-no-repeat text-pink-700">
                                     personalizados
                                 </span>
                             </span>
-                            <span className="mt-2 block">para cada ocasión especial</span>
+                            <span className="mt-1 block sm:mt-2">para cada ocasión especial</span>
                         </h1>
-                        <p className="mt-6 max-w-md text-lg leading-7 text-gray-600">
+                        <p className="mt-4 max-w-md text-base leading-6 text-gray-600 sm:mt-6 sm:text-lg sm:leading-7">
                             Diseños únicos para cumpleaños, quinceañeras o cualquier
                             fecha que quieras celebrar por todo lo alto.
                         </p>
 
-                        <div className="mt-8 flex flex-wrap gap-3">
+                        <div className="mt-5 flex flex-wrap gap-3 sm:mt-8">
                             <Link to="/catalogo" className={CTA_PRIMARY}>
                                 Ver catálogo
                             </Link>
@@ -134,7 +134,7 @@ export default function Landing() {
                             contenedor crea el stacking context: sin él, -z-10 lo mandaba
                             detrás del fondo de la sección y nunca se veía. */}
                         <svg
-                            className="pointer-events-none absolute -inset-8 -z-10 sm:-inset-10"
+                            className="pointer-events-none absolute -inset-5 -z-10 sm:-inset-10"
                             viewBox="0 0 200 200"
                             preserveAspectRatio="none"
                             aria-hidden
@@ -162,6 +162,7 @@ export default function Landing() {
                             >
                                 <img
                                     {...imagenResponsive(heroProducto.imagenes[0].url, "(min-width: 1024px) 40vw, 100vw")}
+                                    style={estiloEncuadre(heroProducto.imagenes[0].encuadre)}
                                     alt={heroProducto.nombre}
                                     width={800}
                                     height={1000}

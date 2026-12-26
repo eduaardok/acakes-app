@@ -221,7 +221,7 @@ El sistema está pensado para **una instalación por negocio**: cada uno con su 
 
 Las del frontend se incrustan al compilar: no agregan consultas ni retrasan la carga, pero cambiar una exige volver a desplegar.
 
-**2. Imágenes.** Reemplaza en `frontend/public/`, con el mismo nombre: `logo.png`, `logo-252.webp`, `wordmark.png`, `wordmark-184.webp`, `og-image.jpg`, `apple-touch-icon.png` y los `favicon*.png`.
+**2. Imágenes.** Reemplaza en `frontend/public/`, con el mismo nombre: `logo.png`, `logo-252.webp`, `wordmark.png`, `wordmark-184.webp`, `og-image.jpg`, `apple-touch-icon.png` y los `favicon*.png`. El panel usa sus propios íconos: `panel-apple-touch-icon.png` y los `panel-favicon*.png`.
 
 **3. Colores.** Las escalas `pink` (principal) y `brand-purple` (secundario) están en `frontend/src/index.css`. Para cambiar el principal, define también los tonos de `pink` que hoy usan el valor de Tailwind. La pantalla de carga tiene sus dos colores en `frontend/index.html`.
 

@@ -19,3 +19,11 @@ export function imagenResponsive(url: string, sizes: string, ancho: Ancho = 800)
         sizes,
     };
 }
+
+/**
+ * Estilo para una foto con object-cover: qué parte se ve si no cabe entera. El recorte solo ocurre
+ * en un eje (alto o ancho, según la foto), así que el mismo valor sirve para los dos.
+ */
+export function estiloEncuadre(encuadre: number = 50) {
+    return { objectPosition: `${encuadre}% ${encuadre}%` };
+}

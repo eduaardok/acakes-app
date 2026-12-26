@@ -9,6 +9,8 @@ export interface ProductoImagen {
     id: number;
     url: string;
     orden: number;
+    /** 0 a 100: parte de la foto que muestra la tarjeta del catálogo. */
+    encuadre?: number;
 }
 
 export interface ProductoLista {

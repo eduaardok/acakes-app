@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { CakeIcon } from "../../components/icons";
 import { PhotoCountBadge } from "../../components/PhotoCountBadge";
 import { TIPO_PRODUCTO_LABEL, type TipoProducto } from "../../lib/tipoProducto";
-import { imagenResponsive } from "../../lib/imagen";
+import { estiloEncuadre, imagenResponsive } from "../../lib/imagen";
 
 // Subconjunto de campos que la card necesita — permite reusarla con
 // respuestas distintas (catálogo completo vs. resumen de /mis-favoritos).
@@ -14,7 +14,7 @@ export interface ProductoCardData {
     tematicas: { id: string; nombre: string }[];
     ocasiones: { id: string; nombre: string }[];
     // El listado solo trae la primera foto — _count.imagenes es el total real.
-    imagenes: { url: string }[];
+    imagenes: { url: string; encuadre?: number }[];
     _count: { imagenes: number };
 }
 
@@ -42,6 +42,7 @@ export function ProductoCard({ producto, animationDelayMs, accionExtra }: Props)
                 {imagen ? (
                     <img
                         {...imagenResponsive(imagen.url, "(min-width: 1024px) 280px, 50vw", 400)}
+                        style={estiloEncuadre(imagen.encuadre)}
                         alt={producto.nombre}
                         width={400}
                         height={500}

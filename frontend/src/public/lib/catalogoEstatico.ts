@@ -23,7 +23,7 @@ export interface ProductoEstatico {
     createdAt: string;
     tematicas: CategoriaFiltro[];
     ocasiones: CategoriaFiltro[];
-    imagenes: { id: number; url: string; orden: number }[];
+    imagenes: { id: number; url: string; orden: number; encuadre?: number }[];
 }
 
 const URL_CATALOGO = import.meta.env.VITE_CATALOGO_URL as string | undefined;

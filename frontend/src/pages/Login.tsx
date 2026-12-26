@@ -50,7 +50,7 @@ export default function Login() {
                         height={66}
                         className="mx-auto mb-3 h-24 w-auto max-w-full object-contain"
                     />
-                    <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">{NEGOCIO_NOMBRE}</h1>
+                    <h1 className="text-xl font-semibold tracking-[-0.02em] text-gray-900">Panel de administración</h1>
                     <p className="text-gray-500 text-sm mt-1">Ingresa para continuar</p>
                 </div>
 

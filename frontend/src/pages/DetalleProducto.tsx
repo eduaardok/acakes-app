@@ -6,6 +6,7 @@ import type { Categoria } from "../hooks/useCategorias";
 import { useConfirmar } from "../hooks/useConfirmar";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { comprimirFotos } from "../lib/comprimirFoto";
+import { AjustarFoto } from "../components/AjustarFoto";
 import { BotonSobreFoto } from "../components/BotonSobreFoto";
 import { BotonSubirFoto } from "../components/BotonSubirFoto";
 import { DestacarProducto } from "../components/DestacarProducto";
@@ -43,6 +44,8 @@ export default function DetalleProducto() {
     const [eliminandoProducto, setEliminandoProducto] = useState(false);
 
     const [menuImagenId, setMenuImagenId] = useState<number | null>(null);
+
+    const [ajustandoFoto, setAjustandoFoto] = useState(false);
 
     const [imagenASepararId, setImagenASepararId] = useState<number | null>(null);
     const [tipoSeparar, setTipoSeparar] = useState<TipoProducto>("PASTEL");
@@ -282,6 +285,19 @@ export default function DetalleProducto() {
                                                     i % 3 === 2 ? "right-1" : "left-1"
                                                 }`}
                                             >
+                                                {/* Solo la primera: es la única que sale en la tarjeta del catálogo. */}
+                                                {i === 0 && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setMenuImagenId(null);
+                                                            setAjustandoFoto(true);
+                                                        }}
+                                                        className="block w-full border-b border-gray-100 px-3 py-3 text-left text-base text-gray-700 hover:bg-pink-50"
+                                                    >
+                                                        Ajustar foto
+                                                    </button>
+                                                )}
                                                 <button
                                                     type="button"
                                                     onClick={() => abrirSepararModal(img.id)}
@@ -446,6 +462,10 @@ export default function DetalleProducto() {
                         </Button>
                     </div>
                 </Dialogo>
+            )}
+
+            {ajustandoFoto && producto.imagenes[0] && (
+                <AjustarFoto producto={producto} onCerrar={() => setAjustandoFoto(false)} onGuardado={refetch} />
             )}
 
             {imagenAMoverId !== null && (

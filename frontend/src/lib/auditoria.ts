@@ -32,6 +32,7 @@ const REGLAS: Regla[] = [
     ["POST", /^\/productos\/(\d+)\/imagenes$/, "Fotos nuevas en el producto $1"],
     ["DELETE", /^\/productos\/(\d+)\/imagenes\/\d+$/, "Foto borrada del producto $1"],
     ["PATCH", /^\/productos\/(\d+)\/imagenes\/\d+\/mover$/, "Foto movida del producto $1"],
+    ["PATCH", /^\/productos\/(\d+)\/imagenes\/\d+\/encuadre$/, "Foto ajustada del producto $1"],
     ["POST", /^\/productos\/(\d+)\/imagenes\/\d+\/separar$/, "Foto separada del producto $1"],
     ["POST", /^\/productos$/, "Producto nuevo"],
     ["PATCH", /^\/productos\/(\d+)$/, "Edición del producto $1"],
