@@ -5,7 +5,7 @@ import { addDaysLocalKey, getTodayLocalKey } from "../../hooks/usePedidosHoy";
 import type { TipoProducto } from "../../lib/tipoProducto";
 import { fechasLlenas } from "../lib/catalogoEstatico";
 import { NEGOCIO_MASAS, NEGOCIO_MASAS_NOTA } from "../../negocio";
-import { registrarCotizar, TIPOS_IDEA, urlCotizacion, type DatosCotizacion, type MedidaPastel, type ProductoCotizable } from "../lib/cotizar";
+import { registrarCotizar, soloNumero, TIPOS_IDEA, urlCotizacion, type DatosCotizacion, type MedidaPastel, type ProductoCotizable } from "../lib/cotizar";
 import { whatsappContactoUrl, whatsappCotizarUrl } from "../lib/whatsapp";
 
 interface Props {
@@ -18,6 +18,17 @@ const MEDIDAS: { medida: MedidaPastel; texto: string }[] = [
     { medida: "LIBRAS", texto: "Por libras" },
     { medida: "PERSONAS", texto: "Por personas" },
 ];
+
+/** Los tamaños más pedidos; para el resto está "Otro". */
+const LIBRAS = [
+    { valor: "0.5", texto: "½", nombre: "Media libra" },
+    { valor: "1", texto: "1", nombre: "1 libra" },
+    { valor: "1.5", texto: "1½", nombre: "1 libra y media" },
+    { valor: "2", texto: "2", nombre: "2 libras" },
+];
+
+const BOTON =
+    "flex min-h-12 items-center justify-center rounded-xl text-base font-medium text-gray-700 ring-1 ring-black/15 aria-pressed:bg-gray-800 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600";
 
 const OPCION =
     "flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-1 text-center text-base font-medium text-gray-700 ring-1 ring-black/15 has-checked:bg-gray-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pink-600";
@@ -61,6 +72,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
         };
     }, []);
 
+    const [otraLibra, setOtraLibra] = useState(false);
     const porLibras = datos.medida === "LIBRAS";
     const aviso = avisoFecha(datos.fecha);
     const alIr = () => {
@@ -89,7 +101,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                         <h2 id={`${id}-titulo`} className="text-xl font-semibold tracking-[-0.02em] text-gray-900">
                             {producto ? `Cotizar ${producto.nombre}` : "Cuéntanos tu idea"}
                         </h2>
-                        <p className="mt-1 text-base text-gray-600">Llena lo que sepas; lo demás lo vemos por WhatsApp.</p>
+                        <p className="mt-1 text-base text-gray-600">Todo es opcional: llena lo que sepas y lo demás lo vemos por WhatsApp.</p>
                     </div>
                     <button
                         type="button"
@@ -115,6 +127,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                                             onChange={() => {
                                                 setTipoIdea(o.tipo);
                                                 // 20 personas no son 20 cupcakes.
+                                                setOtraLibra(false);
                                                 cambiar({ cantidad: "" });
                                             }}
                                             className="sr-only"
@@ -176,24 +189,59 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                                         type="radio"
                                         name={`${id}-medida`}
                                         checked={datos.medida === m.medida}
-                                        onChange={() => cambiar({ medida: m.medida, cantidad: "" })}
+                                        onChange={() => {
+                                            setOtraLibra(false);
+                                            cambiar({ medida: m.medida, cantidad: "" });
+                                        }}
                                         className="sr-only"
                                     />
                                     {m.texto}
                                 </label>
                             ))}
                         </div>
-                        <input
-                            type="text"
-                            inputMode="decimal"
-                            maxLength={20}
-                            value={datos.cantidad}
-                            onChange={(e) => cambiar({ cantidad: e.target.value })}
-                            aria-label={porLibras ? "Cuántas libras" : "Para cuántas personas, aproximadamente"}
-                            aria-describedby={`${id}-medida-nota`}
-                            placeholder={porLibras ? "Ej: 3 libras" : "Ej: 20 personas"}
-                            className={`${CAMPO} mt-2`}
-                        />
+                        {porLibras && (
+                            <div className="mt-2 grid grid-cols-5 gap-2">
+                                {LIBRAS.map((l) => (
+                                    <button
+                                        key={l.valor}
+                                        type="button"
+                                        aria-label={l.nombre}
+                                        aria-pressed={!otraLibra && datos.cantidad === l.valor}
+                                        // Tocar la elegida la quita: el tamaño es opcional.
+                                        onClick={() => {
+                                            setOtraLibra(false);
+                                            cambiar({ cantidad: !otraLibra && datos.cantidad === l.valor ? "" : l.valor });
+                                        }}
+                                        className={BOTON}
+                                    >
+                                        {l.texto}
+                                    </button>
+                                ))}
+                                <button
+                                    type="button"
+                                    aria-pressed={otraLibra}
+                                    onClick={() => {
+                                        setOtraLibra(!otraLibra);
+                                        cambiar({ cantidad: "" });
+                                    }}
+                                    className={BOTON}
+                                >
+                                    Otro
+                                </button>
+                            </div>
+                        )}
+                        {(!porLibras || otraLibra) && (
+                            <input
+                                type="text"
+                                inputMode={porLibras ? "decimal" : "numeric"}
+                                value={datos.cantidad}
+                                onChange={(e) => cambiar({ cantidad: soloNumero(e.target.value, porLibras) })}
+                                aria-label={porLibras ? "Cuántas libras" : "Para cuántas personas, aproximadamente"}
+                                aria-describedby={`${id}-medida-nota`}
+                                placeholder={porLibras ? "Ej: 3" : "Ej: 20"}
+                                className={`${CAMPO} mt-2`}
+                            />
+                        )}
                         <p id={`${id}-medida-nota`} className="mt-1 text-sm text-gray-600">
                             {porLibras
                                 ? "¿No sabes cuántas libras? Elige \"Por personas\"."
@@ -209,10 +257,9 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                             id={`${id}-cantidad`}
                             type="text"
                             inputMode="numeric"
-                            maxLength={20}
                             value={datos.cantidad}
-                            onChange={(e) => cambiar({ cantidad: e.target.value })}
-                            placeholder={tipo === "CUPCAKE" ? "Ej: 24 unidades" : "Ej: 10"}
+                            onChange={(e) => cambiar({ cantidad: soloNumero(e.target.value) })}
+                            placeholder={tipo === "CUPCAKE" ? "Ej: 24" : "Ej: 10"}
                             className={CAMPO}
                         />
                     </div>

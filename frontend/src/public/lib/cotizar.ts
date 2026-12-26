@@ -29,7 +29,7 @@ export type MedidaPastel = "LIBRAS" | "PERSONAS";
 export interface DatosCotizacion {
     /** YYYY-MM-DD o "" */
     fecha: string;
-    /** Libras o personas si es un pastel; unidades en lo demás. */
+    /** Solo números, o "". Libras o personas si es un pastel; unidades en lo demás. */
     cantidad: string;
     medida: MedidaPastel;
     /** Una de NEGOCIO_MASAS, o "" si el negocio no pregunta la masa. */
@@ -43,6 +43,13 @@ export const TIPOS_IDEA: { tipo: TipoProducto; texto: string; enMensaje: string 
     { tipo: "OTRO", texto: "Otra cosa", enMensaje: "un pedido personalizado" },
 ];
 
+/** Deja solo el número que se va escribiendo; con `decimales`, admite una coma o un punto. */
+export function soloNumero(texto: string, decimales = false): string {
+    if (!decimales) return texto.replace(/\D/g, "").slice(0, 4);
+    const [entero, ...resto] = texto.replace(/,/g, ".").replace(/[^\d.]/g, "").split(".");
+    return entero.slice(0, 2) + (resto.length > 0 ? `.${resto.join("").slice(0, 2)}` : "");
+}
+
 export interface ProductoCotizable {
     id: number;
     nombre: string;
@@ -53,13 +60,14 @@ function lineaCantidad(tipo: TipoProducto, medida: MedidaPastel, cantidad: strin
     if (tipo === "CUPCAKE") return `Cantidad: ${cantidad} ${cantidad === "1" ? "cupcake" : "cupcakes"}`;
     if (tipo === "OTRO") return `Cantidad: ${cantidad}`;
     if (medida === "PERSONAS") return `Para: ${cantidad} personas aprox.`;
-    return `Tamaño: ${cantidad} ${cantidad === "1" ? "libra" : "libras"}`;
+    const libras: Record<string, string> = { "0.5": "media libra", "1": "1 libra", "1.5": "1 libra y media" };
+    return `Tamaño: ${libras[cantidad] ?? `${cantidad} libras`}`;
 }
 
 /** Enlace de WhatsApp con lo que el cliente haya llenado. Sin producto es una idea propia, del tipo elegido. */
 export function urlCotizacion(producto: ProductoCotizable | null, tipo: TipoProducto, d: DatosCotizacion): string {
-    // Solo el número: la unidad la pone el mensaje, aunque escriban "3 libras".
-    const cantidad = d.cantidad.match(/\d+(?:[.,]\d+)?/)?.[0] ?? "";
+    // "3." a medio escribir es 3, y un 0 es como no haber puesto nada.
+    const cantidad = Number(d.cantidad) > 0 ? String(Number(d.cantidad)) : "";
     const detalles = d.detalles.trim();
     // Un dato por línea y solo los que llenó: se lee de un vistazo.
     const datos = [
