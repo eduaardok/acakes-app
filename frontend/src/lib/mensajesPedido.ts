@@ -16,7 +16,7 @@ export interface PedidoParaMensaje {
 }
 
 export interface MensajePedido {
-    id: "confirmado" | "listo" | "saldo" | "libre";
+    id: "estado" | "listo" | "libre";
     titulo: string;
     texto: string;
 }
@@ -28,64 +28,59 @@ function saludo(nombre: string): string {
     return `Hola, ${primero.endsWith(".") ? limpio : primero}.`;
 }
 
-// Todos se arman igual: una frase que dice lo importante, un dato por línea y el mapa al final.
-// No repiten el nombre del negocio: el cliente ya lo ve en el chat. *Texto* es negrita.
-const armar = (...bloques: string[][]): string =>
-    bloques
-        .filter((b) => b.length > 0)
-        .map((b) => b.join("\n"))
-        .join("\n\n");
-
-const comoLlegar = (): string[] => (UBICACION_MAPS_URL ? [`Cómo llegar: ${UBICACION_MAPS_URL}`] : []);
-
-function lineasPago(p: PedidoParaMensaje): string[] {
-    const falta = saldo(p.precio, p.abono);
-    if (falta === 0) return [`Total: ${formatoDinero(p.precio)} (pagado)`];
-    if (aNumero(p.abono) <= 0) return [`Total: ${formatoDinero(p.precio)}`];
-    return [`Abono: ${formatoDinero(p.abono)} de ${formatoDinero(p.precio)}`, `Saldo: *${formatoDinero(falta)}*`];
+// Un solo formato: el estado del pedido en una frase, un dato por línea y el mapa al final.
+// No repite el nombre del negocio: el cliente ya lo ve en el chat. *Texto* es negrita.
+function armar(p: PedidoParaMensaje, frase: string, datos: string[], conMapa: boolean): string {
+    return [
+        `${saludo(p.cliente.nombre)} ${frase}`,
+        [p.descripcion.trim(), ...datos].join("\n"),
+        ...(conMapa && UBICACION_MAPS_URL ? [`Cómo llegar: ${UBICACION_MAPS_URL}`] : []),
+    ].join("\n\n");
 }
 
-export function mensajeConfirmado(p: PedidoParaMensaje): string {
-    return armar(
-        [`${saludo(p.cliente.nombre)} Tu pedido está *confirmado*.`],
-        [p.descripcion.trim(), `Retiro: *${fechaEntregaLarga(p.fechaEntrega)}*`, ...lineasPago(p)],
-        comoLlegar()
-    );
+function lineaPago(p: PedidoParaMensaje): string {
+    const falta = saldo(p.precio, p.abono);
+    if (falta === 0) return `Total: ${formatoDinero(p.precio)} (pagado)`;
+    if (aNumero(p.abono) <= 0) return `Total: ${formatoDinero(p.precio)}`;
+    return `Saldo: *${formatoDinero(falta)}* de ${formatoDinero(p.precio)}`;
 }
 
 function mensajeListo(p: PedidoParaMensaje): string {
-    const falta = saldo(p.precio, p.abono);
+    // Si la hora acordada ya pasó, repetirla confunde.
+    const aTiempo = new Date(p.fechaEntrega).getTime() > Date.now();
     return armar(
-        [`${saludo(p.cliente.nombre)} Tu pedido ya está *listo para retirar*.`],
-        [
-            p.descripcion.trim(),
-            // Si la hora acordada ya pasó, repetirla confunde.
-            ...(new Date(p.fechaEntrega).getTime() > Date.now() ? [`Retiro: ${fechaEntregaLarga(p.fechaEntrega)}`] : []),
-            ...(falta > 0 ? [`Saldo: *${formatoDinero(falta)}*`] : []),
-        ],
-        comoLlegar()
+        p,
+        "Tu pedido ya está *listo para retirar*.",
+        [...(aTiempo ? [`Retiro: *${fechaEntregaLarga(p.fechaEntrega)}*`] : []), lineaPago(p)],
+        true
     );
 }
 
-export function mensajeSaldo(p: PedidoParaMensaje): string {
-    const cuando = p.estado === "ENTREGADO" ? "Entregado" : "Retiro";
+/** Cómo va el pedido y qué falta pagar. "En proceso" es interno: el cliente lo ve confirmado. */
+export function mensajeEstado(p: PedidoParaMensaje): string {
+    if (p.estado === "LISTO") return mensajeListo(p);
+    if (p.estado === "ENTREGADO") {
+        const falta = saldo(p.precio, p.abono);
+        const pago = falta > 0 ? `Saldo pendiente: *${formatoDinero(falta)}*` : lineaPago(p);
+        return armar(p, "Tu pedido ya fue *entregado*.", [pago], false);
+    }
     return armar(
-        [`${saludo(p.cliente.nombre)} Queda un saldo de *${formatoDinero(saldo(p.precio, p.abono))}* de tu pedido.`],
-        [p.descripcion.trim(), `${cuando}: ${fechaEntregaLarga(p.fechaEntrega)}`],
-        ["¿Cuándo te queda bien pagarlo? Gracias."]
+        p,
+        "Tu pedido está *confirmado*.",
+        [`Retiro: *${fechaEntregaLarga(p.fechaEntrega)}*`, lineaPago(p)],
+        true
     );
 }
 
 /** Solo los mensajes que tienen sentido según el estado y el pago del pedido. */
 export function mensajesDisponibles(p: PedidoParaMensaje): MensajePedido[] {
     const enCurso = p.estado === "CONFIRMADO" || p.estado === "EN_PROCESO";
-    const debe = saldo(p.precio, p.abono) > 0;
+    const entregadoConDeuda = p.estado === "ENTREGADO" && saldo(p.precio, p.abono) > 0;
     const lista: MensajePedido[] = [];
-    if (enCurso) lista.push({ id: "confirmado", titulo: "Pedido confirmado", texto: mensajeConfirmado(p) });
-    if (enCurso || p.estado === "LISTO") lista.push({ id: "listo", titulo: "Ya está listo", texto: mensajeListo(p) });
-    if (debe && (enCurso || p.estado === "LISTO" || p.estado === "ENTREGADO")) {
-        lista.push({ id: "saldo", titulo: "Recordar el saldo", texto: mensajeSaldo(p) });
+    if (enCurso || p.estado === "LISTO" || entregadoConDeuda) {
+        lista.push({ id: "estado", titulo: "Enviar estado del pedido", texto: mensajeEstado(p) });
     }
+    if (enCurso) lista.push({ id: "listo", titulo: "Avisar que ya está listo", texto: mensajeListo(p) });
     lista.push({ id: "libre", titulo: "Escribir otro mensaje", texto: "" });
     return lista;
 }

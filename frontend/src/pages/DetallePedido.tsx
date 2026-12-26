@@ -12,7 +12,7 @@ import { BuscadorProducto, type ProductoVinculado } from "../components/Buscador
 import { TIPO_PRODUCTO_LABEL } from "../lib/tipoProducto";
 import { ESTADO_CONFIG } from "../lib/estadoPedido";
 import { fechaEntregaCorta } from "../lib/fechaPedido";
-import { mensajeConfirmado } from "../lib/mensajesPedido";
+import { mensajeEstado } from "../lib/mensajesPedido";
 import { formatoTelefono, whatsappClienteUrl } from "../lib/telefono";
 import { FotosPedido } from "../components/FotosPedido";
 import { PagoPedido } from "../components/PagoPedido";
@@ -247,7 +247,7 @@ export default function DetallePedido() {
     const cierre = cierresReversibles[pedido.estado];
     // Al escribir se oculta: con el teclado abierto taparía el campo.
     const mostrarBarra = !editandoPedido && !editandoPago && !cierre && (accion !== undefined || errorAccion !== null);
-    const urlConfirmacion = whatsappClienteUrl(pedido.cliente.telefono, mensajeConfirmado(pedido));
+    const urlConfirmacion = whatsappClienteUrl(pedido.cliente.telefono, mensajeEstado(pedido));
 
     return (
         <div className="min-h-dvh bg-gray-50">

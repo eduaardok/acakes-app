@@ -57,7 +57,7 @@ La app tiene tres áreas:
 <table>
 <tr>
 <td width="34" align="center"><img src="docs/icons/pedidos.svg" width="24" height="24" /></td>
-<td><b>Pedidos</b><br/>Vistas Próximos (atrasados, hoy, mañana y 7 días), Lista y Calendario. Alta corta: con abono nace Confirmado y sin abono, Borrador. Estados: Borrador, Confirmado, En proceso, Listo, Entregado, No retirado y Cancelado; de Confirmado se puede pasar directo a Entregado. Abonos y saldo, fotos de referencia y mensajes de WhatsApp listos (confirmado, listo, saldo). En el calendario se marcan los días llenos.</td>
+<td><b>Pedidos</b><br/>Vistas Próximos (atrasados, hoy, mañana y 7 días), Lista y Calendario. Alta corta: con abono nace Confirmado y sin abono, Borrador. Estados: Borrador, Confirmado, En proceso, Listo, Entregado, No retirado y Cancelado; de Confirmado se puede pasar directo a Entregado. Abonos y saldo, fotos de referencia y mensajes de WhatsApp listos (estado del pedido con su saldo, y aviso de listo). En el calendario se marcan los días llenos.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/clientes.svg" width="24" height="24" /></td>
@@ -73,7 +73,7 @@ La app tiene tres áreas:
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/catalogo.svg" width="24" height="24" /></td>
-<td><b>Catálogo público</b><br/>Portada y catálogo con filtros que quedan en la URL, corazones sin cuenta y productos parecidos. Cotización guiada (fecha, personas, masa y detalles) que abre WhatsApp con el mensaje armado. Al compartir un producto se ven su foto y su nombre. Sin precios.</td>
+<td><b>Catálogo público</b><br/>Portada y catálogo con filtros que quedan en la URL, corazones sin cuenta y productos parecidos. Cotización guiada (fecha, tamaño en libras o personas, masa y detalles) que abre WhatsApp con el mensaje armado. Al compartir un producto se ven su foto y su nombre. Sin precios.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/seguridad.svg" width="24" height="24" /></td>

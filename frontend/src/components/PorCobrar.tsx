@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
 import type { PedidoHoy } from "../hooks/usePedidosHoy";
 import { fechaEntregaCorta } from "../lib/fechaPedido";
-import { mensajeSaldo } from "../lib/mensajesPedido";
+import { mensajeEstado } from "../lib/mensajesPedido";
 import { formatoDinero, saldo } from "../lib/pago";
 import { whatsappClienteUrl } from "../lib/telefono";
 import { Skeleton } from "./Skeleton";
@@ -89,7 +89,7 @@ export function PorCobrar() {
                     </div>
                     <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
                         {g.pedidos.map((p) => {
-                            const url = whatsappClienteUrl(p.cliente.telefono, mensajeSaldo(p));
+                            const url = whatsappClienteUrl(p.cliente.telefono, mensajeEstado(p));
                             return (
                                 <li key={p.id} className="overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
                                     <button
