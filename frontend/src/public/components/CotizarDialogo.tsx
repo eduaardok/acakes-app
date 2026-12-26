@@ -28,10 +28,14 @@ const LIBRAS = [
 ];
 
 const BOTON =
-    "flex min-h-12 items-center justify-center rounded-xl text-base font-medium text-gray-700 ring-1 ring-black/15 aria-pressed:bg-gray-800 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600";
+    "flex min-h-12 items-center justify-center rounded-xl text-base font-medium text-gray-700 ring-1 ring-black/15 aria-pressed:bg-brand-purple-700 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600";
+
+/** Cambia cómo se mide, no es una respuesta: por eso va más discreta que las opciones. */
+const PESTANA =
+    "flex min-h-11 cursor-pointer items-center justify-center rounded-lg text-base font-medium text-gray-600 has-checked:bg-white has-checked:text-gray-900 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-pink-600";
 
 const OPCION =
-    "flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-1 text-center text-base font-medium text-gray-700 ring-1 ring-black/15 has-checked:bg-gray-800 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pink-600";
+    "flex min-h-12 cursor-pointer items-center justify-center rounded-xl px-1 text-center text-base font-medium text-gray-700 ring-1 ring-black/15 has-checked:bg-brand-purple-700 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pink-600";
 
 const CAMPO =
     "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 focus:border-pink-600/50 focus:outline-none focus:ring-2 focus:ring-pink-600/25";
@@ -182,9 +186,9 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                 {tipo === "PASTEL" ? (
                     <fieldset>
                         <legend className="mb-1 text-base font-medium text-gray-800">¿De qué tamaño?</legend>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1">
                             {MEDIDAS.map((m) => (
-                                <label key={m.medida} className={OPCION}>
+                                <label key={m.medida} className={PESTANA}>
                                     <input
                                         type="radio"
                                         name={`${id}-medida`}
