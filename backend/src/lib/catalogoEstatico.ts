@@ -48,7 +48,7 @@ function buscarProductos() {
             destacadoEn: true,
             destacadoHasta: true,
             createdAt: true,
-            imagenes: { orderBy: { orden: 'asc' }, select: { id: true, url: true, orden: true } },
+            imagenes: { orderBy: { orden: 'asc' }, select: { id: true, url: true, orden: true, encuadre: true } },
             ...includeCategorias,
         },
     })

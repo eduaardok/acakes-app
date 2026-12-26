@@ -7,6 +7,7 @@ import {
     addImagenesProducto,
     deleteImagenProducto,
     moverImagenProducto,
+    ajustarImagenProducto,
     separarImagenProducto,
     deleteProducto,
 } from '../controllers/producto.controller'
@@ -30,6 +31,7 @@ router.post(
 )
 router.delete('/:id/imagenes/:imagenId', deleteImagenProducto)
 router.patch('/:id/imagenes/:imagenId/mover', moverImagenProducto)
+router.patch('/:id/imagenes/:imagenId/encuadre', ajustarImagenProducto)
 router.post('/:id/imagenes/:imagenId/separar', separarImagenProducto)
 router.delete('/:id', deleteProducto)
 

@@ -102,7 +102,7 @@ export async function getCatalogo(req: Request, res: Response) {
                 imagenes: {
                     orderBy: { orden: 'asc' },
                     take: 1,
-                    select: { id: true, url: true, orden: true },
+                    select: { id: true, url: true, orden: true, encuadre: true },
                 },
                 // El listado solo trae la primera foto (arriba); _count da el total
                 // real para que el frontend pueda mostrar "+N fotos" sin traerlas todas.
@@ -191,7 +191,7 @@ export async function getProductoDetalle(req: Request, res: Response) {
                     createdAt: true,
                     imagenes: {
                         orderBy: { orden: 'asc' },
-                        select: { id: true, url: true, orden: true },
+                        select: { id: true, url: true, orden: true, encuadre: true },
                     },
                     resenas: {
                         orderBy: { createdAt: 'desc' },

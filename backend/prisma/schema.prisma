@@ -255,6 +255,9 @@ model ProductoImagen {
   productoId Int
   url        String
   orden      Int      @default(0)
+  /// Parte de la foto que muestra la tarjeta del catálogo, de 0 (arriba o izquierda) a 100
+  /// (abajo o derecha). 50 = centro.
+  encuadre   Int      @default(50)
   createdAt  DateTime @default(now())
   producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
 }

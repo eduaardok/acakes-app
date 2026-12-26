@@ -408,6 +408,36 @@ export async function moverImagenProducto(req: Request, res: Response) {
     res.json(aplanarCategorias(actualizado!))
 }
 
+// PATCH /productos/:id/imagenes/:imagenId/encuadre — body { encuadre: 0-100 }.
+// Solo cambia qué parte se ve en la tarjeta del catálogo; el archivo no se toca.
+export async function ajustarImagenProducto(req: Request, res: Response) {
+    const id = Number(req.params.id)
+    const imagenId = Number(req.params.imagenId)
+    if (!Number.isInteger(id) || !Number.isInteger(imagenId)) {
+        res.status(400).json({ message: 'id inválido' })
+        return
+    }
+
+    const encuadre: unknown = req.body?.encuadre
+    if (typeof encuadre !== 'number' || !Number.isInteger(encuadre) || encuadre < 0 || encuadre > 100) {
+        res.status(400).json({ message: 'encuadre debe ser un entero de 0 a 100' })
+        return
+    }
+
+    const { count } = await prisma.productoImagen.updateMany({
+        where: { id: imagenId, productoId: id },
+        data: { encuadre },
+    })
+    if (count === 0) {
+        res.status(404).json({ message: 'Imagen no encontrada' })
+        return
+    }
+
+    invalidarCatalogo()
+    invalidarProducto(id)
+    res.json({ id: imagenId, encuadre })
+}
+
 // POST /productos/:id/imagenes/:imagenId/separar — body { tipo? }. Crea un
 // producto nuevo a partir de una sola imagen existente ("separarla" del
 // producto original). El nombre se deriva del producto origen (+ " (copia)")

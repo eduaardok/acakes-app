@@ -419,6 +419,29 @@ test('destacados: primero en el catálogo, y se apagan solos al vencer', async (
     await prisma.producto.deleteMany({ where: { id: { in: [viejo.id, medio.id, nuevo.id] } } })
 })
 
+test('ajustar la foto: se guarda, sale en el catálogo y no acepta valores inválidos', async () => {
+    const nuevo = (nombre: string) =>
+        prisma.producto.create({ data: { nombre, imagenes: { create: { url: 'http://x/a.webp' } } }, include: { imagenes: true } })
+    const [producto, otro] = [await nuevo('Encuadre'), await nuevo('Otro')]
+    const foto = producto.imagenes[0].id
+    const ruta = `/productos/${producto.id}/imagenes/${foto}/encuadre`
+    const enCatalogo = async () =>
+        (await pedir('GET', '/api/public/catalogo?pageSize=50')).body.productos.find((p: { id: number }) => p.id === producto.id).imagenes[0].encuadre
+
+    assert.equal(await enCatalogo(), 50, 'sin ajustar queda centrada')
+    const res = await pedir('PATCH', ruta, { encuadre: 0 })
+    assert.deepEqual([res.status, res.body], [200, { id: foto, encuadre: 0 }])
+    assert.equal(await enCatalogo(), 0)
+    assert.equal((await pedir('GET', `/productos/${producto.id}`)).body.imagenes[0].encuadre, 0)
+
+    for (const encuadre of [-1, 101, 1.5, '20', null, undefined]) {
+        assert.equal((await pedir('PATCH', ruta, { encuadre })).status, 400, String(encuadre))
+    }
+    assert.equal((await pedir('PATCH', `/productos/${otro.id}/imagenes/${foto}/encuadre`, { encuadre: 9 })).status, 404)
+    assert.equal((await pedir('PATCH', ruta, { encuadre: 9 }, { Authorization: '' })).status, 401)
+    assert.equal(await enCatalogo(), 0)
+})
+
 test('mover una categoría de grupo conserva sus productos', async () => {
     const { body: tema } = await pedir('POST', '/categorias/tematicas', { nombre: 'Bautizo' })
     const { body: ocasion } = await pedir('POST', '/categorias/ocasiones', { nombre: 'Bautizo' })

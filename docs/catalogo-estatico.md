@@ -34,7 +34,7 @@ a Render ni toca la BD.
       "tematicas": [{ "id": "...", "nombre": "..." }],
       "ocasiones": [{ "id": "...", "nombre": "..." }],
       "imagenes": [                   // TODAS las fotos, por `orden` ascendente
-        { "id": 21, "url": "https://.../productos/123-abc-w1600.webp", "orden": 0 }
+        { "id": 21, "url": "https://.../productos/123-abc-w1600.webp", "orden": 0, "encuadre": 50 }
       ]
     }
   ]
@@ -46,6 +46,8 @@ Reglas:
 - Nunca contiene precios (no se exponen públicamente) ni datos de clientes, pedidos o reseñas.
 - `imagenes[].url` es la misma URL que guarda la BD; las variantes (`-w400`, `-w800`, y `-og.jpg` para compartir) se derivan
   en el frontend (`frontend/src/lib/imagen.ts`).
+- `imagenes[].encuadre` (0 a 100) es la parte de la foto que muestra la tarjeta: 0 = arriba o izquierda,
+  50 = centro, 100 = abajo o derecha. Puede faltar en archivos antiguos: se toma como 50.
 - Las facetas de filtro (temáticas y ocasiones disponibles) se derivan de los productos del
   propio JSON, igual que antes se derivaban del listado del API.
 - Filtro AND en cliente: un producto aparece si tiene TODAS las temáticas y TODAS las ocasiones
