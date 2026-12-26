@@ -13,9 +13,9 @@ import { useInView } from "../../hooks/useInView";
 import type { ProductoResumen } from "../hooks/useCatalogo";
 import { CakeIcon, MapPinIcon, PaletteIcon } from "../../components/icons";
 import { imagenResponsive } from "../../lib/imagen";
-import { EnlaceNavidad } from "../components/EnlaceNavidad";
+import { EnlaceTemporada } from "../components/EnlaceTemporada";
 import { NieveNavidad } from "../../components/Navidad";
-import { esTemporadaNavidad } from "../../lib/temporada";
+import { avisoTemporada, esTemporadaNavidad } from "../../lib/temporada";
 import { NEGOCIO_LEMA } from "../../negocio";
 
 interface CatalogoResponse {
@@ -79,6 +79,7 @@ export default function Landing() {
 
     const heroProducto = destacados.find((p) => p.imagenes[0]);
     const navidad = esTemporadaNavidad();
+    const aviso = avisoTemporada();
 
     return (
         <PublicLayout>
@@ -88,9 +89,9 @@ export default function Landing() {
                 {navidad && <NieveNavidad />}
                 <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-10 pt-12 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pt-20">
                     <div className="animate-fade-left reduced-fade relative z-10">
-                        {navidad && (
+                        {aviso && (
                             <div className="mb-5">
-                                <EnlaceNavidad />
+                                <EnlaceTemporada aviso={aviso} />
                             </div>
                         )}
                         {NEGOCIO_LEMA && (
