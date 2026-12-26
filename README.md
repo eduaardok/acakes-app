@@ -57,7 +57,7 @@ La app tiene tres áreas:
 <table>
 <tr>
 <td width="34" align="center"><img src="docs/icons/pedidos.svg" width="24" height="24" /></td>
-<td><b>Pedidos</b><br/>Vistas Próximos (atrasados, hoy, mañana y 7 días), Lista y Calendario. Alta corta: con abono nace Confirmado y sin abono, Borrador. Estados: Borrador, Confirmado, En proceso, Listo, Entregado, No retirado y Cancelado; de Confirmado se puede pasar directo a Entregado. Abonos y saldo, fotos de referencia y mensajes de WhatsApp listos (estado del pedido con su saldo, y aviso de listo). En el calendario se marcan los días llenos.</td>
+<td><b>Pedidos</b><br/>Vistas Próximos (atrasados, hoy, mañana y 7 días), Lista y Calendario. Alta corta: con abono nace Confirmado y sin abono, Borrador. Estados: Borrador, Confirmado, En proceso, Listo, Entregado, No retirado y Cancelado; de Confirmado se puede pasar directo a Entregado. Abonos y saldo, fotos de referencia y mensajes de WhatsApp listos (estado del pedido con su saldo, y aviso de listo). Cada pedido tiene un enlace privado para el cliente, sin iniciar sesión: muestra estado, retiro y saldo, vence 30 días después del retiro y se puede cambiar. En el calendario se marcan los días llenos.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/clientes.svg" width="24" height="24" /></td>
@@ -214,7 +214,7 @@ El sistema está pensado para **una instalación por negocio**: cada uno con su 
 | Dónde | Variables | Qué cambian |
 |---|---|---|
 | Frontend (Netlify) | `VITE_NEGOCIO_NOMBRE`, `VITE_WHATSAPP_NUMBER` | Obligatorias: sin ellas la compilación falla |
-| Frontend (Netlify) | `VITE_NEGOCIO_CIUDAD`, `_MAPA_URL`, `_NOTA_ENTREGA`, `_LEMA`, `_ABONO`, `_MASAS`, `_MASAS_NOTA` | Textos del sitio; si falta una, esa parte se oculta o usa un texto general |
+| Frontend (Netlify) | `VITE_NEGOCIO_CIUDAD`, `_MAPA_URL`, `_RESENAS_URL`, `_NOTA_ENTREGA`, `_LEMA`, `_ABONO`, `_MASAS`, `_MASAS_NOTA` | Textos del sitio; si falta una, esa parte se oculta o usa un texto general |
 | Frontend (Netlify) | `VITE_NEGOCIO_PAIS`, `VITE_NEGOCIO_MONEDA` | Teléfono por defecto, formato de fechas y símbolo de moneda |
 | Backend (Render) | `CORS_ORIGINS` o `FRONTEND_URL` | Obligatoria una de las dos: sin ellas no arranca en producción |
 | Backend (Render) | `NEGOCIO_NOMBRE`, `NEGOCIO_PAIS`, `NEGOCIO_ZONA_HORARIA` | Firma de los correos, teléfonos y qué día es "hoy" |

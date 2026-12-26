@@ -11,6 +11,7 @@ export interface PedidoDetalle {
     abono: number | string;
     pagos: Pago[];
     fechaEntrega: string;
+    codigoEnlace?: string;
     estado: EstadoPedido;
     notas?: string | null;
     creadoEn: string;

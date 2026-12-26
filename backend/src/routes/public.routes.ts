@@ -17,6 +17,7 @@ import {
     quitarCorazon,
 } from '../controllers/interacciones.controller'
 import { registrarClicCotizar } from '../controllers/cotizaciones.controller'
+import { getPedidoPorEnlace } from '../controllers/enlacePedido.controller'
 import { optionalClienteToken } from '../middleware/auth.cliente.middleware'
 
 const router = Router()
@@ -27,10 +28,14 @@ const cotizarLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 30, keyGener
 // Corazones y "me gusta": el visitante se identifica solo con un id que él mismo envía.
 const interaccionLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 60, keyGenerator: claveLimite, standardHeaders: true, legacyHeaders: false })
 
+// Enlace privado de un pedido: el código no se puede adivinar y esto frena a quien lo intente.
+const pedidoLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 60, keyGenerator: claveLimite, standardHeaders: true, legacyHeaders: false })
+
 // ─── Públicas (sin auth) ────────────────────────────────
 router.get('/catalogo', getCatalogo)
 router.get('/producto/:id', optionalClienteToken, getProductoDetalle)
 router.get('/producto/:id/resenas', getResenasProducto)
+router.get('/pedido/:codigo', pedidoLimiter, getPedidoPorEnlace)
 router.post('/cotizar/:productoId', cotizarLimiter, registrarClicCotizar)
 
 // ─── Cuentas de clientes: DESACTIVADAS ──────────────────

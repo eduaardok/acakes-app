@@ -1,0 +1,3 @@
+# Enlace privado de un pedido: fuera de los buscadores.
+/pedido/*
+  X-Robots-Tag: noindex

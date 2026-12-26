@@ -16,6 +16,7 @@ export interface PedidoHoy {
     /** Decimal de Prisma: llega como string. Usar aNumero() de lib/pago. */
     abono: number | string;
     fechaEntrega: string;
+    codigoEnlace?: string;
     estado: EstadoPedido;
     notas?: string;
     cliente: {

@@ -328,6 +328,47 @@ test('el panel anterior sigue funcionando mientras se despliega el nuevo', async
     assert.equal((await pedir('PATCH', `/pedidos/${p.id}`, { precio: 14 })).status, 400)
 })
 
+test('enlace privado: muestra solo lo del cliente, vence y se puede cambiar', async () => {
+    const cliente = await prisma.cliente.create({ data: { nombre: 'Lucía Reservada', telefono: '+593991110000' } })
+    const { id, codigoEnlace } = await prisma.pedido.create({
+        data: { clienteId: cliente.id, descripcion: 'Pastel azul', precio: 40, abono: 15, fechaEntrega: new Date(), notas: 'nota interna' },
+    })
+    assert.match(codigoEnlace, /^[0-9a-f]{20}$/)
+    const ver = (codigo = codigoEnlace) => pedir('GET', `/api/public/pedido/${codigo}`, undefined, { Authorization: '' })
+    const poner = (data: Parameters<typeof prisma.pedido.update>[0]['data']) => prisma.pedido.update({ where: { id }, data })
+
+    assert.equal((await ver()).status, 404) // borrador
+    await poner({ estado: 'EN_PROCESO' })
+    const { status, body } = await ver()
+    assert.equal(status, 200)
+    assert.deepEqual([body.estado, body.cliente, body.detalle.descripcion], ['CONFIRMADO', 'Lucía', 'Pastel azul'])
+    assert.deepEqual([Number(body.detalle.precio), Number(body.detalle.abono)], [40, 15])
+    assert.doesNotMatch(JSON.stringify(body), /Reservada|99111|nota interna|codigoEnlace|"id"/)
+
+    for (const estado of ['CANCELADO', 'NO_RETIRADO'] as const) {
+        await poner({ estado })
+        assert.deepEqual((await ver()).body, { estado, cliente: 'Lucía', detalle: null })
+    }
+
+    const hace = (dias: number) => new Date(Date.now() - dias * 24 * 60 * 60 * 1000)
+    await poner({ estado: 'ENTREGADO', fechaEntrega: hace(29) })
+    assert.equal((await ver()).body.estado, 'ENTREGADO')
+    await poner({ fechaEntrega: hace(31) })
+    assert.equal((await ver()).status, 404)
+    await poner({ fechaEntrega: hace(1) })
+
+    assert.equal((await pedir('POST', `/pedidos/${id}/enlace`, undefined, { Authorization: '' })).status, 401)
+    const cambiado = await pedir('POST', `/pedidos/${id}/enlace`)
+    assert.equal(cambiado.status, 200)
+    assert.notEqual(cambiado.body.codigoEnlace, codigoEnlace)
+    assert.equal((await ver()).status, 404)
+    assert.equal((await ver(cambiado.body.codigoEnlace)).status, 200)
+    assert.equal((await pedir('POST', '/pedidos/999999/enlace')).status, 404)
+    for (const malo of ['x', String(id), codigoEnlace.toUpperCase(), '0'.repeat(20)]) assert.equal((await ver(malo)).status, 404)
+    await prisma.pedido.delete({ where: { id } })
+    await prisma.cliente.delete({ where: { id: cliente.id } })
+})
+
 test('clientes: orden alfabético, búsqueda sin tildes y por número', async () => {
     await prisma.pedido.deleteMany()
     await prisma.observacion.deleteMany()

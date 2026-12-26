@@ -100,6 +100,9 @@ model Pedido {
   // De dónde venía al cerrarlo (entregado, cancelado o no retirado), para poder reabrirlo.
   estadoAntesDeCerrar EstadoPedido? @map("estadoAntesDeEntregar")
   notas         String?
+  // Llave del enlace privado del cliente (/pedido/<codigo>): 20 caracteres al azar que genera
+  // la base. Quien lo tiene ve el pedido sin iniciar sesión; cambiarlo anula el enlace anterior.
+  codigoEnlace  String         @unique @default(dbgenerated("(right(gen_random_uuid()::text, 10) || right(gen_random_uuid()::text, 10))"))
   creadoEn      DateTime       @default(now())
   actualizadoEn DateTime       @updatedAt
   cliente       Cliente        @relation(fields: [clienteId], references: [id])

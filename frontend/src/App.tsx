@@ -11,6 +11,7 @@ import Landing from "./public/pages/Landing";
 
 // Páginas del panel, del sistema y de cuenta pública: se cargan bajo demanda para
 // que el catálogo (lo que ve el cliente) no descargue el código del admin.
+const PedidoCliente = lazy(() => import("./public/pages/PedidoCliente"));
 const Login = lazy(() => import("./pages/Login"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const NuevoPedido = lazy(() => import("./pages/NuevoPedido"));
@@ -66,6 +67,9 @@ export default function App() {
                     <Route path="/catalogo" element={<Catalogo />} />
                     <Route path="/producto/:id" element={<ProductoDetalle />} />
     
+                    {/* Enlace privado que recibe el cliente: sin sesión, el código es la llave */}
+                    <Route path="/pedido/:codigo" element={<PedidoCliente />} />
+
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </Suspense>

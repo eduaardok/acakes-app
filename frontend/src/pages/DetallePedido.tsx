@@ -16,6 +16,7 @@ import { mensajeEstado } from "../lib/mensajesPedido";
 import { formatoTelefono, whatsappClienteUrl } from "../lib/telefono";
 import { FotosPedido } from "../components/FotosPedido";
 import { PagoPedido } from "../components/PagoPedido";
+import { EnlaceCliente } from "../components/EnlaceCliente";
 import { WhatsAppPedido } from "../components/WhatsAppPedido";
 import { SIMBOLO_MONEDA } from "../negocio";
 import { AvisoFechaPedido } from "../components/AvisoFechaPedido";
@@ -90,6 +91,7 @@ export default function DetallePedido() {
     const [cambiando, setCambiando] = useState(false);
     const [errorAccion, setErrorAccion] = useState<string | null>(null);
     const [masOpciones, setMasOpciones] = useState(false);
+    const [enlaceCambiado, setEnlaceCambiado] = useState(false);
     const [confirmandoEntrega, setConfirmandoEntrega] = useState(false);
     const [cobro, setCobro] = useState<DetallePago | null>(null);
     const [editandoPago, setEditandoPago] = useState(false);
@@ -306,6 +308,16 @@ export default function DetallePedido() {
                         )}
                         <div className="pt-2">
                             <WhatsAppPedido pedido={pedido} alEscribir={ofrecerListo} />
+                            {pedido.estado !== "BORRADOR" && (
+                                <EnlaceCliente
+                                    pedido={pedido}
+                                    cambiado={enlaceCambiado}
+                                    onCambiado={() => {
+                                        setEnlaceCambiado(true);
+                                        return refetch();
+                                    }}
+                                />
+                            )}
                         </div>
                     </div>
 

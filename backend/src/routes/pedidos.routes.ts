@@ -18,6 +18,7 @@ import {
 } from '../controllers/pedidoImagenes.controller'
 import { getFechasLlenas, liberarFechaLlena, marcarFechaLlena } from '../controllers/fechasLlenas.controller'
 import { crearPago, editarPago, eliminarPago } from '../controllers/pagos.controller'
+import { cambiarEnlacePedido } from '../controllers/enlacePedido.controller'
 import { uploadImagen, manejarErrorUpload } from '../middleware/upload.middleware'
 
 const router = Router()
@@ -34,6 +35,7 @@ router.get('/:id', getPedidoById)
 router.post('/', createPedido)
 router.patch('/:id/estado', updateEstadoPedido)
 router.post(['/:id/reabrir', '/:id/deshacer-entrega'], reabrirPedido)
+router.post('/:id/enlace', cambiarEnlacePedido)
 router.post('/:id/pagos', crearPago)
 router.patch('/:id/pagos/:pagoId', editarPago)
 router.delete('/:id/pagos/:pagoId', eliminarPago)

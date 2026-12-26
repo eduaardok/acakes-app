@@ -9,6 +9,8 @@ export const NEGOCIO_NOMBRE = texto(env.VITE_NEGOCIO_NOMBRE) || "Mi Pastelería"
 export const NEGOCIO_CIUDAD = texto(env.VITE_NEGOCIO_CIUDAD);
 /** Enlace de Google Maps; "" oculta "Cómo llegar". */
 export const NEGOCIO_MAPA_URL = texto(env.VITE_NEGOCIO_MAPA_URL);
+/** Enlace de Google para dejar una opinión; "" oculta esa parte en el pedido entregado. */
+export const NEGOCIO_RESENAS_URL = texto(env.VITE_NEGOCIO_RESENAS_URL);
 export const NEGOCIO_LEMA = texto(env.VITE_NEGOCIO_LEMA);
 export const NEGOCIO_NOTA_ENTREGA = texto(env.VITE_NEGOCIO_NOTA_ENTREGA);
 /** Porcentaje de abono que se suele pedir ("50"); "" no menciona ninguno. */

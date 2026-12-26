@@ -3,14 +3,14 @@
 // revisarlos y enviarlos a mano: nada se envía solo.
 import type { EstadoPedido } from "../hooks/usePedidosHoy";
 import { UBICACION_MAPS_URL } from "../public/lib/ubicacion";
+import { enlacePedidoUrl, type PedidoConEnlace } from "./enlacePedido";
 import { fechaEntregaLarga } from "./fechaPedido";
 import { aNumero, formatoDinero, saldo } from "./pago";
 
-export interface PedidoParaMensaje {
+export interface PedidoParaMensaje extends PedidoConEnlace {
     descripcion: string;
     precio: number | string;
     abono: number | string;
-    fechaEntrega: string;
     estado: EstadoPedido;
     cliente: { nombre: string; telefono: string };
 }
@@ -28,13 +28,15 @@ function saludo(nombre: string): string {
     return `Hola, ${primero.endsWith(".") ? limpio : primero}.`;
 }
 
-// Un solo formato: el estado del pedido en una frase, un dato por línea y el mapa al final.
+// Un solo formato: el estado del pedido en una frase, un dato por línea y un enlace al
+// final: el de su pedido, que ya incluye el mapa. Sin ese enlace, va el mapa directo.
 // No repite el nombre del negocio: el cliente ya lo ve en el chat. *Texto* es negrita.
 function armar(p: PedidoParaMensaje, frase: string, datos: string[], conMapa: boolean): string {
+    const enlace = enlacePedidoUrl(p);
     return [
         `${saludo(p.cliente.nombre)} ${frase}`,
         [p.descripcion.trim(), ...datos].join("\n"),
-        ...(conMapa && UBICACION_MAPS_URL ? [`Cómo llegar: ${UBICACION_MAPS_URL}`] : []),
+        ...(enlace ? [`Ver tu pedido: ${enlace}`] : conMapa && UBICACION_MAPS_URL ? [`Cómo llegar: ${UBICACION_MAPS_URL}`] : []),
     ].join("\n\n");
 }
 

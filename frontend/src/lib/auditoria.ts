@@ -13,6 +13,7 @@ const REGLAS: Regla[] = [
     ["PATCH", /^\/pedidos\/(\d+)\/pagos\/\d+$/, "Pago corregido en el pedido $1"],
     ["DELETE", /^\/pedidos\/(\d+)\/pagos\/\d+$/, "Pago eliminado del pedido $1"],
     ["POST", /^\/pedidos\/(\d+)\/(?:reabrir|deshacer-entrega)$/, "Pedido $1 reabierto"],
+    ["POST", /^\/pedidos\/(\d+)\/enlace$/, "Enlace del cliente cambiado en el pedido $1"],
     ["POST", /^\/cuentas$/, "Cuenta de cobro nueva"],
     ["PATCH", /^\/cuentas\/\d+$/, "Cambio en una cuenta de cobro"],
     ["DELETE", /^\/cuentas\/\d+$/, "Eliminación de una cuenta de cobro"],

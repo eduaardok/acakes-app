@@ -10,11 +10,11 @@ export function fechaDiaLarga(dia: string): string {
         .replace(",", "");
 }
 
-/** "martes 22 de diciembre, 1:00 p. m." */
-export function fechaEntregaLarga(iso: string): string {
+/** "martes 22 de diciembre, 1:00 p. m.". Sin zona horaria usa la de quien mira. */
+export function fechaEntregaLarga(iso: string, timeZone?: string): string {
     const f = new Date(iso);
-    const dia = f.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
-    return `${dia}, ${f.toLocaleTimeString(LOCALE, HORA)}`;
+    const dia = f.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long", timeZone }).replace(",", "");
+    return `${dia}, ${f.toLocaleTimeString(LOCALE, { ...HORA, timeZone })}`;
 }
 
 /** "Mar 22 dic, 1:00 p. m." — cabe en una línea en el celular. */

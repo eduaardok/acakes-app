@@ -14,6 +14,11 @@ export function whatsappCotizarUrl(nombreProducto: string, productoId: number, d
     ]);
 }
 
+/** El cliente escribe desde la página de su pedido. */
+export function whatsappPedidoUrl(descripcion?: string): string {
+    return abrirChat(["Hola, te escribo por mi pedido.", descripcion?.trim() ?? ""]);
+}
+
 /** Sin producto: una idea propia. `que` ya viene con su artículo ("un pastel personalizado"). */
 export function whatsappContactoUrl(que = "un pedido personalizado", datos = ""): string {
     return abrirChat([`Hola, quiero cotizar *${que}*.`, datos]);
