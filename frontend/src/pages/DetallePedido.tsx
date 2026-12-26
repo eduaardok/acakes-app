@@ -176,6 +176,18 @@ export default function DetallePedido() {
         await cambiarEstado("ENTREGADO", cobrarTodo && cobro ? { cobro } : {});
     };
 
+    // "Listo" está en "Más opciones" y casi no se marca: al avisar al cliente es el momento natural.
+    const ofrecerListo = async (mensaje: string) => {
+        if (mensaje !== "listo" || pedido?.estado === "LISTO") return;
+        const si = await confirmar({
+            titulo: "¿Marcar el pedido como Listo?",
+            texto: "Así queda igual en el panel que en el mensaje al cliente.",
+            confirmar: "Marcar listo",
+            cancelar: "Ahora no",
+        });
+        if (si) await cambiarEstado("LISTO");
+    };
+
     const reabrir = async (cierre: CierreReversible) => {
         const si = await confirmar({
             titulo: cierre.titulo,
@@ -293,7 +305,7 @@ export default function DetallePedido() {
                             <p className="text-sm text-gray-500">{pedido.cliente.email}</p>
                         )}
                         <div className="pt-2">
-                            <WhatsAppPedido pedido={pedido} />
+                            <WhatsAppPedido pedido={pedido} alEscribir={ofrecerListo} />
                         </div>
                     </div>
 

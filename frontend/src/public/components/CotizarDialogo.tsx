@@ -222,7 +222,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                         Continuar en WhatsApp
                     </a>
                     <a
-                        href={producto ? whatsappCotizarUrl(producto.nombre, producto.tipo, producto.id) : whatsappContactoUrl()}
+                        href={producto ? whatsappCotizarUrl(producto.nombre, producto.id) : whatsappContactoUrl()}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={alIr}

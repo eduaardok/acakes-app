@@ -2,7 +2,6 @@
 // (cliente ↔ negocio), por eso aquí sí van los precios. Se abren en WhatsApp para
 // revisarlos y enviarlos a mano: nada se envía solo.
 import type { EstadoPedido } from "../hooks/usePedidosHoy";
-import { NEGOCIO_NOMBRE } from "../negocio";
 import { UBICACION_MAPS_URL } from "../public/lib/ubicacion";
 import { fechaEntregaLarga } from "./fechaPedido";
 import { aNumero, formatoDinero, saldo } from "./pago";
@@ -29,45 +28,52 @@ function saludo(nombre: string): string {
     return `Hola, ${primero.endsWith(".") ? limpio : primero}.`;
 }
 
-export function mensajeConfirmado(p: PedidoParaMensaje): string {
+// Todos se arman igual: una frase que dice lo importante, un dato por línea y el mapa al final.
+// No repiten el nombre del negocio: el cliente ya lo ve en el chat. *Texto* es negrita.
+const armar = (...bloques: string[][]): string =>
+    bloques
+        .filter((b) => b.length > 0)
+        .map((b) => b.join("\n"))
+        .join("\n\n");
+
+const comoLlegar = (): string[] => (UBICACION_MAPS_URL ? [`Cómo llegar: ${UBICACION_MAPS_URL}`] : []);
+
+function lineasPago(p: PedidoParaMensaje): string[] {
     const falta = saldo(p.precio, p.abono);
-    const pago =
-        falta === 0
-            ? [`Total: ${formatoDinero(p.precio)} (pagado)`]
-            : [
-                  `Total: ${formatoDinero(p.precio)}`,
-                  ...(aNumero(p.abono) > 0 ? [`Abono: ${formatoDinero(p.abono)}`] : []),
-                  `Saldo: ${formatoDinero(falta)}`,
-              ];
-    return [
-        `${saludo(p.cliente.nombre)} Tu pedido en ${NEGOCIO_NOMBRE} está confirmado:`,
-        "",
-        p.descripcion,
-        `Retiro: ${fechaEntregaLarga(p.fechaEntrega)}`,
-        ...pago,
-        ...(UBICACION_MAPS_URL ? ["", `Cómo llegar: ${UBICACION_MAPS_URL}`] : []),
-    ].join("\n");
+    if (falta === 0) return [`Total: ${formatoDinero(p.precio)} (pagado)`];
+    if (aNumero(p.abono) <= 0) return [`Total: ${formatoDinero(p.precio)}`];
+    return [`Abono: ${formatoDinero(p.abono)} de ${formatoDinero(p.precio)}`, `Saldo: *${formatoDinero(falta)}*`];
+}
+
+export function mensajeConfirmado(p: PedidoParaMensaje): string {
+    return armar(
+        [`${saludo(p.cliente.nombre)} Tu pedido está *confirmado*.`],
+        [p.descripcion.trim(), `Retiro: *${fechaEntregaLarga(p.fechaEntrega)}*`, ...lineasPago(p)],
+        comoLlegar()
+    );
 }
 
 function mensajeListo(p: PedidoParaMensaje): string {
     const falta = saldo(p.precio, p.abono);
-    return [
-        `${saludo(p.cliente.nombre)} Tu pedido de ${NEGOCIO_NOMBRE} ya está listo: ${p.descripcion}.`,
-        // Si la hora acordada ya pasó, repetirla confunde.
-        ...(new Date(p.fechaEntrega).getTime() > Date.now() ? [`Retiro: ${fechaEntregaLarga(p.fechaEntrega)}`] : []),
-        ...(falta > 0 ? [`Saldo por pagar: ${formatoDinero(falta)}`] : []),
-        ...(UBICACION_MAPS_URL ? ["", `Cómo llegar: ${UBICACION_MAPS_URL}`] : []),
-    ].join("\n");
+    return armar(
+        [`${saludo(p.cliente.nombre)} Tu pedido ya está *listo para retirar*.`],
+        [
+            p.descripcion.trim(),
+            // Si la hora acordada ya pasó, repetirla confunde.
+            ...(new Date(p.fechaEntrega).getTime() > Date.now() ? [`Retiro: ${fechaEntregaLarga(p.fechaEntrega)}`] : []),
+            ...(falta > 0 ? [`Saldo: *${formatoDinero(falta)}*`] : []),
+        ],
+        comoLlegar()
+    );
 }
 
 export function mensajeSaldo(p: PedidoParaMensaje): string {
-    const falta = formatoDinero(saldo(p.precio, p.abono));
-    const cuando = p.estado === "ENTREGADO" ? "entregado el" : "para el";
-    return [
-        `${saludo(p.cliente.nombre)} Te escribo de ${NEGOCIO_NOMBRE} para recordarte el saldo de ${falta} de tu pedido (${p.descripcion}, ${cuando} ${fechaEntregaLarga(p.fechaEntrega)}).`,
-        "",
-        "¿Cuándo te queda bien pagarlo? Gracias.",
-    ].join("\n");
+    const cuando = p.estado === "ENTREGADO" ? "Entregado" : "Retiro";
+    return armar(
+        [`${saludo(p.cliente.nombre)} Queda un saldo de *${formatoDinero(saldo(p.precio, p.abono))}* de tu pedido.`],
+        [p.descripcion.trim(), `${cuando}: ${fechaEntregaLarga(p.fechaEntrega)}`],
+        ["¿Cuándo te queda bien pagarlo? Gracias."]
+    );
 }
 
 /** Solo los mensajes que tienen sentido según el estado y el pago del pedido. */

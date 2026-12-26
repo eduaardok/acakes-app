@@ -32,10 +32,10 @@ export interface DatosCotizacion {
     detalles: string;
 }
 
-export const TIPOS_IDEA: { tipo: TipoProducto; texto: string }[] = [
-    { tipo: "PASTEL", texto: "Pastel" },
-    { tipo: "CUPCAKE", texto: "Cupcakes" },
-    { tipo: "OTRO", texto: "Otra cosa" },
+export const TIPOS_IDEA: { tipo: TipoProducto; texto: string; enMensaje: string }[] = [
+    { tipo: "PASTEL", texto: "Pastel", enMensaje: "un pastel personalizado" },
+    { tipo: "CUPCAKE", texto: "Cupcakes", enMensaje: "cupcakes personalizados" },
+    { tipo: "OTRO", texto: "Otra cosa", enMensaje: "un pedido personalizado" },
 ];
 
 export interface ProductoCotizable {
@@ -48,15 +48,14 @@ export interface ProductoCotizable {
 export function urlCotizacion(producto: ProductoCotizable | null, tipo: TipoProducto, d: DatosCotizacion): string {
     const cantidad = d.cantidad.trim();
     const detalles = d.detalles.trim();
-    const lineas = [
-        ...(producto ? [] : [`Quiero: ${TIPOS_IDEA.find((o) => o.tipo === tipo)!.texto.toLowerCase()}`]),
-        ...(detalles && !producto ? [`Mi idea: ${detalles}`] : []),
+    // Un dato por línea y solo los que llenó: se lee de un vistazo.
+    const datos = [
         ...(d.fecha ? [`Fecha: ${fechaDiaLarga(d.fecha)}`] : []),
-        ...(cantidad ? [tipo === "PASTEL" ? `Para: ${cantidad} personas` : `Cantidad: ${cantidad}`] : []),
+        ...(cantidad ? [`${tipo === "PASTEL" ? "Personas" : "Cantidad"}: ${cantidad}`] : []),
         ...(tipo === "OTRO" || !d.masa ? [] : [`Masa: ${d.masa.toLowerCase()}`]),
-        ...(detalles && producto ? [`Detalles: ${detalles}`] : []),
-    ];
-    if (d.fecha) lineas.push("", "¿Tienen disponibilidad para esa fecha?");
-    const texto = lineas.join("\n");
-    return producto ? whatsappCotizarUrl(producto.nombre, producto.tipo, producto.id, texto) : whatsappContactoUrl(texto);
+        ...(detalles ? [`${producto ? "Detalles" : "Idea"}: ${detalles}`] : []),
+    ].join("\n");
+    return producto
+        ? whatsappCotizarUrl(producto.nombre, producto.id, datos)
+        : whatsappContactoUrl(TIPOS_IDEA.find((o) => o.tipo === tipo)!.enMensaje, datos);
 }

@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { mensajesDisponibles, type PedidoParaMensaje } from "../lib/mensajesPedido";
+import { mensajesDisponibles, type MensajePedido, type PedidoParaMensaje } from "../lib/mensajesPedido";
 import { whatsappClienteUrl } from "../lib/telefono";
 
 interface Props {
     pedido: PedidoParaMensaje & { cliente: { id: string } };
+    /** Se tocó un mensaje. WhatsApp se abre aparte: no garantiza que se haya enviado. */
+    alEscribir?: (mensaje: MensajePedido["id"]) => void;
 }
 
 /** Botón "Escribir por WhatsApp" con los mensajes listos que aplican al pedido. */
-export function WhatsAppPedido({ pedido }: Props) {
+export function WhatsAppPedido({ pedido, alEscribir }: Props) {
     const [abierto, setAbierto] = useState(false);
 
     if (!whatsappClienteUrl(pedido.cliente.telefono)) {
@@ -41,7 +43,10 @@ export function WhatsAppPedido({ pedido }: Props) {
                                 href={whatsappClienteUrl(pedido.cliente.telefono, m.texto)!}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                onClick={() => setAbierto(false)}
+                                onClick={() => {
+                                    setAbierto(false);
+                                    alEscribir?.(m.id);
+                                }}
                                 className="flex min-h-12 items-center px-4 py-3 text-base font-medium text-gray-800 active:bg-gray-50"
                             >
                                 {m.titulo}
