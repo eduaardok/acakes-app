@@ -12,23 +12,52 @@ const escapar = (t: string) =>
 /** Pone los datos del negocio en index.html, en lugar de {{nombre}}, {{lugar}} y {{sitio}}. */
 function datosDelNegocio(env: Record<string, string>): Plugin {
     const ciudad = env.VITE_NEGOCIO_CIUDAD?.trim()
-    const pais = new Intl.DisplayNames(['es'], { type: 'region' }).of(
-        env.VITE_NEGOCIO_PAIS?.trim().toUpperCase() || 'EC'
-    )
+    const codigoPais = env.VITE_NEGOCIO_PAIS?.trim().toUpperCase() || 'EC'
+    const pais = new Intl.DisplayNames(['es'], { type: 'region' }).of(codigoPais)
     const valores: Record<string, string> = {
         nombre: env.VITE_NEGOCIO_NOMBRE?.trim() || 'Mi Pastelería',
         lugar: ciudad ? ` en ${ciudad}, ${pais}` : '',
         // Netlify define URL con el dominio principal del sitio.
         sitio: (env.VITE_SITIO_URL || env.URL || '').trim().replace(/\/+$/, ''),
     }
+    const { nombre, sitio } = valores
+    const whatsapp = env.VITE_WHATSAPP_NUMBER?.replace(/\D/g, '')
+    // Datos estructurados (schema.org): le dicen a Google qué negocio es y dónde está.
+    // JSON.stringify omite lo que quede undefined.
+    const ficha = {
+        '@context': 'https://schema.org',
+        '@type': 'Bakery',
+        name: nombre,
+        description: `Pasteles personalizados${valores.lugar}`,
+        address: { '@type': 'PostalAddress', addressLocality: ciudad || undefined, addressCountry: codigoPais },
+        telephone: whatsapp ? `+${whatsapp}` : undefined,
+        hasMap: env.VITE_NEGOCIO_MAPA_URL?.trim() || undefined,
+        ...(sitio && { '@id': `${sitio}/#negocio`, url: `${sitio}/`, logo: `${sitio}/logo.png`, image: `${sitio}/og-image.jpg` }),
+    }
     return {
         name: 'datos-del-negocio',
+        // robots.txt se genera porque el mapa del sitio exige la dirección completa.
+        generateBundle() {
+            const lineas = ['User-agent: *', 'Allow: /', 'Disallow: /panel']
+            if (sitio) lineas.push('', `Sitemap: ${sitio}/sitemap.xml`)
+            this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `${lineas.join('\n')}\n` })
+        },
         transformIndexHtml: {
             order: 'pre',
-            handler: (html) =>
-                html.replace(/\{\{(\w+)\}\}/g, (marca, clave: string) =>
+            handler: (html) => ({
+                html: html.replace(/\{\{(\w+)\}\}/g, (marca, clave: string) =>
                     clave in valores ? escapar(valores[clave]) : marca
                 ),
+                tags: [
+                    {
+                        tag: 'script',
+                        attrs: { type: 'application/ld+json' },
+                        // Un "<" en el nombre no debe poder cerrar la etiqueta.
+                        children: JSON.stringify(ficha).replace(/</g, '\\u003c'),
+                        injectTo: 'head' as const,
+                    },
+                ],
+            }),
         },
     }
 }

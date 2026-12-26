@@ -241,6 +241,7 @@ Arquitectura de deploy en producción:
   - Variables (se incorporan al compilar): `VITE_API_URL` (backend en Render), `VITE_WHATSAPP_NUMBER`, `VITE_CATALOGO_URL` y las `VITE_NEGOCIO_*`.
   - Build: `npm run build`, publish: `dist/`.
   - `netlify/edge-functions/vista-previa.ts`: pone la foto y el nombre del producto en la vista previa al compartir `/producto/:id`. Solo corre para los robots de WhatsApp, Facebook y similares, y usa `VITE_CATALOGO_URL`. Si esa variable tiene ámbitos (scopes) limitados en Netlify, debe incluir Functions.
+  - `netlify/edge-functions/sitemap.ts`: genera `/sitemap.xml` desde `catalogo.json` (misma variable). `robots.txt` y los datos del negocio para Google (schema.org) se generan al compilar, en `vite.config.ts`.
 
 ## Licencia
 
