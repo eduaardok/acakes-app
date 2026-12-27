@@ -23,7 +23,9 @@ export async function getClientes(req: Request, res: Response) {
     const where = q ? {
         OR: [
             // Sin tildes y con las palabras en cualquier orden: "perez maria" encuentra "María Pérez".
-            { AND: palabrasBusqueda(String(q)).map((p) => ({ nombreBusqueda: { contains: p } })) },
+            { AND: palabrasBusqueda(String(q)).map((p) => ({
+                OR: [{ nombreBusqueda: { contains: p } }, { referencia: { contains: p, mode: 'insensitive' as const } }],
+            })) },
             // El texto tal cual cubre teléfonos antiguos guardados con espacios o guiones.
             { telefono: { contains: String(q) } },
             ...(telefonoBuscado ? [{ telefono: { contains: telefonoBuscado } }] : [])
@@ -61,7 +63,7 @@ export async function getClientePorTelefono(req: Request, res: Response) {
     }
     const cliente = await prisma.cliente.findFirst({
         where: { telefono: { in: variantesTelefono(telefono) } },
-        select: { id: true, nombre: true, telefono: true, email: true },
+        select: { id: true, nombre: true, telefono: true, email: true, referencia: true },
     })
     res.json(cliente)
 }
@@ -86,9 +88,12 @@ export async function getClienteById(req: Request, res: Response) {
     res.json(cliente)
 }
 
+/** Nota corta para reconocer al cliente; vacía se guarda como null. */
+const leerReferencia = (v: unknown): string | null => (typeof v === 'string' && v.trim().slice(0, 80)) || null
+
 // POST /clientes
 export async function createCliente(req: Request, res: Response) {
-    const { nombre, telefono, email } = req.body
+    const { nombre, telefono, email, referencia } = req.body
 
     if (!nombre || !telefono) {
         res.status(400).json({ message: 'nombre y telefono son requeridos' })
@@ -110,7 +115,7 @@ export async function createCliente(req: Request, res: Response) {
     }
 
     const cliente = await prisma.cliente.create({
-        data: { nombre, telefono: telefonoNormalizado, email }
+        data: { nombre, telefono: telefonoNormalizado, email, referencia: leerReferencia(referencia) }
     })
 
     res.status(201).json(cliente)
@@ -119,7 +124,7 @@ export async function createCliente(req: Request, res: Response) {
 // PATCH /clientes/:id  — actualización parcial (nombre, teléfono, email)
 export async function updateCliente(req: Request, res: Response) {
     const { id } = req.params
-    const { nombre, telefono, email } = req.body
+    const { nombre, telefono, email, referencia } = req.body
 
     const existe = await prisma.cliente.findUnique({ where: { id: Number(id) } })
     if (!existe) {
@@ -127,7 +132,7 @@ export async function updateCliente(req: Request, res: Response) {
         return
     }
 
-    const data: { nombre?: string; telefono?: string; email?: string | null } = {}
+    const data: { nombre?: string; telefono?: string; email?: string | null; referencia?: string | null } = {}
 
     if (nombre !== undefined) {
         if (typeof nombre !== 'string' || !nombre.trim()) {
@@ -170,6 +175,8 @@ export async function updateCliente(req: Request, res: Response) {
             return
         }
     }
+
+    if (referencia !== undefined) data.referencia = leerReferencia(referencia)
 
     if (Object.keys(data).length === 0) {
         res.status(400).json({ message: 'No hay datos para actualizar' })

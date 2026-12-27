@@ -10,21 +10,25 @@ import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
 import { BuscadorProducto, type ProductoVinculado } from "../components/BuscadorProducto";
 import { TIPO_PRODUCTO_LABEL } from "../lib/tipoProducto";
+import { enUnaLinea, errorDeQuePidio, quePidioDe, quePidioParaEnviar, quePidioVacio } from "../lib/itemsPedido";
 import { ESTADO_CONFIG } from "../lib/estadoPedido";
-import { fechaEntregaCorta } from "../lib/fechaPedido";
-import { mensajeEstado } from "../lib/mensajesPedido";
+import { fechaEntregaCorta, yaPasoLaHora } from "../lib/fechaPedido";
+import { mensajesDisponibles } from "../lib/mensajesPedido";
 import { formatoTelefono, whatsappClienteUrl } from "../lib/telefono";
 import { FotosPedido } from "../components/FotosPedido";
+import { QuePidio } from "../components/QuePidio";
 import { PagoPedido } from "../components/PagoPedido";
-import { EnlaceCliente } from "../components/EnlaceCliente";
-import { WhatsAppPedido } from "../components/WhatsAppPedido";
+import { EnviarAlCliente } from "../components/EnviarAlCliente";
+import { MenuPedido, type OpcionMenu } from "../components/MenuPedido";
+import { DotsVerticalIcon } from "../components/icons";
+import { enlacePedidoUrl } from "../lib/enlacePedido";
 import { SIMBOLO_MONEDA } from "../negocio";
-import { AvisoFechaPedido } from "../components/AvisoFechaPedido";
+import { CampoFechaHora } from "../components/CampoFechaHora";
 import { FormaDePago } from "../components/FormaDePago";
 import { estadoPago, FALTA_FORMA_PAGO, formatoDinero, muestraPago, saldo, type DetallePago } from "../lib/pago";
 
-// Camino corto: Borrador → Confirmado → Entregado. "En proceso" y "Listo" siguen
-// existiendo pero quedan en "Más opciones" para no estorbar el uso diario.
+// Camino corto: Borrador → Confirmado → Entregado. "Listo" queda en el menú "…" para no
+// estorbar el uso diario.
 const siguienteAccion: Partial<Record<EstadoPedido, { label: string; estado: EstadoPedido; color: string }>> = {
     BORRADOR:   { label: "Confirmar pedido",  estado: "CONFIRMADO", color: "bg-blue-700" },
     CONFIRMADO: { label: "Marcar entregado",  estado: "ENTREGADO",  color: "bg-emerald-700" },
@@ -32,14 +36,8 @@ const siguienteAccion: Partial<Record<EstadoPedido, { label: string; estado: Est
     LISTO:      { label: "Marcar entregado",  estado: "ENTREGADO",  color: "bg-emerald-700" },
 };
 
-// Pasos intermedios opcionales (solo desde Confirmado / En proceso)
-const pasosIntermedios: Partial<Record<EstadoPedido, { label: string; estado: EstadoPedido }[]>> = {
-    CONFIRMADO: [
-        { label: "Pasar a En proceso", estado: "EN_PROCESO" },
-        { label: "Pasar a Listo", estado: "LISTO" },
-    ],
-    EN_PROCESO: [{ label: "Pasar a Listo", estado: "LISTO" }],
-};
+// "En proceso" ya no se ofrece: la dueña no lo usa. Los pedidos que quedaron así siguen su camino.
+const puedeListo = new Set<EstadoPedido>(["CONFIRMADO", "EN_PROCESO"]);
 
 interface CierreReversible {
     boton: string;
@@ -66,10 +64,6 @@ const puedeCancel = new Set<EstadoPedido>(["BORRADOR", "CONFIRMADO", "EN_PROCESO
 // sentido y sería un botón más que se puede tocar por error.
 const puedeNoRetirado = new Set<EstadoPedido>(["CONFIRMADO", "EN_PROCESO", "LISTO"]);
 
-function yaPasoLaEntrega(fechaISO: string): boolean {
-    return new Date(fechaISO).getTime() < Date.now();
-}
-
 function fechaEntregaToDatetimeLocal(iso: string): string {
     const d = new Date(iso);
     const pad = (n: number) => String(n).padStart(2, "0");
@@ -82,7 +76,7 @@ export default function DetallePedido() {
     const location = useLocation();
     // Aviso al llegar desde "Nuevo pedido". Se quita del historial para que no
     // reaparezca al recargar o al volver a esta pantalla.
-    const [recienCreado] = useState(() => Boolean((location.state as { recienCreado?: boolean } | null)?.recienCreado));
+    const [{ recienCreado, sinFotos }] = useState(() => (location.state ?? {}) as { recienCreado?: boolean; sinFotos?: boolean });
     useEffect(() => {
         if (location.state) navigate(location.pathname, { replace: true, state: null });
     }, [location.pathname, location.state, navigate]);
@@ -90,14 +84,14 @@ export default function DetallePedido() {
     const confirmar = useConfirmar();
     const [cambiando, setCambiando] = useState(false);
     const [errorAccion, setErrorAccion] = useState<string | null>(null);
-    const [masOpciones, setMasOpciones] = useState(false);
+    const [menuAbierto, setMenuAbierto] = useState(false);
     const [enlaceCambiado, setEnlaceCambiado] = useState(false);
     const [confirmandoEntrega, setConfirmandoEntrega] = useState(false);
     const [cobro, setCobro] = useState<DetallePago | null>(null);
     const [editandoPago, setEditandoPago] = useState(false);
 
     const [editandoPedido, setEditandoPedido] = useState(false);
-    const [descripcionEdit, setDescripcionEdit] = useState("");
+    const [pidioEdit, setPidioEdit] = useState(quePidioVacio);
     const [precioEdit, setPrecioEdit] = useState("");
     const [fechaEdit, setFechaEdit] = useState("");
     const [notasEdit, setNotasEdit] = useState("");
@@ -107,7 +101,7 @@ export default function DetallePedido() {
 
     const pageTitle = useMemo(() => {
         if (!pedido) return "Pedido";
-        const d = pedido.descripcion.trim();
+        const d = enUnaLinea(pedido.descripcion);
         const short = d.length > 40 ? `${d.slice(0, 37)}…` : d;
         return `${pedido.cliente.nombre} — ${short}`;
     }, [pedido]);
@@ -115,7 +109,7 @@ export default function DetallePedido() {
 
     const abrirEdicionPedido = () => {
         if (!pedido) return;
-        setDescripcionEdit(pedido.descripcion);
+        setPidioEdit(quePidioDe(pedido));
         setPrecioEdit(String(Number(pedido.precio)));
         setFechaEdit(fechaEntregaToDatetimeLocal(pedido.fechaEntrega));
         setNotasEdit(pedido.notas ?? "");
@@ -125,23 +119,25 @@ export default function DetallePedido() {
     };
 
     const handleGuardarPedido = async () => {
-        if (!descripcionEdit.trim()) {
-            setErrorEdicion("La descripción es obligatoria");
+        const falta = errorDeQuePidio(pidioEdit);
+        if (falta) {
+            setErrorEdicion(falta);
             return;
         }
         if (!precioEdit || Number.isNaN(Number(precioEdit)) || Number(precioEdit) <= 0) {
             setErrorEdicion("Ingresa un precio válido");
             return;
         }
-        if (!fechaEdit) {
-            setErrorEdicion("La fecha de entrega es obligatoria");
+        const [dia, hora] = fechaEdit.split("T");
+        if (!dia || !hora) {
+            setErrorEdicion(!dia ? "Elige el día de entrega" : "Elige la hora de entrega");
             return;
         }
         setGuardandoPedido(true);
         setErrorEdicion(null);
         try {
             await api.patch(`/pedidos/${id}`, {
-                descripcion: descripcionEdit.trim(),
+                ...quePidioParaEnviar(pidioEdit),
                 precio: Number(precioEdit),
                 fechaEntrega: new Date(fechaEdit).toISOString(),
                 notas: notasEdit.trim() || null,
@@ -178,7 +174,7 @@ export default function DetallePedido() {
         await cambiarEstado("ENTREGADO", cobrarTodo && cobro ? { cobro } : {});
     };
 
-    // "Listo" está en "Más opciones" y casi no se marca: al avisar al cliente es el momento natural.
+    // "Listo" está en el menú "…" y casi no se marca: al avisar al cliente es el momento natural.
     const ofrecerListo = async (mensaje: string) => {
         if (mensaje !== "listo" || pedido?.estado === "LISTO") return;
         const si = await confirmar({
@@ -249,7 +245,51 @@ export default function DetallePedido() {
     const cierre = cierresReversibles[pedido.estado];
     // Al escribir se oculta: con el teclado abierto taparía el campo.
     const mostrarBarra = !editandoPedido && !editandoPago && !cierre && (accion !== undefined || errorAccion !== null);
-    const urlConfirmacion = whatsappClienteUrl(pedido.cliente.telefono, mensajeEstado(pedido));
+    const boleto = pedido.estado === "BORRADOR" ? null : enlacePedidoUrl(pedido);
+    const chat = whatsappClienteUrl(pedido.cliente.telefono);
+
+    const cancelarPedido = async () => {
+        const si = await confirmar({
+            titulo: "¿Cancelar este pedido?",
+            texto: "Sale de la lista de pendientes. Si fue un error, después lo puedes deshacer.",
+            confirmar: "Sí, cancelar",
+            cancelar: "Volver",
+            destructivo: true,
+        });
+        if (si) void cambiarEstado("CANCELADO");
+    };
+
+    const cambiarEnlace = async () => {
+        const si = await confirmar({
+            titulo: "¿Cambiar el enlace del boleto?",
+            texto: "El que ya le enviaste dejará de abrir. Después envíaselo otra vez al cliente.",
+            confirmar: "Cambiar enlace",
+            cancelar: "Volver",
+        });
+        if (!si) return;
+        setErrorAccion(null);
+        try {
+            await api.post(`/pedidos/${id}/enlace`, {});
+            setEnlaceCambiado(true);
+            await refetch();
+        } catch (err) {
+            setErrorAccion(err instanceof Error ? err.message : "No se pudo cambiar el enlace");
+        }
+    };
+
+    const opciones: OpcionMenu[] = [
+        { texto: "Editar pedido", alElegir: abrirEdicionPedido },
+        ...(puedeListo.has(pedido.estado) ? [{ texto: "Marcar como listo", alElegir: () => void cambiarEstado("LISTO") }] : []),
+        // Sin mensajes que enviar, ese botón ya está en la pantalla.
+        ...(chat && mensajesDisponibles(pedido).length > 1 ? [{ texto: "Abrir chat de WhatsApp", enlace: chat }] : []),
+        ...(boleto
+            ? [
+                  { texto: "Ver el boleto del cliente", enlace: boleto },
+                  { texto: "Cambiar enlace del boleto", alElegir: () => void cambiarEnlace() },
+              ]
+            : []),
+        ...(puedeCancel.has(pedido.estado) ? [{ texto: "Cancelar pedido", destructivo: true, alElegir: () => void cancelarPedido() }] : []),
+    ];
 
     return (
         <div className="min-h-dvh bg-gray-50">
@@ -263,7 +303,18 @@ export default function DetallePedido() {
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </IconButton>
-                    <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Detalle del pedido</h1>
+                    <h1 className="text-xl font-bold tracking-[-0.01em] text-gray-900">Pedido</h1>
+                    {!editandoPedido && (
+                        <IconButton
+                            onClick={() => setMenuAbierto(true)}
+                            disabled={cambiando}
+                            className="-mr-2 ml-auto text-gray-700"
+                            aria-label="Más opciones"
+                            aria-haspopup="dialog"
+                        >
+                            <DotsVerticalIcon className="h-6 w-6" />
+                        </IconButton>
+                    )}
                 </div>
             </header>
 
@@ -278,99 +329,64 @@ export default function DetallePedido() {
                                     Quedó como borrador. Cuando el cliente lo asegure, toca &quot;Confirmar pedido&quot;.
                                 </p>
                             )}
-                            {pedido.estado === "CONFIRMADO" && urlConfirmacion && (
-                                <a
-                                    href={urlConfirmacion}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-emerald-800 underline"
-                                >
-                                    Enviar confirmación por WhatsApp
-                                </a>
-                            )}
                         </div>
                     )}
 
-                    {/* Chip de estado */}
-                    <div>
-                        <span className={`inline-block text-base font-semibold px-4 py-1.5 rounded-full ${config.bg} ${config.text}`}>
+                    {sinFotos && (
+                        <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-base text-amber-900 ring-1 ring-amber-200">
+                            El pedido se guardó, pero alguna foto no se pudo subir. Agrégala otra vez aquí abajo.
+                        </p>
+                    )}
+
+                    {enlaceCambiado && (
+                        <p role="status" className="rounded-2xl bg-emerald-50 p-4 text-base text-emerald-900 ring-1 ring-emerald-200">
+                            Enlace cambiado: el anterior ya no abre. Envíaselo otra vez al cliente.
+                        </p>
+                    )}
+
+                    <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                            <p className="break-words text-2xl font-semibold leading-tight tracking-[-0.02em] text-gray-900">{pedido.cliente.nombre}</p>
+                            {pedido.cliente.referencia && <p className="mt-0.5 text-base text-gray-600">{pedido.cliente.referencia}</p>}
+                            <p className="mt-0.5 text-base text-gray-600">{formatoTelefono(pedido.cliente.telefono)}</p>
+                        </div>
+                        <span className={`shrink-0 rounded-full px-4 py-1.5 text-base font-semibold ${config.bg} ${config.text}`}>
                             {config.label}
                         </span>
                     </div>
 
-                    {/* Card: Cliente */}
-                    <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-1">
-                        <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Cliente</p>
-                        <p className="text-lg font-semibold text-gray-900">{pedido.cliente.nombre}</p>
-                        <p className="text-base text-gray-600">{formatoTelefono(pedido.cliente.telefono)}</p>
-                        {pedido.cliente.email && (
-                            <p className="text-sm text-gray-500">{pedido.cliente.email}</p>
-                        )}
-                        <div className="pt-2">
-                            <WhatsAppPedido pedido={pedido} alEscribir={ofrecerListo} />
-                            {pedido.estado !== "BORRADOR" && (
-                                <EnlaceCliente
-                                    pedido={pedido}
-                                    cambiado={enlaceCambiado}
-                                    onCambiado={() => {
-                                        setEnlaceCambiado(true);
-                                        return refetch();
-                                    }}
-                                />
-                            )}
-                        </div>
-                    </div>
-
                     {/* Card: Pedido */}
                     <div className="bg-white rounded-2xl ring-1 ring-black/5 p-4 space-y-3">
-                        <p className="text-sm text-gray-500 uppercase tracking-wide font-medium">Pedido</p>
-
                         {!editandoPedido ? (
                             <>
-                                <p className="text-base text-gray-900">{pedido.descripcion}</p>
-
+                                <div>
+                                    <p className="whitespace-pre-line break-words text-lg font-medium text-gray-900">{pedido.descripcion}</p>
+                                    <p className="mt-1 text-base text-gray-700">{fechaEntregaCorta(pedido.fechaEntrega)}</p>
+                                </div>
+                                {pedido.notas && (
+                                    <p className="whitespace-pre-line break-words text-base text-gray-700">
+                                        <span className="font-medium text-gray-900">Nota:</span> {pedido.notas}
+                                    </p>
+                                )}
+                                {pedido.producto && (
+                                    <p className="text-base text-gray-700">
+                                        <span className="font-medium text-gray-900">Del catálogo:</span> {pedido.producto.nombre} (
+                                        {TIPO_PRODUCTO_LABEL[pedido.producto.tipo]})
+                                    </p>
+                                )}
                                 {/* El precio está en la tarjeta de pago; aquí solo si esa no se muestra. */}
                                 {!muestraPago(pedido.estado) && (
-                                    <div className="flex justify-between items-center pt-1 border-t border-gray-50">
-                                        <span className="text-base text-gray-600">Precio</span>
-                                        <span className="font-bold text-gray-900 text-lg">{formatoDinero(pedido.precio)}</span>
-                                    </div>
-                                )}
-
-                                <div className="flex justify-between items-start pt-1 border-t border-gray-50">
-                                    <span className="text-base text-gray-600">Entrega</span>
-                                    <span className="text-base text-gray-700 text-right">
-                                        {fechaEntregaCorta(pedido.fechaEntrega)}
-                                    </span>
-                                </div>
-
-                                <div className="pt-1 border-t border-gray-50">
-                                    <p className="text-sm text-gray-500 mb-1">Notas</p>
-                                    <p className="text-base text-gray-700">{pedido.notas || "—"}</p>
-                                </div>
-
-                                <div className="pt-1 border-t border-gray-50">
-                                    <p className="text-sm text-gray-500 mb-1">Producto del catálogo</p>
-                                    <p className="text-sm text-gray-600">
-                                        {pedido.producto
-                                            ? `${pedido.producto.nombre} (${TIPO_PRODUCTO_LABEL[pedido.producto.tipo]})`
-                                            : "Sin vincular"}
+                                    <p className="text-base text-gray-700">
+                                        <span className="font-medium text-gray-900">Precio:</span> {formatoDinero(pedido.precio)}
                                     </p>
-                                </div>
+                                )}
+                                <FotosPedido pedidoId={pedido.id} />
                             </>
                         ) : (
                             <div className="space-y-3">
                                 <div>
-                                    <label htmlFor="editar-descripcion" className="mb-1 block text-base font-medium text-gray-800">
-                                        Descripción
-                                    </label>
-                                    <textarea
-                                        id="editar-descripcion"
-                                        value={descripcionEdit}
-                                        onChange={(e) => setDescripcionEdit(e.target.value)}
-                                        rows={3}
-                                        className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 resize-none"
-                                    />
+                                    <h2 className="mb-1.5 text-base font-medium text-gray-800">¿Qué pidió?</h2>
+                                    <QuePidio valor={pidioEdit} onChange={setPidioEdit} />
                                 </div>
                                 <div>
                                     <label htmlFor="editar-precio" className="mb-1 block text-base font-medium text-gray-800">
@@ -391,19 +407,7 @@ export default function DetallePedido() {
                                         />
                                     </div>
                                 </div>
-                                <div>
-                                    <label htmlFor="editar-fecha" className="mb-1 block text-base font-medium text-gray-800">
-                                        Fecha y hora de entrega
-                                    </label>
-                                    <input
-                                        type="datetime-local"
-                                        id="editar-fecha"
-                                        value={fechaEdit}
-                                        onChange={(e) => setFechaEdit(e.target.value)}
-                                        className="w-full border border-gray-300 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
-                                    />
-                                    <AvisoFechaPedido fecha={fechaEdit} excluirId={pedido.id} />
-                                </div>
+                                <CampoFechaHora id="editar-fecha" value={fechaEdit} onChange={setFechaEdit} excluirId={pedido.id} />
                                 <div>
                                     <label htmlFor="editar-producto" className="mb-1 block text-base font-medium text-gray-800">
                                         Producto del catálogo (opcional)
@@ -414,7 +418,7 @@ export default function DetallePedido() {
                                 </div>
                                 <div>
                                     <label htmlFor="editar-notas" className="mb-1 block text-base font-medium text-gray-800">
-                                        Notas (opcional)
+                                        Nota solo para ti (opcional)
                                     </label>
                                     <textarea
                                         id="editar-notas"
@@ -453,16 +457,6 @@ export default function DetallePedido() {
                                 </div>
                             </div>
                         )}
-
-                        {!editandoPedido && (
-                            <button
-                                type="button"
-                                onClick={abrirEdicionPedido}
-                                className="text-base font-semibold text-pink-700"
-                            >
-                                Editar detalles del pedido
-                            </button>
-                        )}
                     </div>
                 </div>
 
@@ -471,39 +465,9 @@ export default function DetallePedido() {
                         <PagoPedido pedido={pedido} onEditando={setEditandoPago} onGuardado={refetch} />
                     )}
 
-                    <FotosPedido pedidoId={pedido.id} />
+                    {!editandoPedido && <EnviarAlCliente pedido={pedido} alEnviar={(m) => void ofrecerListo(m)} />}
 
-                    {pasosIntermedios[pedido.estado] && !confirmandoEntrega && (
-                        <div>
-                            <button
-                                type="button"
-                                onClick={() => setMasOpciones((v) => !v)}
-                                className="w-full text-center text-sm font-medium text-gray-600 py-2"
-                                aria-expanded={masOpciones}
-                            >
-                                {masOpciones ? "Ocultar opciones" : "Más opciones"}
-                            </button>
-                            {masOpciones && (
-                                <div className="space-y-2">
-                                    {pasosIntermedios[pedido.estado]!.map((paso) => (
-                                        <Button
-                                            key={paso.estado}
-                                            type="button"
-                                            variant="secondary"
-                                            size="sm"
-                                            fullWidth
-                                            disabled={cambiando}
-                                            onClick={() => cambiarEstado(paso.estado)}
-                                        >
-                                            {paso.label}
-                                        </Button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {puedeNoRetirado.has(pedido.estado) && !confirmandoEntrega && yaPasoLaEntrega(pedido.fechaEntrega) && (
+                    {puedeNoRetirado.has(pedido.estado) && !confirmandoEntrega && yaPasoLaHora(pedido.fechaEntrega) && (
                         <Button
                             variant="secondary"
                             size="sm"
@@ -521,28 +485,6 @@ export default function DetallePedido() {
                             }}
                         >
                             No lo retiró
-                        </Button>
-                    )}
-
-                    {/* Botón cancelar — solo en estados donde tiene sentido */}
-                    {puedeCancel.has(pedido.estado) && (
-                        <Button
-                            variant="danger"
-                            size="sm"
-                            fullWidth
-                            disabled={cambiando}
-                            onClick={async () => {
-                                const si = await confirmar({
-                                    titulo: "¿Cancelar este pedido?",
-                                    texto: "Sale de la lista de pendientes. Si fue un error, después lo puedes deshacer.",
-                                    confirmar: "Sí, cancelar",
-                                    cancelar: "Volver",
-                                    destructivo: true,
-                                });
-                                if (si) void cambiarEstado("CANCELADO");
-                            }}
-                        >
-                            Cancelar pedido
                         </Button>
                     )}
 
@@ -629,6 +571,8 @@ export default function DetallePedido() {
                     </div>
                 </div>
             )}
+
+            {menuAbierto && <MenuPedido opciones={opciones} onCerrar={() => setMenuAbierto(false)} />}
         </div>
     );
 }

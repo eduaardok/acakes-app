@@ -100,7 +100,16 @@ async function requestFormData<T>(
     return res.json();
 }
 
+/** Un archivo privado, como una foto, que necesita la sesión para descargarse. */
+async function requestBlob(path: string): Promise<Blob> {
+    const token = getToken();
+    const res = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (!res.ok) throw new Error("No se pudo cargar el archivo");
+    return res.blob();
+}
+
 export const api = {
+    blob: requestBlob,
     get: <T>(path: string) => request<T>(path),
     post: <T>(path: string, body: unknown, opciones?: OpcionesRequest) =>
         request<T>(path, { method: "POST", body: JSON.stringify(body) }, opciones),

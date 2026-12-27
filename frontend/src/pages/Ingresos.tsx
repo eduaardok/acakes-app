@@ -1,3 +1,4 @@
+import { enUnaLinea } from "../lib/itemsPedido";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useIngresos, hoy, haceDias } from "../hooks/useIngresos";
@@ -142,8 +143,8 @@ function Ventas() {
                             <RepartoCobros reparto={data.reparto} cobrado={data.cobrado} />
                         </div>
 
-                        {/* Desglose por tipo — solo pedidos con producto del catálogo vinculado */}
-                        {TIPOS_PRODUCTO.some((t) => data.desglosePorTipo[t].cantidad > 0) && (
+                        {/* Desglose por tipo — pedidos con opciones o con producto del catálogo */}
+                        {Object.values(data.desglosePorTipo).some((b) => b.cantidad > 0) && (
                             <div className="animate-rise-in bg-white rounded-2xl ring-1 ring-black/5 p-4">
                                 <p className="text-sm text-gray-500 uppercase tracking-wide font-medium mb-3">
                                     Por tipo de producto
@@ -165,8 +166,16 @@ function Ventas() {
                                         );
                                     })}
                                 </div>
+                                {/* Falta si el servidor es anterior a los pedidos con varias cosas. */}
+                                {(data.desglosePorTipo.MIXTO?.cantidad ?? 0) > 0 && (
+                                    <p className="mt-3 text-center text-sm text-gray-700">
+                                        Mixto ({data.desglosePorTipo.MIXTO!.cantidad}):{" "}
+                                        <strong className="tabular-nums">{formatoDinero(data.desglosePorTipo.MIXTO!.total)}</strong>, de pedidos con más
+                                        de un tipo
+                                    </p>
+                                )}
                                 <p className="mt-3 text-sm text-gray-600 text-center">
-                                    Solo pedidos vinculados a un producto del catálogo
+                                    No incluye pedidos escritos a mano sin producto del catálogo
                                 </p>
                             </div>
                         )}
@@ -200,7 +209,7 @@ function Ventas() {
                                                     {p.cliente.nombre}
                                                 </p>
                                                 <p className="text-sm text-gray-500 truncate">
-                                                    {p.descripcion}
+                                                    {enUnaLinea(p.descripcion)}
                                                 </p>
                                             </div>
                                             <div className="shrink-0 text-right">

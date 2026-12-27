@@ -18,6 +18,7 @@ import {
 } from '../controllers/interacciones.controller'
 import { registrarClicCotizar } from '../controllers/cotizaciones.controller'
 import { getPedidoPorEnlace } from '../controllers/enlacePedido.controller'
+import { verFotoLugarPorEnlace } from '../controllers/fotosLugar.controller'
 import { optionalClienteToken } from '../middleware/auth.cliente.middleware'
 
 const router = Router()
@@ -36,6 +37,7 @@ router.get('/catalogo', getCatalogo)
 router.get('/producto/:id', optionalClienteToken, getProductoDetalle)
 router.get('/producto/:id/resenas', getResenasProducto)
 router.get('/pedido/:codigo', pedidoLimiter, getPedidoPorEnlace)
+router.get('/pedido/:codigo/lugar/:id', pedidoLimiter, verFotoLugarPorEnlace)
 router.post('/cotizar/:productoId', cotizarLimiter, registrarClicCotizar)
 
 // ─── Cuentas de clientes: DESACTIVADAS ──────────────────

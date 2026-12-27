@@ -2,8 +2,8 @@
 
 Cada noche a las 3:17 a. m. (Ecuador) GitHub Actions copia la base de producción, la restaura en un Postgres vacío para comprobar que sirve y guarda la copia cifrada durante 30 días. Código: `.github/workflows/respaldo.yml` y `scripts/respaldo.sh`.
 
-**Qué incluye:** todas las tablas (pedidos, clientes, productos, usuarios).
-**Qué no incluye:** las fotos, que viven en Supabase Storage.
+**Qué incluye:** todas las tablas (pedidos, clientes, productos, usuarios) y las fotos del lugar de retiro.
+**Qué no incluye:** las fotos de productos y pedidos, que viven en Supabase Storage.
 
 ## Configurarlo (una sola vez)
 

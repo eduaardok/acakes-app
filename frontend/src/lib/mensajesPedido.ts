@@ -4,7 +4,7 @@
 import type { EstadoPedido } from "../hooks/usePedidosHoy";
 import { UBICACION_MAPS_URL } from "../public/lib/ubicacion";
 import { enlacePedidoUrl, type PedidoConEnlace } from "./enlacePedido";
-import { fechaEntregaLarga } from "./fechaPedido";
+import { fechaEntregaLarga, yaPasoLaHora } from "./fechaPedido";
 import { aNumero, formatoDinero, saldo } from "./pago";
 
 export interface PedidoParaMensaje extends PedidoConEnlace {
@@ -47,12 +47,12 @@ function lineaPago(p: PedidoParaMensaje): string {
     return `Saldo: *${formatoDinero(falta)}* de ${formatoDinero(p.precio)}`;
 }
 
-function mensajeListo(p: PedidoParaMensaje): string {
+function mensajeListo(p: PedidoParaMensaje, frase = "Tu pedido ya está *listo para retirar*."): string {
     // Si la hora acordada ya pasó, repetirla confunde.
-    const aTiempo = new Date(p.fechaEntrega).getTime() > Date.now();
+    const aTiempo = !yaPasoLaHora(p.fechaEntrega);
     return armar(
         p,
-        "Tu pedido ya está *listo para retirar*.",
+        frase,
         [...(aTiempo ? [`Retiro: *${fechaEntregaLarga(p.fechaEntrega)}*`] : []), lineaPago(p)],
         true
     );
@@ -60,7 +60,9 @@ function mensajeListo(p: PedidoParaMensaje): string {
 
 /** Cómo va el pedido y qué falta pagar. "En proceso" es interno: el cliente lo ve confirmado. */
 export function mensajeEstado(p: PedidoParaMensaje): string {
-    if (p.estado === "LISTO") return mensajeListo(p);
+    // Pasada la hora dice lo mismo que el boleto.
+    const atrasado = yaPasoLaHora(p.fechaEntrega);
+    if (p.estado === "LISTO") return atrasado ? mensajeListo(p, "Tu pedido está *pendiente de retirar*.") : mensajeListo(p);
     if (p.estado === "ENTREGADO") {
         const falta = saldo(p.precio, p.abono);
         const pago = falta > 0 ? `Saldo pendiente: *${formatoDinero(falta)}*` : lineaPago(p);
@@ -68,8 +70,8 @@ export function mensajeEstado(p: PedidoParaMensaje): string {
     }
     return armar(
         p,
-        "Tu pedido está *confirmado*.",
-        [`Retiro: *${fechaEntregaLarga(p.fechaEntrega)}*`, lineaPago(p)],
+        atrasado ? "Tu pedido está *pendiente*." : "Tu pedido está *confirmado*.",
+        [`${atrasado ? "Fecha acordada" : "Retiro"}: *${fechaEntregaLarga(p.fechaEntrega)}*`, lineaPago(p)],
         true
     );
 }
@@ -80,9 +82,9 @@ export function mensajesDisponibles(p: PedidoParaMensaje): MensajePedido[] {
     const entregadoConDeuda = p.estado === "ENTREGADO" && saldo(p.precio, p.abono) > 0;
     const lista: MensajePedido[] = [];
     if (enCurso || p.estado === "LISTO" || entregadoConDeuda) {
-        lista.push({ id: "estado", titulo: "Enviar estado del pedido", texto: mensajeEstado(p) });
+        lista.push({ id: "estado", titulo: "Cómo va", texto: mensajeEstado(p) });
     }
-    if (enCurso) lista.push({ id: "listo", titulo: "Avisar que ya está listo", texto: mensajeListo(p) });
+    if (enCurso) lista.push({ id: "listo", titulo: "Ya está listo", texto: mensajeListo(p) });
     lista.push({ id: "libre", titulo: "Escribir otro mensaje", texto: "" });
     return lista;
 }

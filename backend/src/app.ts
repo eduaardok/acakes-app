@@ -8,6 +8,7 @@ import pedidosRoutes from './routes/pedidos.routes'
 import productoRoutes from './routes/producto.routes'
 import categoriasRoutes from './routes/categorias.routes'
 import cuentasRoutes from './routes/cuentas.routes'
+import fotosLugarRoutes from './routes/fotosLugar.routes'
 import publicRoutes from './routes/public.routes'
 import usuariosClienteRoutes from './routes/usuariosCliente.routes'
 import adminRoutes from './routes/admin.routes'
@@ -74,6 +75,7 @@ app.use('/pedidos', authenticateToken, auditLogMiddleware, pedidosRoutes)
 app.use('/productos', authenticateToken, auditLogMiddleware, productoRoutes)
 app.use('/categorias', authenticateToken, auditLogMiddleware, categoriasRoutes)
 app.use('/cuentas', authenticateToken, auditLogMiddleware, cuentasRoutes)
+app.use('/fotos-lugar', authenticateToken, auditLogMiddleware, fotosLugarRoutes)
 app.use('/usuarios-cliente', authenticateToken, auditLogMiddleware, usuariosClienteRoutes)
 
 // Gestión de usuarios y roles — SYSTEM_ADMIN únicamente. auditLogMiddleware

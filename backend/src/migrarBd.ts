@@ -49,6 +49,7 @@ const TABLAS: { modelo: string; tabla: string; autoincremental: boolean }[] = [
     { modelo: 'pedido', tabla: 'Pedido', autoincremental: true },
     { modelo: 'cuentaCobro', tabla: 'CuentaCobro', autoincremental: true },
     { modelo: 'pago', tabla: 'Pago', autoincremental: true },
+    { modelo: 'pedidoItem', tabla: 'PedidoItem', autoincremental: true },
     { modelo: 'pedidoImagen', tabla: 'PedidoImagen', autoincremental: true },
     { modelo: 'observacion', tabla: 'Observacion', autoincremental: true },
     { modelo: 'passwordResetToken', tabla: 'PasswordResetToken', autoincremental: true },
@@ -60,6 +61,7 @@ const TABLAS: { modelo: string; tabla: string; autoincremental: boolean }[] = [
     { modelo: 'likeResena', tabla: 'LikeResena', autoincremental: false },
     { modelo: 'favorito', tabla: 'Favorito', autoincremental: false },
     { modelo: 'fechaEspecial', tabla: 'FechaEspecial', autoincremental: true },
+    { modelo: 'fotoLugar', tabla: 'FotoLugar', autoincremental: true },
     { modelo: 'systemStatus', tabla: 'SystemStatus', autoincremental: false },
     { modelo: 'auditLog', tabla: 'AuditLog', autoincremental: true },
 ]

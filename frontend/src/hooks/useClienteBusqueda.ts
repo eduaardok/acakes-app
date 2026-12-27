@@ -6,7 +6,7 @@ export interface ClienteResumen {
     id: number;
     nombre: string;
     telefono: string;
-    email?: string | null;
+    referencia?: string | null;
 }
 
 interface ClientesResponse {

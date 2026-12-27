@@ -5,6 +5,7 @@ import { useClienteBusqueda } from "../hooks/useClienteBusqueda";
 import type { ClienteResumen } from "../hooks/useClienteBusqueda";
 import { CampoTelefono } from "./CampoTelefono";
 import { ClienteExistente } from "./ClienteExistente";
+import { corregirNombre } from "../lib/nombre";
 import { detectarTelefono, formatoTelefono, MENSAJE_TELEFONO_INVALIDO } from "../lib/telefono";
 
 interface Props {
@@ -20,7 +21,7 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
     const [mostrarFormNuevo, setMostrarFormNuevo] = useState(false);
     const [nuevoNombre, setNuevoNombre] = useState("");
     const [nuevoTelefono, setNuevoTelefono] = useState("");
-    const [nuevoEmail, setNuevoEmail] = useState("");
+    const [nuevaNota, setNuevaNota] = useState("");
     const [guardando, setGuardando] = useState(false);
     const [errorCrear, setErrorCrear] = useState<string | null>(null);
 
@@ -33,7 +34,7 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
     const abrirFormNuevo = () => {
         const texto = query.trim();
         if (/^[\d\s()+.-]+$/.test(texto)) setNuevoTelefono(texto);
-        else setNuevoNombre(texto);
+        else setNuevoNombre(corregirNombre(texto));
         setErrorCrear(null);
         setMostrarFormNuevo(true);
     };
@@ -53,16 +54,16 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
 
         try {
             const cliente = await api.post<ClienteResumen>("/clientes", {
-                nombre: nuevoNombre.trim(),
+                nombre: corregirNombre(nuevoNombre),
+                referencia: nuevaNota.trim() || undefined,
                 telefono: nuevoTelefono.trim(),
-                email: nuevoEmail.trim() || undefined,
             });
             onClienteSeleccionado(cliente);
             // Limpiar el form
             setMostrarFormNuevo(false);
             setNuevoNombre("");
             setNuevoTelefono("");
-            setNuevoEmail("");
+            setNuevaNota("");
         } catch (err) {
             setErrorCrear(err instanceof Error ? err.message : "Error al crear cliente");
         } finally {
@@ -103,6 +104,7 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
                                 className="w-full text-left px-4 py-3 hover:bg-pink-50 active:bg-pink-100 transition-colors"
                             >
                                 <p className="text-base font-medium text-gray-900">{c.nombre}</p>
+                                {c.referencia && <p className="text-base text-gray-600">{c.referencia}</p>}
                                 <p className="text-sm text-gray-500">{formatoTelefono(c.telefono)}</p>
                             </button>
                         </li>
@@ -135,6 +137,8 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
                         type="text"
                         value={nuevoNombre}
                         onChange={(e) => setNuevoNombre(e.target.value)}
+                        onBlur={() => setNuevoNombre(corregirNombre)}
+                        autoCapitalize="words"
                         aria-label="Nombre completo"
                         placeholder="Nombre completo"
                         className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
@@ -148,13 +152,15 @@ export function BuscadorCliente({ onClienteSeleccionado, id }: Props) {
                     />
                     <ClienteExistente telefono={nuevoTelefono} textoBoton="Usar este cliente" onElegir={handleSeleccionar} />
                     <input
-                        type="email"
-                        value={nuevoEmail}
-                        onChange={(e) => setNuevoEmail(e.target.value)}
-                        aria-label="Email (opcional)"
-                        placeholder="Email (opcional)"
+                        type="text"
+                        value={nuevaNota}
+                        onChange={(e) => setNuevaNota(e.target.value)}
+                        maxLength={80}
+                        aria-label="Nota para reconocerlo (opcional)"
+                        placeholder="Nota para reconocerlo (opcional)"
                         className="w-full border border-pink-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 bg-white"
                     />
+                    <p className="-mt-1 px-0.5 text-sm text-gray-600">Ej: La esposa de X. El cliente no la ve.</p>
                     {errorCrear && (
                         <p role="alert" className="text-sm text-red-700">{errorCrear}</p>
                     )}

@@ -3,10 +3,12 @@ import { useParams } from "react-router-dom";
 import { CheckIcon } from "../../components/icons";
 import { Skeleton } from "../../components/Skeleton";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { fechaEntregaLarga } from "../../lib/fechaPedido";
+import { fechaEntregaLarga, yaPasoLaHora } from "../../lib/fechaPedido";
+import { enUnaLinea } from "../../lib/itemsPedido";
 import { urlVariante } from "../../lib/imagen";
 import { aNumero, formatoDinero, saldo } from "../../lib/pago";
 import { NEGOCIO_RESENAS_URL } from "../../negocio";
+import { VerLugar } from "../components/VerLugar";
 import { PublicLayout } from "../components/PublicLayout";
 import { publicApi } from "../lib/publicApi";
 import { UBICACION_MAPS_URL, UBICACION_TEXTO } from "../lib/ubicacion";
@@ -17,6 +19,8 @@ type Estado = "CONFIRMADO" | "LISTO" | "ENTREGADO" | "CANCELADO" | "NO_RETIRADO"
 interface PedidoPublico {
     estado: Estado;
     cliente: string;
+    /** Ids de las fotos del lugar. Falta si el servidor es anterior a esta función. */
+    fotosLugar?: number[];
     /** null si se canceló o no se retiró: solo se dice el estado. */
     detalle: {
         descripcion: string;
@@ -35,6 +39,12 @@ const FRASE: Record<Estado, string> = {
     ENTREGADO: "Tu pedido fue entregado",
     CANCELADO: "Este pedido fue cancelado",
     NO_RETIRADO: "Este pedido no se retiró",
+};
+
+/** Pasó la hora de retiro y sigue sin entregarse. No es un reproche: a veces solo falta marcarlo. */
+const FRASE_ATRASADO: Partial<Record<Estado, string>> = {
+    CONFIRMADO: "Tu pedido está pendiente",
+    LISTO: "Tu pedido está pendiente de retirar",
 };
 
 const PASOS = [
@@ -82,7 +92,7 @@ function Avance({ estado }: { estado: Estado }) {
 function BotonWhatsApp({ descripcion }: { descripcion?: string }) {
     return (
         <a
-            href={whatsappPedidoUrl(descripcion)}
+            href={whatsappPedidoUrl(descripcion && enUnaLinea(descripcion))}
             target="_blank"
             rel="noopener noreferrer"
             className="flex min-h-13 w-full items-center justify-center gap-2 rounded-full bg-emerald-700 py-3.5 text-base font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100"
@@ -178,6 +188,8 @@ export default function PedidoCliente() {
     }
 
     const { estado, cliente, detalle } = pedido;
+    const pasoLaHora = detalle !== null && yaPasoLaHora(detalle.fechaEntrega);
+    const frase = (pasoLaHora && FRASE_ATRASADO[estado]) || FRASE[estado];
     const falta = detalle ? saldo(detalle.precio, detalle.abono) : 0;
 
     return (
@@ -185,7 +197,7 @@ export default function PedidoCliente() {
             <div className="mx-auto max-w-lg space-y-4 px-4 pb-12 pt-10">
                 <div className="pb-2">
                     <p className="text-base text-gray-600">Hola, {cliente}</p>
-                    <h1 className="mt-1 text-3xl font-semibold leading-tight tracking-[-0.02em] text-gray-900">{FRASE[estado]}</h1>
+                    <h1 className="mt-1 text-3xl font-semibold leading-tight tracking-[-0.02em] text-gray-900">{frase}</h1>
                     {detalle && <Avance estado={estado} />}
                 </div>
 
@@ -222,7 +234,7 @@ export default function PedidoCliente() {
 
                         {estado !== "ENTREGADO" && (
                             <section className={TARJETA}>
-                                <h2 className={ROTULO}>Cuándo retirarlo</h2>
+                                <h2 className={ROTULO}>{pasoLaHora ? "Fecha acordada" : "Cuándo retirarlo"}</h2>
                                 <p className="mt-1 text-lg font-semibold text-gray-900 first-letter:uppercase">
                                     {/* Sin partir "2:30 p. m." al final de la línea. */}
                                     {fechaEntregaLarga(detalle.fechaEntrega, detalle.zonaHoraria).replace(/\s([ap])\.\s?m\./, "\u00a0$1.\u00a0m.")}
@@ -238,6 +250,7 @@ export default function PedidoCliente() {
                                         Cómo llegar
                                     </a>
                                 )}
+                                <VerLugar codigo={codigo ?? ""} fotos={pedido.fotosLugar ?? []} />
                             </section>
                         )}
 

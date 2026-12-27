@@ -23,6 +23,7 @@ export interface PedidoHoy {
         id: string;
         nombre: string;
         telefono: string;
+        referencia?: string | null;
     };
 }
 

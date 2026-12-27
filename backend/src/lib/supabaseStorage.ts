@@ -36,6 +36,22 @@ export class ImagenInvalida extends Error {
 sharp.cache(false)
 sharp.concurrency(1) // Render free: 0.1 CPU / 512 MB, mejor una tarea a la vez
 
+/** El tipo que declara el navegador se puede falsear: manda lo que sharp encuentra adentro. */
+async function exigirFoto(buffer: Buffer): Promise<void> {
+    const { format } = await sharp(buffer).metadata().catch(() => ({ format: undefined }))
+    if (!format || !['jpeg', 'png', 'webp'].includes(format)) throw new ImagenInvalida()
+}
+
+/** Foto que no va a Storage: la reduce y le quita los metadatos (la ubicación GPS, por ejemplo). */
+export async function prepararFotoPrivada(buffer: Buffer): Promise<Buffer> {
+    await exigirFoto(buffer)
+    return sharp(buffer, { failOn: 'none' })
+        .rotate()
+        .resize({ width: 1200, height: 1200, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 78 })
+        .toBuffer()
+}
+
 /**
  * Procesa la imagen (rota según EXIF, quita metadatos, WebP) y la sube al bucket público
  * `productos-imagenes` bajo `{carpeta}/{nombreUnico}-w{ancho}.webp`. Devuelve la URL pública
@@ -50,9 +66,7 @@ export async function subirImagen(
     const base = `${carpeta}/${Date.now()}-${crypto.randomBytes(8).toString('hex')}`
     const subidas: string[] = []
 
-    // El tipo que declara el navegador se puede falsear: manda lo que sharp encuentra adentro.
-    const { format } = await sharp(buffer).metadata().catch(() => ({ format: undefined }))
-    if (!format || !['jpeg', 'png', 'webp'].includes(format)) throw new ImagenInvalida()
+    await exigirFoto(buffer)
 
     try {
         const original = sharp(buffer, { failOn: 'none' }).rotate()

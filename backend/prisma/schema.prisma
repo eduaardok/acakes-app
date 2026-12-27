@@ -80,6 +80,8 @@ model Cliente {
   nombreBusqueda String?         @default(dbgenerated())
   telefono       String          @unique
   email          String?
+  // Para reconocerlo ("la esposa de Juan"). Solo la ve el negocio, nunca el cliente.
+  referencia     String?
   creadoEn       DateTime        @default(now())
   pedidos        Pedido[]
   observaciones  Observacion[]
@@ -90,6 +92,7 @@ model Pedido {
   id            Int            @id @default(autoincrement())
   clienteId     Int
   productoId    Int?
+  // Lo que ve el cliente. Con items, su resumen (ver lib/items.ts); sin ellos, texto escrito a mano.
   descripcion   String
   precio        Decimal        @db.Decimal(10, 2)
   // Suma de sus pagos (0 = sin abono; igual al precio = pagado completo). Solo la escribe
@@ -112,10 +115,27 @@ model Pedido {
   producto      Producto?      @relation(fields: [productoId], references: [id], onDelete: SetNull)
   imagenes      PedidoImagen[]
   pagos         Pago[]
+  items         PedidoItem[]
 
   @@index([fechaEntrega])
   @@index([estado, fechaEntrega])
   @@index([clienteId])
+}
+
+// Cada cosa del pedido ("2 libras de pastel", "12 cupcakes"). El precio es uno solo, del pedido.
+model PedidoItem {
+  id       Int          @id @default(autoincrement())
+  pedidoId Int
+  orden    Int          @default(0)
+  tipo     TipoProducto
+  // Libras si es pastel; unidades en lo demás.
+  cantidad Decimal?     @db.Decimal(6, 2)
+  sabor    String?
+  // Qué es, cuando el tipo es OTRO.
+  detalle  String?
+  pedido   Pedido       @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  @@index([pedidoId])
 }
 
 // Quién recibe transferencias. Solo un nombre para distinguirlas: nunca números de cuenta.
@@ -153,6 +173,14 @@ model PedidoImagen {
   descripcion String?
   createdAt   DateTime @default(now())
   pedido      Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+}
+
+// Fotos del lugar de retiro, para el cliente que no conoce. En la base y no en Storage, que es
+// público: solo se ven con el enlace de un pedido por retirar.
+model FotoLugar {
+  id       Int      @id @default(autoincrement())
+  datos    Bytes
+  creadoEn DateTime @default(now())
 }
 
 model Observacion {

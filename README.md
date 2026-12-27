@@ -29,13 +29,14 @@
 
 ACakes es el software hecho para que **Ainoa's Cakes** lleve su taller de pastelería. No es un menú de precios fijos: cada pastel se cotiza y confecciona a pedido, así que el sistema está construido alrededor de ese flujo real de negocio.
 
-La app tiene tres áreas:
+La app tiene cuatro áreas:
 
 | Capa | Para quién | Rutas |
 |---|---|---|
 | **Panel administrativo** | La dueña del negocio, desde el celular | `/panel`, `/panel/clientes`, `/panel/productos`, `/panel/ingresos`, `/panel/cuenta` |
 | **Sistema** | Administrador técnico (rol `SYSTEM_ADMIN`) | `/panel/sistema/resumen`, `/panel/sistema/usuarios`, `/panel/sistema/audit-log` |
 | **Catálogo público** | Clientes finales | `/`, `/catalogo`, `/producto/:id` |
+| **Boleto del pedido** | El cliente de ese pedido, sin iniciar sesión | `/pedido/:codigo` |
 
 - Los precios **nunca se muestran** en el catálogo público: la cotización siempre ocurre por WhatsApp.
 - El catálogo se organiza por **temática/ocasión** (cumpleaños, quinceañeras, infantil, etc.), no por categoría genérica de producto.
@@ -57,11 +58,11 @@ La app tiene tres áreas:
 <table>
 <tr>
 <td width="34" align="center"><img src="docs/icons/pedidos.svg" width="24" height="24" /></td>
-<td><b>Pedidos</b><br/>Vistas Próximos (atrasados, hoy, mañana y 7 días), Lista y Calendario. Alta corta: con abono nace Confirmado y sin abono, Borrador. Estados: Borrador, Confirmado, En proceso, Listo, Entregado, No retirado y Cancelado; de Confirmado se puede pasar directo a Entregado. Abonos y saldo, fotos de referencia y mensajes de WhatsApp listos (estado del pedido con su saldo, y aviso de listo). Cada pedido tiene un enlace privado para el cliente, sin iniciar sesión: muestra estado, retiro y saldo, vence 30 días después del retiro y se puede cambiar. En el calendario se marcan los días llenos.</td>
+<td><b>Pedidos</b><br/>Vistas Próximos (atrasados, hoy, mañana y 7 días), Lista y Calendario. Registro en cuatro pasos: quién, qué, cuándo y cuánto. Lo pedido se elige con opciones (pastel por libras, cupcakes por unidad u otra cosa, uno o varios) o se escribe a mano. Con abono nace Confirmado y sin abono, Borrador; después pasa a Listo o Entregado, y se puede cancelar o marcar como No retirado. Abonos y saldo, fotos de referencia y mensajes de WhatsApp listos, con vista previa. Cada pedido tiene un <b>boleto</b> para el cliente, un enlace privado sin iniciar sesión: muestra estado, retiro y saldo, y fotos del lugar para quien no conoce. Vence 30 días después del retiro y se puede cambiar. En el calendario se marcan los días llenos.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/clientes.svg" width="24" height="24" /></td>
-<td><b>Clientes</b><br/>Búsqueda, historial de pedidos y WhatsApp directo. Observaciones manuales y automáticas (por ejemplo, si no retiró un pedido). El teléfono se guarda en formato internacional y el panel muestra el país detectado.</td>
+<td><b>Clientes</b><br/>Búsqueda, historial de pedidos y WhatsApp directo. Observaciones manuales y automáticas (por ejemplo, si no retiró un pedido). Nota opcional para reconocer a cada uno, que el cliente nunca ve. Los nombres escritos todo en mayúsculas o minúsculas se corrigen solos. El teléfono se guarda en formato internacional y el panel muestra el país detectado.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/productos.svg" width="24" height="24" /></td>
@@ -69,7 +70,7 @@ La app tiene tres áreas:
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/ingresos.svg" width="24" height="24" /></td>
-<td><b>Ingresos</b><br/>Reporte por rango de fechas con lo vendido, lo cobrado y lo que falta por cobrar. Solo cuentan los pedidos en estado <code>ENTREGADO</code>, por su fecha de entrega. Incluye la lista de saldos pendientes.</td>
+<td><b>Ingresos</b><br/>Reporte por rango de fechas con lo vendido, lo cobrado y lo que falta por cobrar. Solo cuentan los pedidos en estado <code>ENTREGADO</code>, por su fecha de entrega. Incluye la lista de saldos pendientes y el desglose por tipo; los pedidos con pastel y cupcakes van a "Mixto", porque su precio es uno solo.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/catalogo.svg" width="24" height="24" /></td>
@@ -86,7 +87,7 @@ La app tiene tres áreas:
 - **Backend: Node.js + Express + TypeScript**
   API REST simple, predecible y rápida de iterar. TypeScript reduce bugs en cambios de reglas de negocio (transiciones de estado, filtros de ingresos, etc.).
 - **ORM: Prisma**
-  Tipado end-to-end en la capa de datos y migraciones controladas. Modelado claro de relaciones (Cliente → Pedidos → Observaciones, Producto → Categoría).
+  Tipado end-to-end en la capa de datos y migraciones controladas. Modelado claro de relaciones (Cliente → Pedidos → Items y Pagos, Producto → Categoría).
 - **Base de datos: PostgreSQL (Supabase)**
   Postgres por consistencia/transacciones y queries estructuradas. Supabase como Postgres gestionado, con Storage para las imágenes de productos y pedidos.
 - **Frontend: React + Vite + React Router**
@@ -123,14 +124,14 @@ backend/src/
 └── *.ts            → scripts de mantenimiento (ver package.json)
 ```
 
-Rutas públicas: `/health`, `/auth` y `/api/public`. Con sesión: `/clientes`, `/pedidos`, `/productos`, `/categorias` y `/usuarios-cliente`. Solo `SYSTEM_ADMIN`: `/admin`.
+Rutas públicas: `/health`, `/auth` y `/api/public`. Con sesión: `/clientes`, `/pedidos`, `/productos`, `/categorias`, `/cuentas`, `/fotos-lugar` y `/usuarios-cliente`. Solo `SYSTEM_ADMIN`: `/admin`.
 
 ### Frontend (`frontend/src`)
 
 ```text
 frontend/
 ├── src/pages/              → pantallas del panel y del sistema
-├── src/public/             → portada, catálogo, detalle y cotización
+├── src/public/             → portada, catálogo, detalle, cotización y boleto
 ├── src/components/         → piezas compartidas
 ├── src/hooks/              → carga de datos por pantalla
 ├── src/lib/                → api.ts, pagos, fechas, teléfonos, mensajes de WhatsApp
@@ -147,6 +148,8 @@ frontend/
 - **Días en la hora del negocio** — Los rangos de fechas se calculan con `backend/src/lib/fechas.ts`: el servidor corre en UTC y sin esa conversión las entregas de la noche caerían en el día siguiente. Pruebas: `npm test` en `backend`.
 - **Teléfonos en formato internacional** — Se guardan como `+593991234567`. Sin `+` se asume el país del negocio (Ecuador por defecto); con `+` se detecta el país. Los registrados antes se convierten con `npm run normalizar-telefonos` en `backend` (simulacro por defecto; `-- --ejecutar` para aplicar).
 - **Vista previa al compartir** — Cada foto de producto se guarda también como `-og.jpg` (1200x630). Para las subidas antes: `npm run generar-previas` en `backend` (simulacro por defecto; `-- --ejecutar` para crearlas).
+- **Lo pedido** — Cada cosa es una fila de `PedidoItem`. `Pedido.descripcion` es lo que ve el cliente: con opciones, un resumen que arma `backend/src/lib/items.ts` (el frontend tiene una copia para la vista previa); si se escribe a mano, ese texto. Los detalles internos van en `notas`, que no sale del panel.
+- **Fotos del lugar de retiro** — Se suben en Mi cuenta (hasta 3) y se guardan en la base, sin metadatos, porque el bucket de Storage es público. Solo se entregan con el enlace de un pedido por retirar.
 - **Toques en "Cotizar"** — Contador por día y producto (`ClicCotizar`), sin datos personales. Se ve en Productos.
 - **Días llenos** — Se marcan en el calendario del panel y viajan en `catalogo.json`; el sitio los avisa al cotizar, sin bloquear.
 - **Sesiones del panel** — El token dura 7 días, pero en cada petición se comprueba en la base (con un minuto de memoria) que el usuario exista, su rol y su `tokenVersion`. Cambiar la contraseña cierra las demás sesiones. Contraseña mínima: 10 caracteres.

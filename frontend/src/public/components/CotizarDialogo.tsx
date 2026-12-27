@@ -2,6 +2,7 @@ import { useLayoutEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { XIcon } from "../../components/icons";
 import { addDaysLocalKey, getTodayLocalKey } from "../../hooks/usePedidosHoy";
+import { LIBRAS } from "../../lib/itemsPedido";
 import type { TipoProducto } from "../../lib/tipoProducto";
 import { fechasLlenas } from "../lib/catalogoEstatico";
 import { NEGOCIO_MASAS, NEGOCIO_MASAS_NOTA } from "../../negocio";
@@ -17,14 +18,6 @@ interface Props {
 const MEDIDAS: { medida: MedidaPastel; texto: string }[] = [
     { medida: "LIBRAS", texto: "Por libras" },
     { medida: "PERSONAS", texto: "Por personas" },
-];
-
-/** Los tamaños más pedidos; para el resto está "Otro". */
-const LIBRAS = [
-    { valor: "0.5", texto: "½", nombre: "Media libra" },
-    { valor: "1", texto: "1", nombre: "1 libra" },
-    { valor: "1.5", texto: "1½", nombre: "1 libra y media" },
-    { valor: "2", texto: "2", nombre: "2 libras" },
 ];
 
 const BOTON =
@@ -151,7 +144,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
                                 maxLength={400}
                                 value={datos.detalles}
                                 onChange={(e) => cambiar({ detalles: e.target.value })}
-                                placeholder="Ej: de dinosaurios, verde, con el nombre Mateo y un 5"
+                                placeholder="Ej: de dinosaurios, verde, con un nombre y un 5"
                                 className={`${CAMPO} resize-none`}
                             />
                             <p className="mt-1 text-base text-gray-600">

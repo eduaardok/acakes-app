@@ -1,3 +1,4 @@
+import { enUnaLinea } from "../lib/itemsPedido";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
@@ -101,7 +102,7 @@ export function PorCobrar() {
                                             <span className="block truncate text-lg font-semibold text-gray-900">
                                                 {p.cliente.nombre}
                                             </span>
-                                            <span className="block truncate text-base text-gray-600">{p.descripcion}</span>
+                                            <span className="block truncate text-base text-gray-600">{enUnaLinea(p.descripcion)}</span>
                                             <span className="block text-sm text-gray-600">
                                                 {fechaEntregaCorta(p.fechaEntrega)}
                                             </span>

@@ -246,9 +246,9 @@ export default function Catalogo() {
 
                 {!loading && !hayMas && (
                     <section className="mt-10 rounded-3xl bg-white p-6 text-center ring-1 ring-black/5">
-                        <h2 className="text-xl font-semibold tracking-[-0.02em] text-gray-900">¿No ves lo que buscas?</h2>
+                        <h2 className="text-xl font-semibold tracking-[-0.02em] text-gray-900">¿No encuentras el diseño que deseas?</h2>
                         <p className="mx-auto mt-1 max-w-sm text-base text-gray-600">
-                            Cuéntanos tu idea y la hacemos. Cada pastel es a pedido.
+                            Cuéntanos tu idea y envíanos tu imagen de referencia por WhatsApp.
                         </p>
                         <BotonCotizar className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-emerald-700 px-6 text-base font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100">
                             <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />

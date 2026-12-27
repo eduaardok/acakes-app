@@ -5,10 +5,12 @@ interface Props {
     url: string;
     nombre: string;
     onCerrar: () => void;
+    /** Acciones sobre la foto, abajo. */
+    children?: React.ReactNode;
 }
 
 /** Foto a pantalla completa. Se cierra con la X, con Escape o tocando fuera. */
-export function FotoAmpliada({ url, nombre, onCerrar }: Props) {
+export function FotoAmpliada({ url, nombre, onCerrar, children }: Props) {
     const ref = useRef<HTMLDialogElement>(null);
 
     // Layout: al desmontar se cierra antes de salir del DOM, y así el foco vuelve a su botón.
@@ -45,6 +47,9 @@ export function FotoAmpliada({ url, nombre, onCerrar }: Props) {
                 <XIcon className="h-5 w-5" />
             </button>
             <img src={url} alt={nombre} className="max-h-full max-w-full object-contain" />
+            {children && (
+                <div className="absolute inset-x-0 bottom-0 flex justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{children}</div>
+            )}
         </dialog>
     );
 }

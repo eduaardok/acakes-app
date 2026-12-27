@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
 import type { EstadoPedido } from "./usePedidosHoy";
 import type { Pago } from "../lib/pago";
+import type { ItemPedido } from "../lib/itemsPedido";
 import type { TipoProducto } from "../lib/tipoProducto";
 
 export interface PedidoDetalle {
     id: string;
     descripcion: string;
+    items?: ItemPedido[];
     precio: number;
     abono: number | string;
     pagos: Pago[];
@@ -19,7 +21,7 @@ export interface PedidoDetalle {
         id: string;
         nombre: string;
         telefono: string;
-        email?: string | null;
+        referencia?: string | null;
     };
     // Vínculo opcional a un producto del catálogo público — un pedido custom
     // sin match en el catálogo sigue siendo válido con esto en null.

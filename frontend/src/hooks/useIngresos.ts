@@ -37,7 +37,7 @@ export interface ResumenIngresos {
     reparto: ParteCobro[];
     // Solo pedidos ENTREGADO con productoId vinculado — los sin vínculo no
     // entran aquí pero sí siguen contando en `cantidad`/`total` de arriba.
-    desglosePorTipo: Record<TipoProducto, { cantidad: number; total: number }>;
+    desglosePorTipo: Record<TipoProducto, { cantidad: number; total: number }> & { MIXTO?: { cantidad: number; total: number } };
     pedidos: PedidoIngreso[];
 }
 

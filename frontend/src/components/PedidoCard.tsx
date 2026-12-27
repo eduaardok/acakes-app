@@ -1,6 +1,7 @@
 import type { PedidoHoy } from "../hooks/usePedidosHoy";
 import { ESTADO_CONFIG } from "../lib/estadoPedido";
 import { estadoPago, formatoDinero, muestraPago, PAGO_CONFIG, saldo } from "../lib/pago";
+import { enUnaLinea } from "../lib/itemsPedido";
 import { LOCALE } from "../negocio";
 
 interface Props {
@@ -48,8 +49,11 @@ export function PedidoCard({ pedido, onClick, mostrarFechaDeEntrega, animationDe
                     <p className="text-lg font-semibold leading-snug text-gray-900 truncate">
                         {pedido.cliente.nombre}
                     </p>
+                    {pedido.cliente.referencia && (
+                        <p className="truncate text-base text-gray-600">{pedido.cliente.referencia}</p>
+                    )}
                     <p className="text-base text-gray-600 mt-0.5 truncate">
-                        {pedido.descripcion}
+                        {enUnaLinea(pedido.descripcion)}
                     </p>
                 </div>
 

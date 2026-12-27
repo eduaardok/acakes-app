@@ -8,6 +8,7 @@ import { Skeleton } from "../components/Skeleton";
 import { PasswordInput } from "../components/PasswordInput";
 import { ChevronDownIcon, LockIcon, ShieldIcon, UserIcon } from "../components/icons";
 import { esSystemAdmin } from "../lib/authAdmin";
+import { FotosLugar } from "../components/FotosLugar";
 import { CuentasCobro } from "../components/CuentasCobro";
 import { borrarBorrador } from "../lib/borradorPedido";
 import { LOCALE } from "../negocio";
@@ -421,6 +422,7 @@ export default function Cuenta() {
                 </section>
 
                 <CuentasCobro />
+                <FotosLugar />
 
                 {puedeAdministrarSistema && (
                     <section className="border-t border-gray-200 pt-6 space-y-3">

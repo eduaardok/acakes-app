@@ -17,6 +17,8 @@ const REGLAS: Regla[] = [
     ["POST", /^\/cuentas$/, "Cuenta de cobro nueva"],
     ["PATCH", /^\/cuentas\/\d+$/, "Cambio en una cuenta de cobro"],
     ["DELETE", /^\/cuentas\/\d+$/, "Eliminación de una cuenta de cobro"],
+    ["POST", /^\/fotos-lugar$/, "Foto nueva del lugar de retiro"],
+    ["DELETE", /^\/fotos-lugar\/\d+$/, "Foto borrada del lugar de retiro"],
     ["PATCH", /^\/pedidos\/(\d+)\/estado$/, "Cambio de estado del pedido $1"],
     ["POST", /^\/pedidos\/(\d+)\/imagenes$/, "Foto nueva en el pedido $1"],
     ["DELETE", /^\/pedidos\/(\d+)\/imagenes\/\d+$/, "Foto borrada del pedido $1"],

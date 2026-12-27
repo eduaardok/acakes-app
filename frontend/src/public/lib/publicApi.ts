@@ -5,6 +5,9 @@
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 const PUBLIC_BASE = "/api/public";
 
+/** Dirección completa de un recurso público, para usarla en un <img>. */
+export const publicUrl = (path: string): string => `${API_URL}${PUBLIC_BASE}${path}`;
+
 // Cold-start de Render puede tardar varios segundos en responder al primer
 // request — sin esto, un fetch colgado deja la UI cargando indefinidamente.
 const REQUEST_TIMEOUT_MS = 15000;

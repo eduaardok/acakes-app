@@ -145,6 +145,7 @@ export default function Clientes() {
                                                 className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
                                             >
                                                 <p className="font-semibold text-gray-900">{c.nombre}</p>
+                                                {c.referencia && <p className="text-base text-gray-600">{c.referencia}</p>}
                                                 <p className="text-sm text-gray-500 mt-0.5">{formatoTelefono(c.telefono)}</p>
                                             </button>
                                         ))}

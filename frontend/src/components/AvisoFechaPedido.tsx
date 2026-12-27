@@ -4,7 +4,7 @@ import type { PedidoHoy } from "../hooks/usePedidosHoy";
 import { AlertTriangleIcon } from "./icons";
 
 interface Props {
-    /** Valor de un <input type="datetime-local">, o "". */
+    /** "2026-12-29T15:30", o "". */
     fecha: string;
     /** Al editar, el propio pedido no se cuenta. */
     excluirId?: string;

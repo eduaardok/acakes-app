@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../lib/api";
 import { useCliente } from "../hooks/useCliente";
+import { enUnaLinea } from "../lib/itemsPedido";
+import { corregirNombre } from "../lib/nombre";
 import { usePageTitle } from "../hooks/usePageTitle";
 import type { TipoObservacion } from "../hooks/useCliente";
 import { ESTADO_CONFIG } from "../lib/estadoPedido";
@@ -46,15 +48,15 @@ export default function DetalleCliente() {
     const [editandoCliente, setEditandoCliente] = useState(false);
     const [nombreEdit, setNombreEdit] = useState("");
     const [telefonoEdit, setTelefonoEdit] = useState("");
-    const [emailEdit, setEmailEdit] = useState("");
+    const [notaEdit, setNotaEdit] = useState("");
     const [guardandoCliente, setGuardandoCliente] = useState(false);
     const [errorCliente, setErrorCliente] = useState<string | null>(null);
 
     const abrirEdicionCliente = () => {
         if (!cliente) return;
         setNombreEdit(cliente.nombre);
+        setNotaEdit(cliente.referencia ?? "");
         setTelefonoEdit(formatoTelefono(cliente.telefono));
-        setEmailEdit(cliente.email ?? "");
         setErrorCliente(null);
         setEditandoCliente(true);
     };
@@ -73,9 +75,9 @@ export default function DetalleCliente() {
         setErrorCliente(null);
         try {
             await api.patch(`/clientes/${id}`, {
-                nombre: nombreEdit.trim(),
+                nombre: corregirNombre(nombreEdit),
+                referencia: notaEdit.trim(),
                 telefono: telefonoEdit.trim(),
-                email: emailEdit.trim() || null,
             });
             setEditandoCliente(false);
             await refetch();
@@ -164,12 +166,8 @@ export default function DetalleCliente() {
                             {!editandoCliente ? (
                                 <>
                                     <p className="font-semibold text-gray-900 text-lg">{cliente.nombre}</p>
+                                    {cliente.referencia && <p className="text-base text-gray-600">{cliente.referencia}</p>}
                                     <p className="text-sm text-gray-500">{formatoTelefono(cliente.telefono)}</p>
-                                    {cliente.email ? (
-                                        <p className="text-sm text-gray-500">{cliente.email}</p>
-                                    ) : (
-                                        <p className="text-sm text-gray-600">Sin email</p>
-                                    )}
                                     <p className="text-sm text-gray-600 mt-1">
                                         Cliente desde {formatFecha(cliente.creadoEn)}
                                     </p>
@@ -184,6 +182,8 @@ export default function DetalleCliente() {
                                             id="cliente-nombre"
                                             value={nombreEdit}
                                             onChange={(e) => setNombreEdit(e.target.value)}
+                                            onBlur={() => setNombreEdit(corregirNombre)}
+                                            autoCapitalize="words"
                                             className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         />
                                     </div>
@@ -196,16 +196,18 @@ export default function DetalleCliente() {
                                         </div>
                                     </div>
                                     <div>
-                                        <label htmlFor="cliente-email" className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-                                            Email (opcional)
+                                        <label htmlFor="cliente-nota" className="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+                                            Nota para reconocerlo (opcional)
                                         </label>
                                         <input
-                                            type="email"
-                                            id="cliente-email"
-                                            value={emailEdit}
-                                            onChange={(e) => setEmailEdit(e.target.value)}
+                                            id="cliente-nota"
+                                            value={notaEdit}
+                                            maxLength={80}
+                                            onChange={(e) => setNotaEdit(e.target.value)}
+                                            placeholder="Ej: La esposa de X"
                                             className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25"
                                         />
+                                        <p className="mt-1 text-sm text-gray-600">El cliente no la ve.</p>
                                     </div>
                                     {errorCliente && (
                                         <p className="text-sm text-red-700">{errorCliente}</p>
@@ -301,7 +303,7 @@ export default function DetalleCliente() {
                                         className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
                                     >
                                         <div className="flex justify-between items-start gap-2">
-                                            <p className="text-sm text-gray-900 flex-1 truncate">{p.descripcion}</p>
+                                            <p className="text-sm text-gray-900 flex-1 truncate">{enUnaLinea(p.descripcion)}</p>
                                             <p className="text-sm font-semibold text-gray-900 shrink-0">
                                                 {SIMBOLO_MONEDA}{Number(p.precio).toFixed(2)}
                                             </p>

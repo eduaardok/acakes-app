@@ -17,6 +17,16 @@ export function fechaEntregaLarga(iso: string, timeZone?: string): string {
     return `${dia}, ${f.toLocaleTimeString(LOCALE, { ...HORA, timeZone })}`;
 }
 
+export function yaPasoLaHora(iso: string): boolean {
+    return new Date(iso).getTime() < Date.now();
+}
+
+/** "1:00 p. m.", a partir de "13:00". */
+export function horaCorta(hora: string): string {
+    const [h, m] = hora.split(":").map(Number);
+    return new Date(2000, 0, 1, h, m).toLocaleTimeString(LOCALE, HORA);
+}
+
 /** "Mar 22 dic, 1:00 p. m." — cabe en una línea en el celular. */
 export function fechaEntregaCorta(iso: string): string {
     const f = new Date(iso);

@@ -30,7 +30,7 @@ export interface ClienteDetalle {
     id: string;
     nombre: string;
     telefono: string;
-    email?: string | null;
+    referencia?: string | null;
     creadoEn: string;
     pedidos: PedidoResumen[];
     observaciones: ObservacionDetalle[];

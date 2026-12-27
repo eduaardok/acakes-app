@@ -5,6 +5,7 @@ import { esTransicionValida } from '../lib/transiciones'
 import { claveDiaLocal, formatearFechaNegocio, offsetNegocioMin, parseTzOffset, rangeForLocalDay } from '../lib/fechas'
 import { resumirCobros } from '../lib/cobros'
 import { agregarPago, type DetallePago, incluirPagos, leerDetalle, PagoInvalido, repartirCobros } from '../lib/pagos'
+import { grupoIngresos, incluirItems, leerItems, paraCrear, resumirItems } from '../lib/items'
 import { conPagoInvalido } from './pagos.controller'
 
 const PAGE_SIZE_DEFAULT = 30
@@ -225,7 +226,7 @@ export async function getPedidoById(req: Request, res: Response) {
 
     const pedido = await prisma.pedido.findUnique({
         where: { id: Number(id) },
-        include: { cliente: true, producto: true, ...incluirPagos }
+        include: { cliente: true, producto: true, ...incluirPagos, ...incluirItems }
     })
 
     if (!pedido) {
@@ -241,6 +242,8 @@ export async function getPedidoById(req: Request, res: Response) {
 export const updatePedido = conPagoInvalido(async (req, res) => {
     const { id } = req.params
     const { descripcion, precio, abono, fechaEntrega, notas, productoId } = req.body
+    // Lo pedido con opciones; [] lo pasa a texto libre.
+    const items = req.body.items === undefined ? undefined : leerItems(req.body.items)
 
     const pedido = await prisma.pedido.findUnique({ where: { id: Number(id) } })
     if (!pedido) {
@@ -256,7 +259,9 @@ export const updatePedido = conPagoInvalido(async (req, res) => {
         productoId?: number | null
     } = {}
 
-    if (descripcion !== undefined) {
+    if (items?.length) {
+        data.descripcion = resumirItems(items)
+    } else if (descripcion !== undefined) {
         if (typeof descripcion !== 'string' || !descripcion.trim()) {
             res.status(400).json({ message: 'La descripción no puede estar vacía' })
             return
@@ -342,8 +347,14 @@ export const updatePedido = conPagoInvalido(async (req, res) => {
 
     const actualizado = await prisma.$transaction(async (tx) => {
         await tx.pedido.update({ where: { id: pedido.id }, data })
+        // La versión anterior del panel solo envía la descripción: si la cambió, los items ya no valen.
+        const textoNuevo = data.descripcion !== undefined && data.descripcion !== pedido.descripcion
+        if (items || textoNuevo) {
+            await tx.pedidoItem.deleteMany({ where: { pedidoId: pedido.id } })
+            if (items?.length) await tx.pedidoItem.createMany({ data: paraCrear(items).map((i) => ({ ...i, pedidoId: pedido.id })) })
+        }
         if (abonoSube) await agregarPago(tx, pedido.id, abonoNuevo - abonoActual, { metodo: null, cuentaId: null })
-        return tx.pedido.findUnique({ where: { id: pedido.id }, include: { cliente: true, producto: true, ...incluirPagos } })
+        return tx.pedido.findUnique({ where: { id: pedido.id }, include: { cliente: true, producto: true, ...incluirPagos, ...incluirItems } })
     })
 
     res.json(actualizado)
@@ -353,7 +364,10 @@ export const updatePedido = conPagoInvalido(async (req, res) => {
 // productoId es opcional: un pedido custom sin match en el catálogo público
 // sigue siendo válido sin vincularlo a un Producto. Con abono, `metodo` y `cuentaId` dicen cómo se pagó.
 export const createPedido = conPagoInvalido(async (req, res) => {
-    const { clienteId, descripcion, precio, abono, fechaEntrega, notas, estado, productoId } = req.body
+    const { clienteId, precio, abono, fechaEntrega, notas, estado, productoId } = req.body
+    // Con items, la descripción es su resumen; sin ellos, el texto que escribió la dueña.
+    const items = req.body.items === undefined ? [] : leerItems(req.body.items)
+    const descripcion = items.length > 0 ? resumirItems(items) : req.body.descripcion
 
     if (!clienteId || !descripcion || !precio || !fechaEntrega) {
         res.status(400).json({ message: 'clienteId, descripcion, precio y fechaEntrega son requeridos' })
@@ -418,6 +432,7 @@ export const createPedido = conPagoInvalido(async (req, res) => {
                 fechaEntrega: fechaValidada,
                 notas,
                 estado: estadoInicial,
+                ...(items.length > 0 ? { items: { create: paraCrear(items) } } : {}),
                 ...(abonoValidado > 0 ? { pagos: { create: { monto: abonoValidado, ...detalleAbono } } } : {})
             },
             include: { cliente: true, producto: true }
@@ -583,7 +598,7 @@ export const getIngresos = async (req: Request, res: Response) => {
                 lte: fechaHasta,
             },
         },
-        include: { cliente: true, producto: true, ...incluirPagos },
+        include: { cliente: true, producto: true, ...incluirPagos, ...incluirItems },
         orderBy: { fechaEntrega: "desc" },
     });
 
@@ -597,17 +612,19 @@ export const getIngresos = async (req: Request, res: Response) => {
         pedidos.flatMap((p) => p.pagos.map((g) => ({ ...g, monto: g.monto.toNumber() })))
     );
 
-    // Desglose por tipo de producto — solo pedidos CON productoId vinculado.
-    // Los pedidos sin vínculo (ej. encargos custom fuera del catálogo) no
-    // entran acá, pero sí siguen contando en `cantidad`/`total` de arriba.
-    const desglosePorTipo: Record<TipoProducto, { cantidad: number; total: number }> = {
+    // Desglose por tipo. MIXTO: pastel y cupcakes con un solo precio, que no se puede repartir.
+    // Los descritos con texto libre y sin producto del catálogo no entran acá, pero sí
+    // siguen contando en `cantidad`/`total` de arriba.
+    const desglosePorTipo: Record<TipoProducto | 'MIXTO', { cantidad: number; total: number }> = {
         PASTEL: { cantidad: 0, total: 0 },
         CUPCAKE: { cantidad: 0, total: 0 },
         OTRO: { cantidad: 0, total: 0 },
+        MIXTO: { cantidad: 0, total: 0 },
     }
     for (const p of pedidos) {
-        if (!p.producto) continue
-        const bucket = desglosePorTipo[p.producto.tipo]
+        const grupo = grupoIngresos(p.items.map((i) => i.tipo), p.producto?.tipo)
+        if (!grupo) continue
+        const bucket = desglosePorTipo[grupo]
         bucket.cantidad += 1
         bucket.total += p.precio.toNumber()
     }
@@ -621,6 +638,6 @@ export const getIngresos = async (req: Request, res: Response) => {
         porCobrar,
         reparto,
         desglosePorTipo,
-        pedidos: pedidos.map(({ pagos: _, ...p }) => p),
+        pedidos: pedidos.map(({ pagos: _, items: _items, ...p }) => p),
     });
 };

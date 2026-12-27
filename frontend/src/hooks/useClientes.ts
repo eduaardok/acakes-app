@@ -7,6 +7,7 @@ export interface ClienteLista {
     id: string;
     nombre: string;
     telefono: string;
+    referencia?: string | null;
     email?: string | null;
     creadoEn: string;
 }

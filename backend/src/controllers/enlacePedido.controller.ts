@@ -21,6 +21,18 @@ const ESTADO_PUBLICO: Record<EstadoPedido, string | null> = {
     NO_RETIRADO: 'NO_RETIRADO',
 }
 
+/** Estados en que el cliente todavía tiene que venir: ahí sí ve las fotos del lugar. */
+const POR_RETIRAR: EstadoPedido[] = ['CONFIRMADO', 'EN_PROCESO', 'LISTO']
+
+const yaVencio = (fechaEntrega: Date) => fechaEntrega.getTime() + DIAS_VIGENCIA * 24 * 60 * 60 * 1000 < Date.now()
+
+/** Si ese código es de un pedido vigente que el cliente aún no retira. */
+export async function pedidoPorRetirar(codigo: string): Promise<boolean> {
+    if (!FORMATO_CODIGO.test(codigo)) return false
+    const pedido = await prisma.pedido.findUnique({ where: { codigoEnlace: codigo }, select: { estado: true, fechaEntrega: true } })
+    return pedido !== null && POR_RETIRAR.includes(pedido.estado) && !yaVencio(pedido.fechaEntrega)
+}
+
 /** Solo el primer nombre, sin apellidos; con trato ("Sra. María"), las dos palabras. */
 export function nombreCorto(nombre: string): string {
     const partes = nombre.trim().split(/\s+/)
@@ -45,7 +57,7 @@ export async function getPedidoPorEnlace(req: Request, res: Response) {
         : null
 
     const estado = pedido && ESTADO_PUBLICO[pedido.estado]
-    const vencido = pedido && pedido.fechaEntrega.getTime() + DIAS_VIGENCIA * 24 * 60 * 60 * 1000 < Date.now()
+    const vencido = pedido && yaVencio(pedido.fechaEntrega)
     // Misma respuesta si no existe, venció o se cambió: no da pistas a quien prueba códigos.
     if (!pedido || !estado || vencido) {
         res.status(404).json({ message: 'Este enlace ya no está disponible' })
@@ -57,9 +69,14 @@ export async function getPedidoPorEnlace(req: Request, res: Response) {
         res.json({ estado, cliente, detalle: null })
         return
     }
+    const fotosLugar = POR_RETIRAR.includes(pedido.estado)
+        ? await prisma.fotoLugar.findMany({ select: { id: true }, orderBy: { id: 'asc' } })
+        : []
     res.json({
         estado,
         cliente,
+        // Se piden una por una, y solo si el cliente las abre.
+        fotosLugar: fotosLugar.map((f) => f.id),
         detalle: {
             descripcion: pedido.descripcion,
             fechaEntrega: pedido.fechaEntrega,

@@ -42,6 +42,7 @@ before(async () => {
     await prisma.auditLog.deleteMany()
     await prisma.observacion.deleteMany()
     await prisma.pedido.deleteMany()
+    await prisma.fotoLugar.deleteMany()
     await prisma.cliente.deleteMany()
     await prisma.cuentaCobro.deleteMany()
     await prisma.producto.deleteMany()
@@ -365,6 +366,123 @@ test('enlace privado: muestra solo lo del cliente, vence y se puede cambiar', as
     assert.equal((await ver(cambiado.body.codigoEnlace)).status, 200)
     assert.equal((await pedir('POST', '/pedidos/999999/enlace')).status, 404)
     for (const malo of ['x', String(id), codigoEnlace.toUpperCase(), '0'.repeat(20)]) assert.equal((await ver(malo)).status, 404)
+    await prisma.pedido.delete({ where: { id } })
+    await prisma.cliente.delete({ where: { id: cliente.id } })
+})
+
+test('lo pedido con opciones: se resume, se corrige y llega al cliente sin las notas', async () => {
+    const cliente = (await pedir('POST', '/clientes', { nombre: 'Carla Mora', telefono: '0987001122', referencia: ' La esposa de Raúl ' })).body
+    assert.equal(cliente.referencia, 'La esposa de Raúl')
+    const manana = new Date(Date.now() + 86_400_000).toISOString()
+    const pastel = { tipo: 'PASTEL', cantidad: 2, sabor: 'Marmoleada' }
+    const cupcakes = { tipo: 'CUPCAKE', cantidad: 12, sabor: 'Chocolate' }
+    const nuevo = { clienteId: cliente.id, precio: 50, abono: 25, metodo: 'EFECTIVO', estado: 'CONFIRMADO', fechaEntrega: manana }
+
+    // Con items, la descripción la arma el servidor aunque llegue otra.
+    const mixto = await pedir('POST', '/pedidos', { ...nuevo, items: [pastel, cupcakes], descripcion: 'x', notas: 'secreto' })
+    assert.equal(mixto.status, 201)
+    assert.equal(mixto.body.descripcion, 'Pastel de 2 libras, marmoleado\n12 cupcakes de chocolate')
+    const id = mixto.body.id
+    const leer = async () => (await pedir('GET', `/pedidos/${id}`)).body
+    assert.deepEqual((await leer()).items.map((i: { tipo: string; cantidad: string }) => [i.tipo, Number(i.cantidad)]), [['PASTEL', 2], ['CUPCAKE', 12]])
+
+    const publico = JSON.stringify((await pedir('GET', `/api/public/pedido/${(await leer()).codigoEnlace}`, undefined, { Authorization: '' })).body)
+    assert.ok(publico.includes('12 cupcakes de chocolate'))
+    for (const privado of ['secreto', 'Raúl', 'Mora']) assert.ok(!publico.includes(privado), privado)
+
+    // Un dato inválido no guarda nada.
+    for (const items of [[{ tipo: 'PASTEL' }], [{ tipo: 'OTRO' }], 'x']) {
+        assert.equal((await pedir('POST', '/pedidos', { ...nuevo, items })).status, 400)
+        assert.equal((await pedir('PATCH', `/pedidos/${id}`, { items })).status, 400)
+    }
+    assert.equal((await leer()).items.length, 2)
+    // Sin items ni descripción no hay pedido.
+    assert.equal((await pedir('POST', '/pedidos', { ...nuevo, items: [] })).status, 400)
+
+    // Cambiar otra cosa no toca lo pedido.
+    await pedir('PATCH', `/pedidos/${id}`, { precio: 60 })
+    assert.equal((await leer()).items.length, 2)
+
+    // Ingresos: pastel y cupcakes juntos van a Mixto.
+    const dia = new Date(Date.parse(manana) - 300 * 60_000).toISOString().slice(0, 10)
+    const mixtos = async () => (await pedir('GET', `/pedidos/ingresos?desde=${dia}&hasta=${dia}`)).body.desglosePorTipo.MIXTO
+    const antes = await mixtos()
+    await pedir('PATCH', `/pedidos/${id}/estado`, { estado: 'ENTREGADO' })
+    const despues = await mixtos()
+    assert.deepEqual([despues.cantidad - antes.cantidad, despues.total - antes.total], [1, 60])
+
+    const solo = await pedir('PATCH', `/pedidos/${id}`, { items: [cupcakes] })
+    assert.equal(solo.body.descripcion, '12 cupcakes de chocolate')
+    assert.equal(solo.body.items.length, 1)
+    // La versión anterior del panel solo manda texto: igual no borra nada, distinto reemplaza.
+    await pedir('PATCH', `/pedidos/${id}`, { descripcion: '12 cupcakes de chocolate', precio: 61 })
+    assert.equal((await leer()).items.length, 1)
+    await pedir('PATCH', `/pedidos/${id}`, { descripcion: 'Torta de tres pisos' })
+    assert.deepEqual([(await leer()).descripcion, (await leer()).items.length], ['Torta de tres pisos', 0])
+    await pedir('PATCH', `/pedidos/${id}`, { items: [pastel] })
+    await pedir('PATCH', `/pedidos/${id}`, { items: [], descripcion: 'A mano' })
+    assert.deepEqual([(await leer()).descripcion, (await leer()).items.length], ['A mano', 0])
+
+    // Se encuentra por la nota, sola o junto con el nombre, y se puede quitar.
+    const buscar = async (q: string) => (await pedir('GET', `/clientes?q=${encodeURIComponent(q)}`)).body.clientes.map((c: { nombre: string }) => c.nombre)
+    assert.deepEqual(await buscar('esposa'), ['Carla Mora'])
+    assert.deepEqual(await buscar('carla esposa'), ['Carla Mora'])
+    const sinNota = await pedir('PATCH', `/clientes/${cliente.id}`, { nombre: 'Carla Mora', referencia: '' })
+    assert.equal(sinNota.body.referencia, null)
+
+    await prisma.pedido.delete({ where: { id } })
+    assert.equal(await prisma.pedidoItem.count({ where: { pedidoId: id } }), 0)
+    await prisma.cliente.delete({ where: { id: cliente.id } })
+})
+
+test('fotos del lugar: privadas, sin GPS y solo con un pedido por retirar', async () => {
+    const sharp = (await import('sharp')).default
+    const jpg = await sharp({ create: { width: 2000, height: 1000, channels: 3, background: '#a63' } })
+        .withExif({ IFD3: { GPSLatitudeRef: 'S', GPSLatitude: '1/1 2/1 3/1' } }).jpeg().toBuffer()
+    assert.ok((await sharp(jpg).metadata()).exif)
+    const subir = async (contenido: Buffer, auth = `Bearer ${token}`) => {
+        const form = new FormData()
+        form.set('imagen', new Blob([new Uint8Array(contenido)], { type: 'image/jpeg' }), 'casa.jpg')
+        const r = await fetch(`${base}/fotos-lugar`, { method: 'POST', headers: { Authorization: auth }, body: form })
+        return { status: r.status, body: await r.json() as { id: number }[] }
+    }
+    const bajar = (ruta: string, auth = '') => fetch(base + ruta, { headers: { Authorization: auth } })
+
+    assert.equal((await subir(jpg, '')).status, 401)
+    assert.equal((await subir(Buffer.from('no es foto'))).status, 400)
+    const { status, body: [foto] } = await subir(jpg)
+    assert.equal(status, 201)
+    assert.equal((await bajar(`/fotos-lugar/${foto.id}`)).status, 401)
+    assert.equal((await bajar(`/fotos-lugar/${foto.id}`, `Bearer ${token}`)).status, 200)
+
+    const cliente = await prisma.cliente.create({ data: { nombre: 'Visita', telefono: '+593991110077' } })
+    const { id, codigoEnlace } = await prisma.pedido.create({
+        data: { clienteId: cliente.id, descripcion: 'Pastel', precio: 20, fechaEntrega: new Date(), estado: 'CONFIRMADO' },
+    })
+    const ruta = `/api/public/pedido/${codigoEnlace}/lugar/${foto.id}`
+    const lista = async () => (await pedir('GET', `/api/public/pedido/${codigoEnlace}`, undefined, { Authorization: '' })).body.fotosLugar
+    assert.deepEqual(await lista(), [foto.id])
+    const r = await bajar(ruta)
+    assert.deepEqual([r.status, r.headers.get('content-type'), r.headers.get('cross-origin-resource-policy')], [200, 'image/webp', 'cross-origin'])
+    assert.match(r.headers.get('cache-control') ?? '', /private/)
+    const datos = await sharp(Buffer.from(await r.arrayBuffer())).metadata()
+    assert.deepEqual([datos.width, datos.height, datos.exif], [1200, 600, undefined])
+
+    for (const malo of ['0'.repeat(20), 'x']) assert.equal((await bajar(`/api/public/pedido/${malo}/lugar/${foto.id}`)).status, 404)
+    for (const malo of ['999999', 'x']) assert.equal((await bajar(`/api/public/pedido/${codigoEnlace}/lugar/${malo}`)).status, 404)
+    for (const [estado, visible] of [['LISTO', true], ['ENTREGADO', false], ['CANCELADO', false], ['BORRADOR', false]] as const) {
+        await prisma.pedido.update({ where: { id }, data: { estado } })
+        assert.equal((await bajar(ruta)).status, visible ? 200 : 404, estado)
+        assert.equal(Boolean((await lista())?.length), visible, estado)
+    }
+    await prisma.pedido.update({ where: { id }, data: { estado: 'LISTO', fechaEntrega: new Date(Date.now() - 31 * 86_400_000) } })
+    assert.equal((await bajar(ruta)).status, 404)
+
+    await subir(jpg)
+    await subir(jpg)
+    assert.equal((await subir(jpg)).status, 400) // máximo 3
+    assert.equal((await pedir('DELETE', `/fotos-lugar/${foto.id}`)).body.length, 2)
+    await prisma.fotoLugar.deleteMany()
     await prisma.pedido.delete({ where: { id } })
     await prisma.cliente.delete({ where: { id: cliente.id } })
 })
