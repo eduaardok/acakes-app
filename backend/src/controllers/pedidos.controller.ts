@@ -7,6 +7,8 @@ import { resumirCobros } from '../lib/cobros'
 import { agregarPago, type DetallePago, incluirPagos, leerDetalle, PagoInvalido, repartirCobros } from '../lib/pagos'
 import { grupoIngresos, incluirItems, leerItems, paraCrear, resumirItems } from '../lib/items'
 import { conPagoInvalido } from './pagos.controller'
+import { palabrasBusqueda } from '../lib/texto'
+import { busquedaTelefono } from '../lib/telefono'
 
 const PAGE_SIZE_DEFAULT = 30
 const PAGE_SIZE_MAX = 100
@@ -18,6 +20,26 @@ function getTzOffsetMinutes(req: Request): number | null {
 // Estados que ya no cuentan como "pendientes" para el calendario de pedidos.
 const ESTADOS_CERRADOS: EstadoPedido[] = ['ENTREGADO', 'CANCELADO', 'NO_RETIRADO']
 
+/**
+ * Pedidos que contienen todas las palabras, en cualquier orden y sin importar tildes: cliente (y su
+ * nota), descripción, notas o diseño del catálogo. También por teléfono del cliente.
+ */
+async function idsPorTexto(q: string): Promise<number[]> {
+    const texto = Prisma.sql`c."nombreBusqueda" || ' ' || translate(
+        lower(concat_ws(' ', c."referencia", p."descripcion", p."notas", pr."nombre")), 'áéíóúüñ', 'aeiouun')`
+    // strpos y no LIKE: un "%" escrito en la búsqueda es solo un "%".
+    const palabras = palabrasBusqueda(q).map((palabra) => Prisma.sql`strpos(${texto}, ${palabra}) > 0`)
+    const telefono = busquedaTelefono(q)
+    const filas = await prisma.$queryRaw<{ id: number }[]>`
+        SELECT p."id" FROM "Pedido" p
+        JOIN "Cliente" c ON c."id" = p."clienteId"
+        LEFT JOIN "Producto" pr ON pr."id" = p."productoId"
+        WHERE (${Prisma.join(palabras, ' AND ')})
+        ${telefono ? Prisma.sql`OR strpos(c."telefono", ${telefono}) > 0` : Prisma.empty}`
+    return filas.map((f) => f.id)
+}
+
+// GET /pedidos?q=dinosaurios  (busca en todos; los más recientes primero)
 // GET /pedidos?fecha=2024-01-15&estado=CONFIRMADO
 // GET /pedidos?desde=2024-01-01&hasta=2024-01-31  (rango por fechaEntrega, inclusive)
 // GET /pedidos?...&pendiente=true  (excluye ENTREGADO/CANCELADO/NO_RETIRADO — usado por el calendario)
@@ -85,7 +107,9 @@ export async function getPedidos(req: Request, res: Response) {
         }
     }
 
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''
     const where = {
+        ...(q ? { id: { in: await idsPorTexto(q) } } : {}),
         ...(estado
             ? { estado: estado as any }
             : pendiente === 'true'
@@ -108,7 +132,7 @@ export async function getPedidos(req: Request, res: Response) {
             prisma.pedido.findMany({
                 where,
                 include: { cliente: true, producto: true },
-                orderBy: { fechaEntrega: 'asc' },
+                orderBy: { fechaEntrega: q ? 'desc' : 'asc' },
                 skip: (page - 1) * pageSize,
                 take: pageSize,
             }),

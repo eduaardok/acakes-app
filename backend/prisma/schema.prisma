@@ -364,13 +364,15 @@ model AuditLog {
   @@index([creadoEn])
 }
 
-// Toques en "Cotizar" del sitio público, sumados por día y producto. Sin datos de quién.
+// Cotizaciones del sitio público, sumadas por día y producto. Sin datos de quién.
+// `abiertas`: se abrió el formulario; `cantidad`: siguió a WhatsApp.
 // productoId 0 = botón general (portada o encabezado). Sin FK a propósito: borrar un
 // producto no debe borrar cuántas cotizaciones generó.
 model ClicCotizar {
   dia        String // YYYY-MM-DD, hora de Ecuador
   productoId Int
   cantidad   Int    @default(0)
+  abiertas   Int    @default(0)
 
   @@id([dia, productoId])
 }

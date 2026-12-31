@@ -512,6 +512,44 @@ test('clientes: orden alfabético, búsqueda sin tildes y por número', async ()
     assert.equal((await por('098')).status, 400)
 })
 
+test('pedidos: se buscan por cliente, descripción o teléfono, sin tildes', async () => {
+    const maria = await prisma.cliente.findFirstOrThrow({ where: { nombre: 'María Pérez' } })
+    const beatriz = await prisma.cliente.findFirstOrThrow({ where: { nombre: 'Beatriz' } })
+    await prisma.cliente.update({ where: { id: beatriz.id }, data: { referencia: 'la esposa de Juan' } })
+    const crear = (clienteId: number, descripcion: string, dia: string, notas?: string) =>
+        pedir('POST', '/pedidos', { clienteId, descripcion, precio: 20, fechaEntrega: `${dia}T15:00:00-05:00`, notas })
+    await crear(maria.id, 'Pastel de Dinosaurios', '2026-01-10')
+    await crear(maria.id, 'Cupcakes al 100%', '2026-03-10', 'Con piñata')
+    await crear(beatriz.id, 'Pastel de unicornio', '2026-02-10')
+
+    const buscar = async (q: string) =>
+        (await pedir('GET', `/pedidos?q=${encodeURIComponent(q)}`)).body.pedidos.map((p: { descripcion: string }) => p.descripcion)
+    // Los más recientes primero.
+    assert.deepEqual(await buscar('perez MARÍA'), ['Cupcakes al 100%', 'Pastel de Dinosaurios'])
+    assert.deepEqual(await buscar('dinosaurio maria'), ['Pastel de Dinosaurios'])
+    assert.deepEqual(await buscar('PINATA'), ['Cupcakes al 100%'])
+    assert.deepEqual(await buscar('esposa juan'), ['Pastel de unicornio'])
+    assert.deepEqual(await buscar('0988000003'), ['Pastel de unicornio'])
+    assert.deepEqual(await buscar('%'), ['Cupcakes al 100%'])
+    assert.deepEqual(await buscar("' OR 1=1 --"), [])
+    assert.deepEqual(await buscar('beatriz dinosaurio'), [])
+    assert.equal((await buscar(' ')).length, 3)
+    await prisma.pedido.deleteMany()
+})
+
+test('cotizaciones: cuenta las abiertas y cuántas siguieron a WhatsApp', async () => {
+    const interes = async () => (await pedir('GET', '/productos/interes')).body
+    await prisma.clicCotizar.deleteMany()
+    await prisma.clicCotizar.create({ data: { dia: new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10), productoId: 0, cantidad: 7 } })
+    assert.deepEqual([(await interes()).total, (await interes()).abiertas], [7, null])
+    for (const ruta of ['0/abrir', '0/abrir', '0/abrir', '0', '99999/abrir']) {
+        assert.equal((await pedir('POST', `/api/public/cotizar/${ruta}`)).status, 204)
+    }
+    assert.equal((await pedir('POST', '/api/public/cotizar/x/abrir')).status, 400)
+    const { total, abiertas } = await interes()
+    assert.deepEqual([total, abiertas.total, abiertas.siguieron], [8, 3, 1])
+})
+
 test('destacados: primero en el catálogo, y se apagan solos al vencer', async () => {
     const { claveDiaLocal, offsetNegocioMin } = await import('../../src/lib/fechas')
     const dia = (n: number) => claveDiaLocal(new Date(), offsetNegocioMin(), n)

@@ -16,7 +16,7 @@ import {
     ponerCorazon,
     quitarCorazon,
 } from '../controllers/interacciones.controller'
-import { registrarClicCotizar } from '../controllers/cotizaciones.controller'
+import { registrarClicCotizar, registrarCotizacionAbierta } from '../controllers/cotizaciones.controller'
 import { getPedidoPorEnlace } from '../controllers/enlacePedido.controller'
 import { verFotoLugarPorEnlace } from '../controllers/fotosLugar.controller'
 import { optionalClienteToken } from '../middleware/auth.cliente.middleware'
@@ -24,7 +24,7 @@ import { optionalClienteToken } from '../middleware/auth.cliente.middleware'
 const router = Router()
 
 // Tope holgado para personas; evita que alguien infle el contador de cotizaciones.
-const cotizarLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 30, keyGenerator: claveLimite, standardHeaders: true, legacyHeaders: false })
+const cotizarLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 60, keyGenerator: claveLimite, standardHeaders: true, legacyHeaders: false })
 
 // Corazones y "me gusta": el visitante se identifica solo con un id que él mismo envía.
 const interaccionLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 60, keyGenerator: claveLimite, standardHeaders: true, legacyHeaders: false })
@@ -39,6 +39,7 @@ router.get('/producto/:id/resenas', getResenasProducto)
 router.get('/pedido/:codigo', pedidoLimiter, getPedidoPorEnlace)
 router.get('/pedido/:codigo/lugar/:id', pedidoLimiter, verFotoLugarPorEnlace)
 router.post('/cotizar/:productoId', cotizarLimiter, registrarClicCotizar)
+router.post('/cotizar/:productoId/abrir', cotizarLimiter, registrarCotizacionAbierta)
 
 // ─── Cuentas de clientes: DESACTIVADAS ──────────────────
 // Registro, login, recuperación de contraseña, reseñas, mis-favoritos y fechas especiales
