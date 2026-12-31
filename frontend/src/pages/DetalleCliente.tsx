@@ -6,7 +6,7 @@ import { enUnaLinea } from "../lib/itemsPedido";
 import { corregirNombre } from "../lib/nombre";
 import { usePageTitle } from "../hooks/usePageTitle";
 import type { TipoObservacion } from "../hooks/useCliente";
-import { ESTADO_CONFIG } from "../lib/estadoPedido";
+import { contarPedidos, ESTADO_CONFIG } from "../lib/estadoPedido";
 import { OBSERVACIONES_NEGATIVAS } from "../lib/observaciones";
 import { CampoTelefono } from "../components/CampoTelefono";
 import { detectarTelefono, formatoTelefono, MENSAJE_TELEFONO_INVALIDO, whatsappClienteUrl } from "../lib/telefono";
@@ -30,6 +30,9 @@ function formatFecha(fechaISO: string): string {
     });
 }
 
+/** Los más recientes; el resto, con "Ver todos". */
+const PEDIDOS_A_LA_VISTA = 5;
+
 export default function DetalleCliente() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -37,6 +40,8 @@ export default function DetalleCliente() {
 
     const pageTitle = useMemo(() => (cliente ? cliente.nombre : "Cliente"), [cliente]);
     usePageTitle(pageTitle);
+
+    const [verTodos, setVerTodos] = useState(false);
 
     // Form de observación manual
     const [mostrarForm, setMostrarForm] = useState(false);
@@ -139,7 +144,9 @@ export default function DetalleCliente() {
     }
 
     const tieneObsNegativas = cliente.observaciones.some((o) => OBSERVACIONES_NEGATIVAS.has(o.tipo));
-    const pedidosEntregados = cliente.pedidos.filter((p) => p.estado === "ENTREGADO").length;
+    // Igual que en la lista de clientes: los cancelados y no retirados se ven, pero no cuentan.
+    const hechos = cliente.pedidos.filter((p) => p.estado !== "CANCELADO" && p.estado !== "NO_RETIRADO").length;
+    const pedidos = verTodos ? cliente.pedidos : cliente.pedidos.slice(0, PEDIDOS_A_LA_VISTA);
 
     return (
         <div className="min-h-dvh bg-gray-50">
@@ -268,54 +275,47 @@ export default function DetalleCliente() {
                             Escribir por WhatsApp
                         </a>
                     )}
-
-                    {/* Resumen rápido */}
-                    <div className="flex gap-4 pt-2 border-t border-gray-50">
-                        <div className="text-center">
-                            <p className="text-lg font-semibold tracking-[-0.01em] text-gray-900">{cliente.pedidos.length}</p>
-                            <p className="text-sm text-gray-500">pedidos</p>
-                        </div>
-                        <div className="text-center">
-                            <p className="text-lg font-bold text-emerald-700">{pedidosEntregados}</p>
-                            <p className="text-sm text-gray-500">entregados</p>
-                        </div>
-                        <div className="text-center">
-                            <p className="text-lg font-semibold tracking-[-0.01em] text-gray-900">{cliente.observaciones.length}</p>
-                            <p className="text-sm text-gray-500">observaciones</p>
-                        </div>
-                    </div>
                 </div>
 
                 <div className="space-y-4">
                     {/* Historial de pedidos */}
                     <section className="space-y-2">
-                        <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide px-1">
-                            Historial de pedidos
-                        </p>
+                        <h2 className="px-1 text-lg font-semibold text-gray-900">
+                            {hechos > 0 ? contarPedidos(hechos) : "Pedidos"}
+                        </h2>
                         {cliente.pedidos.length === 0 ? (
-                            <p className="text-sm text-gray-500 px-1">Sin pedidos aún</p>
+                            <p className="px-1 text-base text-gray-600">Todavía no tiene pedidos</p>
                         ) : (
                             <div className="space-y-2">
-                                {cliente.pedidos.map((p) => (
+                                {pedidos.map((p) => (
                                     <button
                                         key={p.id}
                                         onClick={() => navigate(`/panel/pedidos/${p.id}`)}
                                         className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
                                     >
                                         <div className="flex justify-between items-start gap-2">
-                                            <p className="text-sm text-gray-900 flex-1 truncate">{enUnaLinea(p.descripcion)}</p>
-                                            <p className="text-sm font-semibold text-gray-900 shrink-0">
+                                            <p className="min-w-0 flex-1 truncate text-base font-medium text-gray-900">{enUnaLinea(p.descripcion)}</p>
+                                            <p className="shrink-0 text-base font-semibold text-gray-900">
                                                 {SIMBOLO_MONEDA}{Number(p.precio).toFixed(2)}
                                             </p>
                                         </div>
                                         <div className="flex justify-between items-center mt-1">
-                                            <p className="text-sm text-gray-500">{formatFecha(p.fechaEntrega)}</p>
+                                            <p className="text-base text-gray-600">{formatFecha(p.fechaEntrega)}</p>
                                             <span className={`text-sm font-medium px-2 py-0.5 rounded-full ${ESTADO_CONFIG[p.estado].bg} ${ESTADO_CONFIG[p.estado].text}`}>
                                                 {ESTADO_CONFIG[p.estado].label}
                                             </span>
                                         </div>
                                     </button>
                                 ))}
+                                {pedidos.length < cliente.pedidos.length && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setVerTodos(true)}
+                                        className="min-h-11 w-full text-base font-semibold text-pink-700"
+                                    >
+                                        Ver todos
+                                    </button>
+                                )}
                             </div>
                         )}
                     </section>

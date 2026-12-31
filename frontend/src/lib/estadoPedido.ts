@@ -10,3 +10,6 @@ export const ESTADO_CONFIG: Record<EstadoPedido, { label: string; bg: string; te
     CANCELADO: { label: "Cancelado", bg: "bg-red-100", text: "text-red-700" },
     NO_RETIRADO: { label: "No retirado", bg: "bg-orange-100", text: "text-orange-800" },
 };
+
+/** "1 pedido", "3 pedidos". */
+export const contarPedidos = (n: number): string => `${n} ${n === 1 ? "pedido" : "pedidos"}`;

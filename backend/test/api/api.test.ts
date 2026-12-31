@@ -533,6 +533,13 @@ test('pedidos: se buscan por cliente, descripción o teléfono, sin tildes', asy
     assert.deepEqual(await buscar('%'), ['Cupcakes al 100%'])
     assert.deepEqual(await buscar("' OR 1=1 --"), [])
     assert.deepEqual(await buscar('beatriz dinosaurio'), [])
+
+    // La lista de clientes dice cuántos ha hecho cada uno, sin los cancelados.
+    const deMaria = await prisma.pedido.findFirstOrThrow({ where: { clienteId: maria.id } })
+    const cuantos = async () => (await pedir('GET', '/clientes?q=maria')).body.clientes[0]._count.pedidos
+    assert.equal(await cuantos(), 2)
+    await pedir('PATCH', `/pedidos/${deMaria.id}/estado`, { estado: 'CANCELADO' })
+    assert.equal(await cuantos(), 1)
     assert.equal((await buscar(' ')).length, 3)
     await prisma.pedido.deleteMany()
 })

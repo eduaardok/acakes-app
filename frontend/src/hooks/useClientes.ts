@@ -10,6 +10,8 @@ export interface ClienteLista {
     referencia?: string | null;
     email?: string | null;
     creadoEn: string;
+    /** Sin contar los cancelados ni los no retirados. */
+    _count?: { pedidos: number };
 }
 
 interface ClientesResponse {

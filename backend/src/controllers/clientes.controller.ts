@@ -39,6 +39,8 @@ export async function getClientes(req: Request, res: Response) {
             orderBy: req.query.orden === 'recientes'
                 ? [{ creadoEn: 'desc' }, { id: 'desc' }]
                 : [{ nombreBusqueda: 'asc' }, { id: 'asc' }],
+            // Los cancelados y no retirados no cuentan como pedidos hechos.
+            include: { _count: { select: { pedidos: { where: { estado: { notIn: ['CANCELADO', 'NO_RETIRADO'] } } } } } },
             skip: (page - 1) * pageSize,
             take: pageSize,
         }),

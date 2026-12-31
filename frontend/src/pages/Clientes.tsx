@@ -4,6 +4,7 @@ import { useClientes, type ClienteLista, type OrdenClientes } from "../hooks/use
 import { usePageTitle } from "../hooks/usePageTitle";
 import { IconButton } from "../components/IconButton";
 import { formatoTelefono } from "../lib/telefono";
+import { contarPedidos } from "../lib/estadoPedido";
 import { Skeleton } from "../components/Skeleton";
 import { UserIcon } from "../components/icons";
 
@@ -144,7 +145,12 @@ export default function Clientes() {
                                                 onClick={() => navigate(`/panel/clientes/${c.id}`)}
                                                 className="w-full text-left bg-white rounded-2xl ring-1 ring-black/5 px-4 py-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-100 active:bg-gray-50"
                                             >
-                                                <p className="font-semibold text-gray-900">{c.nombre}</p>
+                                                <div className="flex items-baseline justify-between gap-3">
+                                                    <p className="min-w-0 font-semibold text-gray-900">{c.nombre}</p>
+                                                    {c._count && c._count.pedidos > 0 && (
+                                                        <p className="shrink-0 text-sm text-gray-600">{contarPedidos(c._count.pedidos)}</p>
+                                                    )}
+                                                </div>
                                                 {c.referencia && <p className="text-base text-gray-600">{c.referencia}</p>}
                                                 <p className="text-sm text-gray-500 mt-0.5">{formatoTelefono(c.telefono)}</p>
                                             </button>
