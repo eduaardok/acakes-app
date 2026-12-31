@@ -19,7 +19,7 @@ export function VerLugar({ codigo, fotos }: { codigo: string; fotos: number[] })
                 aria-controls={id}
                 className="-mb-2 flex min-h-11 w-full items-center justify-between gap-3 text-left text-base text-gray-600"
             >
-                ¿No conoces el lugar? {abierto ? "Ocultar" : fotos.length === 1 ? "Ver foto" : "Ver fotos"}
+                ¿No conoce el lugar? {abierto ? "Ocultar" : fotos.length === 1 ? "Ver foto" : "Ver fotos"}
                 <ChevronDownIcon className={`h-5 w-5 shrink-0 transition-transform duration-150 ${abierto ? "rotate-180" : ""}`} />
             </button>
             {abierto && (

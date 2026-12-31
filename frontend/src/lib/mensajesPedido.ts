@@ -30,13 +30,14 @@ function saludo(nombre: string): string {
 
 // Un solo formato: el estado del pedido en una frase, un dato por línea y un enlace al
 // final: el de su pedido, que ya incluye el mapa. Sin ese enlace, va el mapa directo.
+// Al cliente se le trata de usted, aquí y en su boleto; el sitio público usa "tú".
 // No repite el nombre del negocio: el cliente ya lo ve en el chat. *Texto* es negrita.
 function armar(p: PedidoParaMensaje, frase: string, datos: string[], conMapa: boolean): string {
     const enlace = enlacePedidoUrl(p);
     return [
         `${saludo(p.cliente.nombre)} ${frase}`,
         [p.descripcion.trim(), ...datos].join("\n"),
-        ...(enlace ? [`Ver tu pedido: ${enlace}`] : conMapa && UBICACION_MAPS_URL ? [`Cómo llegar: ${UBICACION_MAPS_URL}`] : []),
+        ...(enlace ? [`Ver su pedido: ${enlace}`] : conMapa && UBICACION_MAPS_URL ? [`Cómo llegar: ${UBICACION_MAPS_URL}`] : []),
     ].join("\n\n");
 }
 
@@ -47,7 +48,7 @@ function lineaPago(p: PedidoParaMensaje): string {
     return `Saldo: *${formatoDinero(falta)}* de ${formatoDinero(p.precio)}`;
 }
 
-function mensajeListo(p: PedidoParaMensaje, frase = "Tu pedido ya está *listo para retirar*."): string {
+function mensajeListo(p: PedidoParaMensaje, frase = "Su pedido ya está *listo para retirar*."): string {
     // Si la hora acordada ya pasó, repetirla confunde.
     const aTiempo = !yaPasoLaHora(p.fechaEntrega);
     return armar(
@@ -62,15 +63,15 @@ function mensajeListo(p: PedidoParaMensaje, frase = "Tu pedido ya está *listo p
 export function mensajeEstado(p: PedidoParaMensaje): string {
     // Pasada la hora dice lo mismo que el boleto.
     const atrasado = yaPasoLaHora(p.fechaEntrega);
-    if (p.estado === "LISTO") return atrasado ? mensajeListo(p, "Tu pedido está *pendiente de retirar*.") : mensajeListo(p);
+    if (p.estado === "LISTO") return atrasado ? mensajeListo(p, "Su pedido está *pendiente de retirar*.") : mensajeListo(p);
     if (p.estado === "ENTREGADO") {
         const falta = saldo(p.precio, p.abono);
         const pago = falta > 0 ? `Saldo pendiente: *${formatoDinero(falta)}*` : lineaPago(p);
-        return armar(p, "Tu pedido ya fue *entregado*.", [pago], false);
+        return armar(p, "Su pedido ya fue *entregado*.", [pago], false);
     }
     return armar(
         p,
-        atrasado ? "Tu pedido está *pendiente*." : "Tu pedido está *confirmado*.",
+        atrasado ? "Su pedido está *pendiente*." : "Su pedido está *confirmado*.",
         [`${atrasado ? "Fecha acordada" : "Retiro"}: *${fechaEntregaLarga(p.fechaEntrega)}*`, lineaPago(p)],
         true
     );
@@ -85,7 +86,7 @@ function cuandoRetira(iso: string): string | null {
 }
 
 function mensajeRecordar(p: PedidoParaMensaje, cuando: string): string {
-    return armar(p, `Te recordamos que *${cuando} retiras* tu pedido.`, [`Retiro: *${fechaEntregaLarga(p.fechaEntrega)}*`, lineaPago(p)], true);
+    return armar(p, `Le recordamos que *${cuando} retira* su pedido.`, [`Retiro: *${fechaEntregaLarga(p.fechaEntrega)}*`, lineaPago(p)], true);
 }
 
 /** Solo los mensajes que tienen sentido según el estado y el pago del pedido. */

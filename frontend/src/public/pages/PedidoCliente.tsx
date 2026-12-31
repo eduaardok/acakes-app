@@ -34,17 +34,17 @@ interface PedidoPublico {
 }
 
 const FRASE: Record<Estado, string> = {
-    CONFIRMADO: "Tu pedido está confirmado",
-    LISTO: "Tu pedido está listo para retirar",
-    ENTREGADO: "Tu pedido fue entregado",
+    CONFIRMADO: "Su pedido está confirmado",
+    LISTO: "Su pedido está listo para retirar",
+    ENTREGADO: "Su pedido fue entregado",
     CANCELADO: "Este pedido fue cancelado",
     NO_RETIRADO: "Este pedido no se retiró",
 };
 
 /** Pasó la hora de retiro y sigue sin entregarse. No es un reproche: a veces solo falta marcarlo. */
 const FRASE_ATRASADO: Partial<Record<Estado, string>> = {
-    CONFIRMADO: "Tu pedido está pendiente",
-    LISTO: "Tu pedido está pendiente de retirar",
+    CONFIRMADO: "Su pedido está pendiente",
+    LISTO: "Su pedido está pendiente de retirar",
 };
 
 const PASOS = [
@@ -106,7 +106,7 @@ function BotonWhatsApp({ descripcion }: { descripcion?: string }) {
 /** Lo que ve el cliente al abrir el enlace privado de su pedido (/pedido/<codigo>). */
 export default function PedidoCliente() {
     const { codigo } = useParams<{ codigo: string }>();
-    usePageTitle("Tu pedido");
+    usePageTitle("Su pedido");
     const [pedido, setPedido] = useState<PedidoPublico | null>(null);
     const [error, setError] = useState<"no-existe" | "conexion" | null>(null);
 
@@ -150,7 +150,7 @@ export default function PedidoCliente() {
             <PublicLayout>
                 <div className="mx-auto max-w-lg px-4 py-10">
                     {error === null && (
-                        <div className="space-y-4" role="status" aria-label="Cargando tu pedido">
+                        <div className="space-y-4" role="status" aria-label="Cargando su pedido">
                             <Skeleton className="h-8 w-3/4" />
                             <Skeleton className="h-16 w-full" />
                             <Skeleton className="h-40 w-full" />
@@ -162,14 +162,14 @@ export default function PedidoCliente() {
                                 <h1 className="text-2xl font-semibold tracking-[-0.02em] text-gray-900">
                                     Este enlace ya no está disponible
                                 </h1>
-                                <p className="mt-2 text-base text-gray-600">Si tienes un pedido pendiente, escríbenos.</p>
+                                <p className="mt-2 text-base text-gray-600">Si tiene un pedido pendiente, escríbanos.</p>
                             </div>
                             <BotonWhatsApp />
                         </div>
                     )}
                     {error === "conexion" && (
                         <div className="text-center" role="alert">
-                            <p className="text-base text-gray-700">No pudimos cargar tu pedido. Revisa tu conexión.</p>
+                            <p className="text-base text-gray-700">No pudimos cargar su pedido. Revise su conexión.</p>
                             <button
                                 type="button"
                                 onClick={() => {
@@ -205,8 +205,8 @@ export default function PedidoCliente() {
                     <>
                         {estado === "ENTREGADO" && NEGOCIO_RESENAS_URL && (
                             <div className="rounded-2xl bg-brand-purple-700 p-5 text-white">
-                                <h2 className="text-xl font-semibold">¿Qué te pareció?</h2>
-                                <p className="mt-1 text-base">Tu opinión ayuda a otras personas a conocernos.</p>
+                                <h2 className="text-xl font-semibold">¿Qué le pareció?</h2>
+                                <p className="mt-1 text-base">Su opinión ayuda a otras personas a conocernos.</p>
                                 <a
                                     href={NEGOCIO_RESENAS_URL}
                                     target="_blank"
@@ -219,7 +219,7 @@ export default function PedidoCliente() {
                         )}
 
                         <section className={TARJETA}>
-                            <h2 className={ROTULO}>Tu pedido</h2>
+                            <h2 className={ROTULO}>Su pedido</h2>
                             <div className="mt-2 flex items-start gap-4">
                                 {detalle.foto && (
                                     <img
@@ -280,7 +280,7 @@ export default function PedidoCliente() {
                     <BotonWhatsApp descripcion={detalle?.descripcion} />
                     {detalle && (
                         <p className="mt-4 text-center text-sm text-gray-600">
-                            Quien tenga este enlace puede ver tu pedido. Compártelo solo con quien vaya a retirarlo.
+                            Quien tenga este enlace puede ver su pedido. Compártalo solo con quien vaya a retirarlo.
                         </p>
                     )}
                 </div>
