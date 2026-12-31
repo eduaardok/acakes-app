@@ -58,15 +58,15 @@ La app tiene cuatro áreas:
 <table>
 <tr>
 <td width="34" align="center"><img src="docs/icons/pedidos.svg" width="24" height="24" /></td>
-<td><b>Pedidos</b><br/>Vistas Próximos (atrasados, hoy, mañana y 7 días), Lista y Calendario. Registro en cuatro pasos: quién, qué, cuándo y cuánto. Lo pedido se elige con opciones (pastel por libras, cupcakes por unidad u otra cosa, uno o varios) o se escribe a mano. Con abono nace Confirmado y sin abono, Borrador; después pasa a Listo o Entregado, y se puede cancelar o marcar como No retirado. Abonos y saldo, fotos de referencia y mensajes de WhatsApp listos, con vista previa. Cada pedido tiene un <b>boleto</b> para el cliente, un enlace privado sin iniciar sesión: muestra estado, retiro y saldo, y fotos del lugar para quien no conoce. Vence 30 días después del retiro y se puede cambiar. En el calendario se marcan los días llenos.</td>
+<td><b>Pedidos</b><br/>Vistas Próximos (atrasados, hoy, mañana y 7 días), Lista y Calendario, y búsqueda en todos los pedidos por cliente, teléfono o lo pedido. Registro en cuatro pasos: quién, qué, cuándo y cuánto. Lo pedido se elige con opciones (pastel por libras, cupcakes por unidad u otra cosa, uno o varios) o se escribe a mano. Con abono nace Confirmado y sin abono, Borrador; después pasa a Listo o Entregado, y se puede cancelar o marcar como No retirado. Abonos y saldo, fotos de referencia y mensajes de WhatsApp listos (cómo va, recordar el retiro, ya está listo), con vista previa. Cada pedido tiene un <b>boleto</b> para el cliente, un enlace privado sin iniciar sesión: muestra estado, retiro y saldo, y fotos del lugar para quien no conoce. Vence 30 días después del retiro y se puede cambiar. En el calendario se marcan los días llenos.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/clientes.svg" width="24" height="24" /></td>
-<td><b>Clientes</b><br/>Búsqueda, historial de pedidos y WhatsApp directo. Observaciones manuales y automáticas (por ejemplo, si no retiró un pedido). Nota opcional para reconocer a cada uno, que el cliente nunca ve. Los nombres escritos todo en mayúsculas o minúsculas se corrigen solos. El teléfono se guarda en formato internacional y el panel muestra el país detectado.</td>
+<td><b>Clientes</b><br/>Búsqueda, cuántos pedidos ha hecho cada uno, historial y WhatsApp directo. Observaciones manuales y automáticas (por ejemplo, si no retiró un pedido). Nota opcional para reconocer a cada uno, que el cliente nunca ve. Los nombres escritos todo en mayúsculas o minúsculas se corrigen solos. El teléfono se guarda en formato internacional y el panel muestra el país detectado.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/productos.svg" width="24" height="24" /></td>
-<td><b>Productos y categorías</b><br/>Cada pastel es un producto con su propio enlace. Fotos en Supabase Storage, clasificadas por tipo, temática y ocasión. Muestra cuántas veces se tocó "Cotizar" en los últimos 30 días.</td>
+<td><b>Productos y categorías</b><br/>Cada pastel es un producto con su propio enlace. Fotos en Supabase Storage, clasificadas por tipo, temática y ocasión. Muestra cuántas cotizaciones siguieron a WhatsApp en los últimos 30 días y cuántas se abrieron.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/ingresos.svg" width="24" height="24" /></td>
@@ -74,7 +74,7 @@ La app tiene cuatro áreas:
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/catalogo.svg" width="24" height="24" /></td>
-<td><b>Catálogo público</b><br/>Portada y catálogo con filtros que quedan en la URL, corazones sin cuenta y productos parecidos. Cotización guiada (fecha, tamaño en libras o personas, masa y detalles) que abre WhatsApp con el mensaje armado. Al compartir un producto se ven su foto y su nombre. Sin precios.</td>
+<td><b>Catálogo público</b><br/>Portada y catálogo con filtros que quedan en la URL, corazones sin cuenta y productos parecidos. Cotización guiada y opcional (fecha, libras del pastel o cajas de cupcakes, masa y detalles) que abre WhatsApp con el mensaje armado. Al compartir un producto se ven su foto y su nombre. Sin precios.</td>
 </tr>
 <tr>
 <td align="center"><img src="docs/icons/seguridad.svg" width="24" height="24" /></td>
@@ -150,7 +150,7 @@ frontend/
 - **Vista previa al compartir** — Cada foto de producto se guarda también como `-og.jpg` (1200x630). Para las subidas antes: `npm run generar-previas` en `backend` (simulacro por defecto; `-- --ejecutar` para crearlas).
 - **Lo pedido** — Cada cosa es una fila de `PedidoItem`. `Pedido.descripcion` es lo que ve el cliente: con opciones, un resumen que arma `backend/src/lib/items.ts` (el frontend tiene una copia para la vista previa); si se escribe a mano, ese texto. Los detalles internos van en `notas`, que no sale del panel.
 - **Fotos del lugar de retiro** — Se suben en Mi cuenta (hasta 3) y se guardan en la base, sin metadatos, porque el bucket de Storage es público. Solo se entregan con el enlace de un pedido por retirar.
-- **Toques en "Cotizar"** — Contador por día y producto (`ClicCotizar`), sin datos personales. Se ve en Productos.
+- **Cotizaciones** — Contador por día y producto (`ClicCotizar`), sin datos personales: cuántas se abrieron y cuántas siguieron a WhatsApp. Se ve en Productos.
 - **Días llenos** — Se marcan en el calendario del panel y viajan en `catalogo.json`; el sitio los avisa al cotizar, sin bloquear.
 - **Sesiones del panel** — El token dura 7 días, pero en cada petición se comprueba en la base (con un minuto de memoria) que el usuario exista, su rol y su `tokenVersion`. Cambiar la contraseña cierra las demás sesiones. Contraseña mínima: 10 caracteres.
 - **Auditoría** — Guarda los cambios, los ingresos, lo rechazado y los errores del servidor, con su resultado; no las lecturas normales. Se borra a los 90 días.
