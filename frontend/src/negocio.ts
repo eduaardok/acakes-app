@@ -16,7 +16,7 @@ export const NEGOCIO_NOTA_ENTREGA = texto(env.VITE_NEGOCIO_NOTA_ENTREGA);
 /** Porcentaje de abono que se suele pedir ("50"); "" no menciona ninguno. */
 export const NEGOCIO_ABONO = texto(env.VITE_NEGOCIO_ABONO);
 
-/** Sabores de masa para cotizar; el primero queda elegido. Vacío oculta la pregunta. */
+/** Sabores de masa para cotizar; el primero es el que va si el cliente no elige. Vacío oculta la pregunta. */
 export const NEGOCIO_MASAS = texto(env.VITE_NEGOCIO_MASAS)
     .split(",")
     .map((m) => m.trim())

@@ -32,7 +32,9 @@ export interface DatosCotizacion {
     /** Solo números, o "". Libras o personas si es un pastel; unidades en lo demás. */
     cantidad: string;
     medida: MedidaPastel;
-    /** Una de NEGOCIO_MASAS, o "" si el negocio no pregunta la masa. */
+    /** Solo cupcakes: "sin caja", "en cajas"…, o "". */
+    empaque: string;
+    /** Una de NEGOCIO_MASAS, o "" si no eligió. */
     masa: string;
     detalles: string;
 }
@@ -56,8 +58,8 @@ export interface ProductoCotizable {
     tipo: TipoProducto;
 }
 
-function lineaCantidad(tipo: TipoProducto, medida: MedidaPastel, cantidad: string): string {
-    if (tipo === "CUPCAKE") return `Cantidad: ${cantidad} ${cantidad === "1" ? "cupcake" : "cupcakes"}`;
+function lineaCantidad(tipo: TipoProducto, { medida, empaque }: DatosCotizacion, cantidad: string): string {
+    if (tipo === "CUPCAKE") return `Cantidad: ${cantidad} ${cantidad === "1" ? "cupcake" : "cupcakes"}${empaque && `, ${empaque}`}`;
     if (tipo === "OTRO") return `Cantidad: ${cantidad}`;
     if (medida === "PERSONAS") return `Para: ${cantidad} personas aprox.`;
     const libras: Record<string, string> = { "0.5": "media libra", "1": "1 libra", "1.5": "1 libra y media" };
@@ -72,7 +74,8 @@ export function urlCotizacion(producto: ProductoCotizable | null, tipo: TipoProd
     // Un dato por línea y solo los que llenó: se lee de un vistazo.
     const datos = [
         ...(d.fecha ? [`Fecha: ${fechaDiaLarga(d.fecha)}`] : []),
-        ...(cantidad ? [lineaCantidad(tipo, d.medida, cantidad)] : []),
+        ...(cantidad ? [lineaCantidad(tipo, d, cantidad)] : []),
+        ...(!cantidad && tipo === "PASTEL" && d.medida === "PERSONAS" ? ["Tamaño: no sé, ¿cuál me recomiendas?"] : []),
         ...(tipo === "OTRO" || !d.masa ? [] : [`Masa: ${d.masa.toLowerCase()}`]),
         ...(detalles ? [`${producto ? "Detalles" : "Idea"}: ${detalles}`] : []),
     ].join("\n");
