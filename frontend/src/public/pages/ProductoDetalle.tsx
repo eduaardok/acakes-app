@@ -360,16 +360,16 @@ export default function ProductoDetalle() {
                         )}
 
                         {/* Cotizar por WhatsApp — único mecanismo de contacto, nunca precio. Verde de
-                            WhatsApp a propósito (señal de conversión), igual que en la landing. */}
+                            WhatsApp a propósito (señal de conversión), igual que en la landing.
+                            En el celular va fijo abajo (al final de la página). */}
                         <button
                             type="button"
                             onClick={() => setCotizando(true)}
-                            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-700 py-3.5 text-base font-semibold text-white shadow-md shadow-emerald-700/20 transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100"
+                            className="mt-6 hidden w-full items-center justify-center gap-2 rounded-full bg-emerald-700 py-3.5 text-base font-semibold text-white shadow-md lg:flex shadow-emerald-700/20 transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100"
                         >
                             <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
                             Cotizar
                         </button>
-                        {cotizando && <CotizarDialogo producto={producto} onCerrar={() => setCotizando(false)} />}
 
                         <ComoPedir className="mt-10" />
                     </div>
@@ -439,6 +439,19 @@ export default function ProductoDetalle() {
 
                 <ProductosParecidos productoId={producto.id} />
             </div>
+
+            {/* sticky y no fixed: se detiene antes del pie de página en lugar de taparlo. */}
+            <div className="sticky bottom-0 z-10 border-t border-black/5 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+                <button
+                    type="button"
+                    onClick={() => setCotizando(true)}
+                    className="mx-auto flex w-full max-w-3xl items-center justify-center gap-2 rounded-full bg-emerald-700 py-3.5 text-base font-semibold text-white transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97] active:duration-100"
+                >
+                    <img src="/WhatsApp.svg" alt="" className="h-5 w-5" aria-hidden="true" />
+                    Cotizar este {producto.tipo === "PASTEL" ? "pastel" : "diseño"}
+                </button>
+            </div>
+            {cotizando && <CotizarDialogo producto={producto} onCerrar={() => setCotizando(false)} />}
         </PublicLayout>
     );
 }
