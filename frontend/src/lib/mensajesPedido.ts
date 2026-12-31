@@ -1,7 +1,7 @@
 // Mensajes listos para enviar al cliente por WhatsApp desde el panel. Son privados
 // (cliente ↔ negocio), por eso aquí sí van los precios. Se abren en WhatsApp para
 // revisarlos y enviarlos a mano: nada se envía solo.
-import type { EstadoPedido } from "../hooks/usePedidosHoy";
+import { addDaysLocalKey, getTodayLocalKey, toLocalDateKey, type EstadoPedido } from "../hooks/usePedidosHoy";
 import { UBICACION_MAPS_URL } from "../public/lib/ubicacion";
 import { enlacePedidoUrl, type PedidoConEnlace } from "./enlacePedido";
 import { fechaEntregaLarga, yaPasoLaHora } from "./fechaPedido";
@@ -16,7 +16,7 @@ export interface PedidoParaMensaje extends PedidoConEnlace {
 }
 
 export interface MensajePedido {
-    id: "estado" | "listo" | "libre";
+    id: "estado" | "recordar" | "listo" | "libre";
     titulo: string;
     texto: string;
 }
@@ -76,6 +76,18 @@ export function mensajeEstado(p: PedidoParaMensaje): string {
     );
 }
 
+/** "hoy" o "mañana" si el retiro está cerca; antes o después no hay nada que recordar. */
+function cuandoRetira(iso: string): string | null {
+    if (yaPasoLaHora(iso)) return null;
+    const dia = toLocalDateKey(new Date(iso));
+    const hoy = getTodayLocalKey();
+    return dia === hoy ? "hoy" : dia === addDaysLocalKey(hoy, 1) ? "mañana" : null;
+}
+
+function mensajeRecordar(p: PedidoParaMensaje, cuando: string): string {
+    return armar(p, `Te recordamos que *${cuando} retiras* tu pedido.`, [`Retiro: *${fechaEntregaLarga(p.fechaEntrega)}*`, lineaPago(p)], true);
+}
+
 /** Solo los mensajes que tienen sentido según el estado y el pago del pedido. */
 export function mensajesDisponibles(p: PedidoParaMensaje): MensajePedido[] {
     const enCurso = p.estado === "CONFIRMADO" || p.estado === "EN_PROCESO";
@@ -84,6 +96,8 @@ export function mensajesDisponibles(p: PedidoParaMensaje): MensajePedido[] {
     if (enCurso || p.estado === "LISTO" || entregadoConDeuda) {
         lista.push({ id: "estado", titulo: "Cómo va", texto: mensajeEstado(p) });
     }
+    const cuando = enCurso || p.estado === "LISTO" ? cuandoRetira(p.fechaEntrega) : null;
+    if (cuando) lista.push({ id: "recordar", titulo: "Recordar retiro", texto: mensajeRecordar(p, cuando) });
     if (enCurso) lista.push({ id: "listo", titulo: "Ya está listo", texto: mensajeListo(p) });
     lista.push({ id: "libre", titulo: "Escribir otro mensaje", texto: "" });
     return lista;

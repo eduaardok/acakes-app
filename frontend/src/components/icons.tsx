@@ -313,6 +313,25 @@ export function CheckIcon({ className = "h-4 w-4" }: IconProps) {
 }
 
 /** X — cancelar una acción o edición inline. */
+export function SearchIcon({ className = "h-5 w-5" }: IconProps) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={className}
+            aria-hidden="true"
+        >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-4-4" />
+        </svg>
+    );
+}
+
 export function XIcon({ className = "h-4 w-4" }: IconProps) {
     return (
         <svg

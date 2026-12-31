@@ -20,7 +20,7 @@ import { CategoriasPicker } from "../components/CategoriasPicker";
 import { TipoProductoSelect } from "../components/TipoProductoSelect";
 import { BuscadorProducto, type ProductoVinculado } from "../components/BuscadorProducto";
 import { TIPO_PRODUCTO_LABEL, TIPO_PRODUCTO_ICON, type TipoProducto } from "../lib/tipoProducto";
-import { urlVariante } from "../lib/imagen";
+import { estiloEncuadre, urlVariante } from "../lib/imagen";
 
 const MAX_IMAGENES = 8;
 
@@ -258,7 +258,12 @@ export default function DetalleProducto() {
                                             }
                                         }}
                                     >
-                                        <img src={urlVariante(img.url, 400)} alt="" className="h-full w-full rounded-xl object-cover" />
+                                        <img
+                                            src={urlVariante(img.url, 400)}
+                                            alt=""
+                                            style={estiloEncuadre(img.encuadre)}
+                                            className="h-full w-full rounded-xl object-cover"
+                                        />
                                         <BotonSobreFoto
                                             esquina="izquierda"
                                             onClick={() => setMenuImagenId(menuImagenId === img.id ? null : img.id)}

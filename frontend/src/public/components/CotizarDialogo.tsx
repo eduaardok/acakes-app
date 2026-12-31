@@ -90,6 +90,8 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
 
     const [otraCantidad, setOtraCantidad] = useState(inicial.otraCantidad);
     useEffect(() => {
+        // Reabrir la misma no es otra persona: se cuenta una vez por visita.
+        if (!borradores.has(clave)) registrarCotizar("abrir", clave);
         borradores.set(clave, { datos, tipoIdea, otraCantidad });
     }, [clave, datos, tipoIdea, otraCantidad]);
 
@@ -100,7 +102,7 @@ export function CotizarDialogo({ producto, onCerrar }: Props) {
     };
     const aviso = avisoFecha(datos.fecha);
     const alIr = () => {
-        registrarCotizar(producto?.id);
+        registrarCotizar("seguir", producto?.id);
         onCerrar();
     };
 

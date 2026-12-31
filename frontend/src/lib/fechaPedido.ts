@@ -10,6 +10,12 @@ export function fechaDiaLarga(dia: string): string {
         .replace(",", "");
 }
 
+/** "22 de diciembre", a partir de YYYY-MM-DD. */
+export function fechaDiaCorta(dia: string): string {
+    const [y, m, d] = dia.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(LOCALE, { day: "numeric", month: "long" });
+}
+
 /** "martes 22 de diciembre, 1:00 p. m.". Sin zona horaria usa la de quien mira. */
 export function fechaEntregaLarga(iso: string, timeZone?: string): string {
     const f = new Date(iso);

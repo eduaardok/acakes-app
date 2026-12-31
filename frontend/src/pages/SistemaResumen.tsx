@@ -273,7 +273,7 @@ export default function SistemaResumen() {
                                     ["Pedidos", data.totales.pedidos],
                                     ["Clientes", data.totales.clientes],
                                     ["Productos", data.totales.productos],
-                                    ["Toques en Cotizar, 30 días", data.totales.cotizar30d],
+                                    ["Cotizaciones a WhatsApp, 30 días", data.totales.cotizar30d],
                                 ] as const
                             ).map(([nombre, valor]) => (
                                 <div key={nombre} className="flex flex-col-reverse justify-end">

@@ -72,11 +72,11 @@ export function EnviarAlCliente({ pedido, alEnviar }: Props) {
                     {mensajes.length > 1 && (
                         <fieldset>
                             <legend className="sr-only">Qué avisar</legend>
-                            <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1">
+                            <div className={`grid gap-1 rounded-xl bg-gray-100 p-1 ${mensajes.length > 2 ? "grid-cols-3" : "grid-cols-2"}`}>
                                 {mensajes.map((m) => (
                                     <label
                                         key={m.id}
-                                        className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg text-base font-medium text-gray-600 has-checked:bg-white has-checked:text-gray-900 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-pink-600"
+                                        className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-1 py-1.5 text-center text-base leading-tight font-medium text-gray-600 has-checked:bg-white has-checked:text-gray-900 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-pink-600"
                                     >
                                         <input
                                             type="radio"

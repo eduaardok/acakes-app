@@ -5,10 +5,10 @@ import { whatsappContactoUrl, whatsappCotizarUrl } from "./whatsapp";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 /**
- * Suma un toque en "Cotizar" (sin producto = botón general). Es solo un contador, sin datos
+ * Suma una cotización abierta, o una que siguió a WhatsApp (sin producto = idea propia). Es solo un contador, sin datos
  * de quién: si falla o el servidor está dormido, el cliente no debe notarlo.
  */
-export function registrarCotizar(productoId = 0): void {
+export function registrarCotizar(paso: "abrir" | "seguir", productoId = 0): void {
     try {
         // La dueña prueba su propio sitio: no debe inflar el conteo.
         if (localStorage.getItem("token")) return;
@@ -16,7 +16,7 @@ export function registrarCotizar(productoId = 0): void {
         // Sin acceso a localStorage: se cuenta igual.
     }
     // no-cors y keepalive: sin consulta previa y sin cortarse al abrir WhatsApp.
-    void fetch(`${API_URL}/api/public/cotizar/${productoId}`, {
+    void fetch(`${API_URL}/api/public/cotizar/${productoId}${paso === "abrir" ? "/abrir" : ""}`, {
         method: "POST",
         mode: "no-cors",
         keepalive: true,

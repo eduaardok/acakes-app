@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { getTodayLocalKey, addDaysLocalKey, formatFechaSelectorLabel } from "../hooks/usePedidosHoy";
 import { usePedidosProximos } from "../hooks/usePedidosProximos";
 import { usePedidosListado, type ListadoParams } from "../hooks/usePedidosListado";
@@ -13,12 +13,13 @@ import {
 } from "../lib/fechasPeriodo";
 import { PedidoCard } from "../components/PedidoCard";
 import { REJILLA_PEDIDOS } from "../lib/rejillas";
+import { ResultadosPedidos } from "../components/ResultadosPedidos";
 import { ProximosPedidos } from "../components/ProximosPedidos";
 import { CalendarioPedidos } from "../components/CalendarioPedidos";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { IconButton } from "../components/IconButton";
 import { Skeleton } from "../components/Skeleton";
-import { CakeIcon, RefreshIcon } from "../components/icons";
+import { CakeIcon, RefreshIcon, SearchIcon, XIcon } from "../components/icons";
 
 type VistaPrincipal = "proximos" | "listado" | "calendario";
 type ListadoPeriodo = "día" | "semana" | "mes" | "año" | "todos";
@@ -26,6 +27,11 @@ type ListadoPeriodo = "día" | "semana" | "mes" | "año" | "todos";
 export default function Dashboard() {
     usePageTitle("Pedidos");
     const navigate = useNavigate();
+    // En la URL: al volver de un pedido, la búsqueda sigue ahí.
+    const [params, setParams] = useSearchParams();
+    const texto = params.get("q") ?? "";
+    const buscando = params.has("q");
+    const escribir = (q: string | null) => setParams(q === null ? {} : { q }, { replace: true });
     const [vista, setVista] = useState<VistaPrincipal>("proximos");
 
     const [listadoPeriodo, setListadoPeriodo] = useState<ListadoPeriodo>("semana");
@@ -137,7 +143,14 @@ export default function Dashboard() {
                     <div className="flex items-center justify-between">
                         <h1 className="text-2xl font-bold tracking-[-0.01em] text-gray-900">Pedidos</h1>
                         <div className="flex items-center gap-1">
-                            {vista !== "calendario" && (
+                            <IconButton
+                                onClick={() => escribir(buscando ? null : "")}
+                                aria-label={buscando ? "Cerrar la búsqueda" : "Buscar pedidos"}
+                                className="bg-gray-100 text-gray-700 hover:bg-gray-200"
+                            >
+                                {buscando ? <XIcon className="h-5 w-5" /> : <SearchIcon />}
+                            </IconButton>
+                            {!buscando && vista !== "calendario" && (
                                 <IconButton
                                     onClick={refetch}
                                     disabled={loading}
@@ -151,6 +164,18 @@ export default function Dashboard() {
                         </div>
                     </div>
 
+                    {buscando ? (
+                        <input
+                            type="search"
+                            autoFocus={!texto}
+                            value={texto}
+                            onChange={(e) => escribir(e.target.value)}
+                            aria-label="Buscar pedidos"
+                            placeholder="Cliente, teléfono o qué pidió"
+                            className="mt-3 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-pink-600/25 lg:max-w-lg"
+                        />
+                    ) : (
+                        <>
                     <div className="mt-3 flex rounded-xl bg-gray-100 p-1 lg:max-w-lg">
                         <button
                             type="button"
@@ -264,10 +289,16 @@ export default function Dashboard() {
                             </div>
                         </div>
                     )}
+                        </>
+                    )}
                 </div>
             </header>
 
             <main className="px-4 py-4 max-w-lg lg:max-w-5xl mx-auto">
+                {buscando ? (
+                    <ResultadosPedidos texto={texto} />
+                ) : (
+                    <>
                 {vista === "calendario" && <CalendarioPedidos />}
 
                 {vista !== "calendario" && loading && (
@@ -360,6 +391,8 @@ export default function Dashboard() {
                             </div>
                         )}
                     </div>
+                )}
+                    </>
                 )}
             </main>
         </div>
