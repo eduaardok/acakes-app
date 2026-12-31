@@ -33,7 +33,7 @@ export const LIBRAS = [
     { valor: "1.5", texto: "1½", nombre: "1 libra y media" },
     { valor: "2", texto: "2", nombre: "2 libras" },
 ];
-export const UNIDADES_CUPCAKES = ["6", "12", "24"].map((n) => ({ valor: n, texto: n, nombre: `${n} cupcakes` }));
+export const UNIDADES_CUPCAKES = ["4", "6", "12"].map((n) => ({ valor: n, texto: n, nombre: `${n} cupcakes` }));
 
 export const itemNuevo = (tipo: TipoProducto = "PASTEL"): ItemBorrador => ({
     tipo,
