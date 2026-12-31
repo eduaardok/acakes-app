@@ -58,27 +58,35 @@ export interface ProductoCotizable {
     tipo: TipoProducto;
 }
 
-function lineaCantidad(tipo: TipoProducto, { medida, empaque }: DatosCotizacion, cantidad: string): string {
-    if (tipo === "CUPCAKE") return `Cantidad: ${cantidad} ${cantidad === "1" ? "cupcake" : "cupcakes"}${empaque && `, ${empaque}`}`;
-    if (tipo === "OTRO") return `Cantidad: ${cantidad}`;
-    if (medida === "PERSONAS") return `Para: ${cantidad} personas aprox.`;
+function textoCantidad(tipo: TipoProducto, { medida, empaque }: DatosCotizacion, cantidad: string): string {
+    if (tipo === "PASTEL" && medida === "PERSONAS") return cantidad ? `para ${cantidad === "1" ? "1 persona" : `unas ${cantidad} personas`}` : "no sé qué tamaño";
+    if (!cantidad) return "";
+    if (tipo === "CUPCAKE") return `${cantidad} ${cantidad === "1" ? "cupcake" : "cupcakes"}${empaque && `, ${empaque}`}`;
+    if (tipo === "OTRO") return `${cantidad} ${cantidad === "1" ? "unidad" : "unidades"}`;
     const libras: Record<string, string> = { "0.5": "media libra", "1": "1 libra", "1.5": "1 libra y media" };
-    return `Tamaño: ${libras[cantidad] ?? `${cantidad} libras`}`;
+    return libras[cantidad] ?? `${cantidad} libras`;
 }
+
+/** "masa de chocolate", pero "masa marmoleada". */
+function textoMasa(masa: string): string {
+    const m = masa.toLowerCase();
+    return !m ? "" : /ad[ao]$/.test(m) ? `masa ${m}` : `masa de ${m}`;
+}
+
+const conMayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Enlace de WhatsApp con lo que el cliente haya llenado. Sin producto es una idea propia, del tipo elegido. */
 export function urlCotizacion(producto: ProductoCotizable | null, tipo: TipoProducto, d: DatosCotizacion): string {
     // "3." a medio escribir es 3, y un 0 es como no haber puesto nada.
     const cantidad = Number(d.cantidad) > 0 ? String(Number(d.cantidad)) : "";
-    const detalles = d.detalles.trim();
-    // Un dato por línea y solo los que llenó: se lee de un vistazo.
+    // Como lo escribiría una persona, sin etiquetas, y solo lo que llenó.
     const datos = [
-        ...(d.fecha ? [`Fecha: ${fechaDiaLarga(d.fecha)}`] : []),
-        ...(cantidad ? [lineaCantidad(tipo, d, cantidad)] : []),
-        ...(!cantidad && tipo === "PASTEL" && d.medida === "PERSONAS" ? ["Tamaño: no sé, ¿cuál me recomiendas?"] : []),
-        ...(tipo === "OTRO" || !d.masa ? [] : [`Masa: ${d.masa.toLowerCase()}`]),
-        ...(detalles ? [`${producto ? "Detalles" : "Idea"}: ${detalles}`] : []),
-    ].join("\n");
+        conMayuscula([textoCantidad(tipo, d, cantidad), tipo === "OTRO" ? "" : textoMasa(d.masa)].filter(Boolean).join(", ")),
+        d.fecha && `Para el ${fechaDiaLarga(d.fecha)}`,
+        d.detalles.trim(),
+    ]
+        .filter(Boolean)
+        .join("\n");
     return producto
         ? whatsappCotizarUrl(producto.nombre, producto.id, datos)
         : whatsappContactoUrl(TIPOS_IDEA.find((o) => o.tipo === tipo)!.enMensaje, datos);
