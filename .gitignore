@@ -138,8 +138,13 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# Herramientas de Claude: se quedan en cada PC, fuera del repo
+# Herramientas y notas de trabajo: se quedan en cada PC, fuera del repo
 .claude/
+.impeccable/
+.idea/
+/skills-lock.json
+/contexto.md
+/PRODUCT.md
 
 # Copias de la base (nunca versionar)
 *.dump
